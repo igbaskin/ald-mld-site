@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ALD and MLD Substrate Data</title>
+<meta name="description" content="Substrates of atomic layer deposition and molecular layer deposition papers and the preparation of their surface before the deposition. Choose a paper to see its substrates, the cleaning, etching, plasma and seed-layer steps in their order, the stated surface groups and the statements on nucleation and growth, each with the words of the paper. Tables list all substrates, all preparation steps and all statements on growth. Also called surface activation or substrate pretreatment data.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the substrate sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the XRD, Raman, FTIR, XPS, reaction-scheme and recipe sheets: cool neutrals,
+   one teal accent, Plex Sans and Mono. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+td .bar{height:8px;max-width:none;margin-top:6px}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* the analysis of all papers */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+.an td .bar{max-width:220px;min-width:90px;margin-top:3px}
+.an table{max-width:900px}
+/* substrates */
+.prep{display:inline-block;border-radius:4px;padding:0 7px;font-size:12px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.prep.st{background:var(--okbg);color:var(--ok)}
+.prep.ar{background:var(--soft);color:var(--accent)}
+.prep.ns{border:1px dashed var(--line);color:var(--mute);font-weight:400}
+.y-st{background:var(--ok)} .y-ar{background:var(--accent)} .y-ns{background:var(--e-x)}
+.kd{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap;border:1px solid var(--line);color:var(--ink2)}
+.kd.act{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.kd.coat{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.kd.wet{background:var(--soft);border-color:transparent;color:var(--accent)}
+.seq{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.seq .arr{color:var(--mute);font-size:12px}
+.eff{border:1px solid var(--line2);border-radius:8px;padding:10px 14px;margin:0 0 10px;min-width:0}
+.eff p{margin:6px 0 4px;max-width:90ch}
+blockquote.cq{margin:8px 0 2px;max-width:90ch;font-size:13px}
+td blockquote{font-size:12.5px;min-width:200px}
+.chips .count{margin-right:8px}
+td .bar i{background:var(--accent)}
+td.bw{width:34%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD Substrate Data</h1>
+    <p class="scope" id="scope">Substrates of ALD and MLD papers and the preparation of their surface before the deposition, each with its quotation.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, substrate, reactant, film or agent</label>
+        <input id="q" type="search" placeholder="for example sapphire, piranha, APTES, alucone" autocomplete="off">
+        <div class="row">
+          <select id="fmat" aria-label="Papers with a substrate of this material"><option value="">Any substrate material</option></select>
+          <select id="fkind" aria-label="Papers with a preparation step of this kind"><option value="">Any preparation step</option></select>
+        </div>
+        <div class="row">
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">With a substrate record</option>
+            <option value="">All papers read</option>
+            <option value="prep">Describes a preparation step</option>
+            <option value="noprep">Describes no preparation step</option>
+            <option value="term">States the surface groups</option>
+            <option value="eff">States an effect of the substrate on growth</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the substrate data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-23 from database/activation_reading in the ald-mld project.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, ALLS=null, ALLT=null, ALLE=null;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var XPS="xps.html", FTIR="ftir.html", RAMAN="raman.html", XRD="xrd.html", APPLICATIONS="applications.html";
+var MATERIALS=["silicon","silicon oxide","glass","metal oxide","metal","carbon","polymer","battery material","semiconductor","QCM crystal","biological","other"];
+var FORMS=["flat","powder","fibre or textile","porous","sensor","other"];
+var PREPS=["stated","as received","not stated"];
+var PC={"stated":"st","as received":"ar","not stated":"ns"};
+var PT={"stated":"The paper describes at least one preparation step for this substrate","as received":"The paper states that the substrate was used as received, without a treatment",
+  "not stated":"The paper names the substrate and gives no preparation"};
+/* the kinds of preparation steps, in the order of a usual sequence, each with its class and its explanation */
+var KINDS=[["substrate fabrication","","The substrate itself is made: a film is sputtered, fibres are spun, an electrode is cast"],
+  ["cleaning, method not stated","wet","The paper says that the substrate was cleaned and does not say how"],
+  ["solvent cleaning","wet","Cleaning with an organic solvent, for example acetone, ethanol or isopropanol"],
+  ["water rinse","wet","Rinsing or sonication in water"],
+  ["piranha","act","A mixture of sulfuric acid and hydrogen peroxide; it removes organic matter and leaves hydroxyl groups"],
+  ["RCA clean","act","The standard cleaning sequence of silicon wafers with ammonia or hydrochloric acid and hydrogen peroxide"],
+  ["HF etch","act","Hydrofluoric acid; it removes the oxide of silicon and leaves a hydrogen-terminated surface"],
+  ["other wet chemical","wet","Another acid, base or solution"],
+  ["UV-ozone","act","Ultraviolet light in air or oxygen; it removes organic matter and oxidises the surface"],
+  ["oxygen plasma","act","A plasma of oxygen or air"],
+  ["other plasma","act","A plasma of another gas, for example argon, hydrogen or nitrogen"],
+  ["ozone exposure","act","Ozone without ultraviolet light"],
+  ["heating","","Annealing, calcination or outgassing outside the reactor"],
+  ["drying","","Drying in a gas stream, in an oven or in vacuum"],
+  ["in-reactor hold","","A waiting time in the reactor before the first cycle, to reach the temperature or to remove water"],
+  ["reactant pre-exposure","act","Pulses of a reactant before the cycles of the film"],
+  ["seed layer","coat","A layer made by ALD or MLD before the film, for example aluminium oxide"],
+  ["molecular layer","coat","A self-assembled monolayer, a silane or a primer"],
+  ["other coating","coat","Another coating that is made before the film, for example by sputtering, evaporation or spin coating"],
+  ["other","","A step that fits no other kind"]];
+var KC={},KT={};KINDS.forEach(function(k){KC[k[0]]=k[1];KT[k[0]]=k[2];});
+var EFFECTS=[["nucleation delay","The film starts to grow after a number of cycles"],["faster initial growth","The growth per cycle is higher in the first cycles than later"],
+  ["no nucleation delay","The paper states that the growth is linear from the first cycle"],["growth differs between substrates","The growth per cycle, the thickness or the film differs between two substrates"],
+  ["growth equal on substrates","The paper states that the growth is the same on two substrates"],["growth only after preparation","The film grows only after a preparation step, or a step is needed for growth"],
+  ["infiltration","A reactant enters the substrate, for example a polymer, and reacts below its surface"],["other","Another statement on the substrate and the growth"]];
+var ET={};EFFECTS.forEach(function(k){ET[k[0]]=k[1];});
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function fmt(x,d){if(x==null||x==="")return "";var v=+x;if(isNaN(v))return String(x);return (d==null?String(+v.toFixed(3)):v.toFixed(d));}
+function pct(n,t){return t?Math.round(100*n/t)+' %':'';}
+function prepTag(c){return '<span class="prep '+(PC[c]||"ns")+'" title="'+esc(PT[c]||"")+'">preparation '+esc(c||"not stated")+'</span>';}
+function kindTag(k){return '<span class="kd '+(KC[k]||"")+'" title="'+esc(KT[k]||"")+'">'+esc(k||"")+'</span>';}
+function effTag(k){return '<span class="kd wet" title="'+esc(ET[k]||"")+'">'+esc(k||"")+'</span>';}
+function seq(s){return s.st.length?'<span class="seq">'+s.st.map(function(t){return kindTag(t.k);}).join('<span class="arr">&rarr;</span>')+'</span>':'';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+function plink(p){return '<a href="#p-'+esc(p.k)+'">'+esc(p.sn)+'</a>';}
+function film(p,codes){var c=codes&&codes[0], x=c?p.pr.filter(function(y){return y.c===c;})[0]:null;return x?(x.fi||""):((p.pr[0]&&p.pr[0].fi)||"");}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no].concat(p.ss);
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.ms.forEach(function(m){t.push(m.s,m.ma,m.fo,m.sl,m.uf,m.te);m.st.forEach(function(x){t.push(x.k,x.a,x.c);});});
+  p.ef.forEach(function(e){t.push(e.k,e.s);});
+  return t.join(" ").toLowerCase();
+}
+function counts(p){var n={st:0,prep:0,noprep:0,term:0,eff:p.ef.length,mat:{},kind:{}};
+  p.ms.forEach(function(m){n.st+=m.st.length;if(m.te)n.term++;n.mat[m.ma]=1;m.st.forEach(function(t){n.kind[t.k]=1;});});
+  n.prep=n.st;n.noprep=(p.ms.length&&!n.st)?1:0;return n;}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   A substrate record belongs to the classes of its own processes; a record without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function recOK(p,codes){
+  var own=p.pr.filter(function(x){return (codes||[]).indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+/* in the open paper, grey the processes that are not of the chosen class */
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+/* take the choice from the URL parameter "class" */
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+/* write behind each choice the number of papers that it holds under the search and the other filters */
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+/* the tables of the right panel follow the selector too: their own search field draws them again */
+function classChanged(){
+  renderList();markProcs();
+  var s=el("tq");
+  if(s)s.dispatchEvent(new Event("input"));
+}
+var VIEWS=[["overview","Overview"],["analysis","Analysis of all papers"],["records","All substrates"],["steps","All preparation steps"],["effects","All statements on growth"]];
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fm=el("fmat").value, fk=el("fkind").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ms.length)return false;
+    if(fh&&fh!=="data"&&!p._n[fh])return false;
+    if(fm&&!p._n.mat[fm])return false;
+    if(fk&&!p._n.kind[fk])return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var hash=location.hash.replace(/^#/,"").split("?")[0];
+  var isView=VIEWS.some(function(v){return v[0]===hash;});
+  var h=VIEWS.filter(function(v){return v[0]!=="analysis"||D.analysis;}).map(function(v){
+    var cur=(v[0]===hash)||(v[0]==="overview"&&!CUR&&!isView);
+    return '<a class="rec ov" href="#'+v[0]+'"'+(cur?' aria-current="true"':'')+'><span class="nm">'+v[1]+'</span></a>';}).join("");
+  h+=rows.map(function(p){
+    var n=p._n, mats=Object.keys(n.mat);
+    var sub=p.ms.length?(p.ms.length+' substrate'+(p.ms.length>1?'s':'')+' &middot; '+n.st+' preparation step'+(n.st===1?'':'s')+(n.eff?' &middot; '+n.eff+' on growth':''))
+      :(p.rev?'review, no deposition of its own':'no substrate record');
+    return '<a class="rec'+(p.ms.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+sub+'</div>'+(mats.length?'<div class="sub">'+esc(mats.join(", "))+'</div>':'')+'</a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+function codeChips(codes){return (codes||[]).map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("");}
+function stepTable(m){
+  var has=function(k){return m.st.some(function(t){return t[k]!=null;});}, hc=has("cy"), ht=has("th");
+  var rows=m.st.map(function(t,i){
+    return '<tr><td class="n">'+(t.o!=null?fmt(t.o):i+1)+'</td><td>'+kindTag(t.k)+'</td><td class="as">'+esc(t.a||"")+'</td><td class="as">'+esc(t.c||"")+'</td>'+
+      (hc?'<td class="n">'+(t.cy!=null?fmt(t.cy):'')+'</td>':'')+(ht?'<td class="n">'+(t.th!=null?fmt(t.th):'')+'</td>':'')+
+      '<td class="as">'+(t.q?'<blockquote>'+esc(t.q)+'</blockquote>':'')+'</td></tr>';
+  }).join("");
+  return '<div class="tw"><table><thead><tr><th class="n">Step</th><th>Kind of step</th><th>Agent or material</th><th>Conditions</th>'+(hc?'<th class="n">Cycles</th>':'')+(ht?'<th class="n">Thickness, nm</th>':'')+
+    '<th>Words of the paper</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function record(m,p){
+  var h='<article class="meas" id="'+esc(p.k+"-"+m.id)+'"><div class="hd"><span class="id">'+esc(m.id)+'</span>'+prepTag(m.pp)+
+    '<span class="chip state" title="Material of the surface that the film grows on">'+esc(m.ma||"material not given")+'</span>'+
+    '<span class="chip" title="Form of the substrate">'+esc(m.fo||"form not given")+'</span>'+codeChips(m.pc)+'</div>'+
+    '<div class="desc">'+esc(m.s||"")+'</div>';
+  var sub=[];
+  if(m.sl)sub.push('surface layer: '+esc(m.sl)+(m.slt!=null?', '+fmt(m.slt)+' nm':''));
+  if(m.uf)sub.push('used for: '+esc(m.uf));
+  if(sub.length)h+='<div class="sub">'+sub.join(' &middot; ')+'</div>';
+  if(m.q)h+='<blockquote class="cq">'+esc(m.q)+'</blockquote>';
+  if(m.st.length)h+='<h4>Preparation before the deposition <span>('+m.st.length+' step'+(m.st.length>1?'s':'')+')</span></h4>'+stepTable(m);
+  else h+='<p class="note">'+(m.pp==="as received"?'The paper states that this substrate was used without a treatment.':'The paper describes no preparation step for this substrate.')+'</p>';
+  if(m.te)h+='<h4>Surface groups that the paper states</h4><div class="sub">'+esc(m.te)+'</div>'+(m.tq?'<blockquote class="cq">'+esc(m.tq)+'</blockquote>':'');
+  if(m.pq)h+='<h4>Purpose of the preparation, in the words of the paper</h4><blockquote class="cq" style="margin-top:2px">'+esc(m.pq)+'</blockquote>';
+  return h+'</article>';
+}
+function effect(e,p){
+  var ids=e.su.map(function(i){return '<a class="chip k" href="#'+esc(p.k+"-"+i)+'" data-jump="'+esc(p.k+"-"+i)+'">'+esc(i)+'</a>';}).join("");
+  return '<div class="eff"><div class="chips">'+effTag(e.k)+ids+codeChips(e.pc)+'</div><p>'+esc(e.s||"")+'</p>'+(e.q?'<blockquote class="cq">'+esc(e.q)+'</blockquote>':'')+'</div>';
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes
+   of a paper. A process holds its elements in el; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of processes; the HIER_MAX with most processes are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var n=p._n, link=function(on,url,name){return on?'<a class="chip" href="'+url+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">'+name+' sheet of this paper</a>':'';};
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips">'+(p.rev?'<span class="chip">review</span>':'')+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    link(p.ftir,FTIR,"FTIR")+link(p.raman,RAMAN,"Raman")+link(p.xps,XPS,"XPS")+link(p.xrd,XRD,"XRD")+link(p.app,APPLICATIONS,"Application")+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ms.length?p.ms.length+' substrate'+(p.ms.length>1?'s':'')+', '+n.st+' preparation step'+(n.st===1?'':'s')+', '+n.eff+' statement'+(n.eff===1?'':'s')+' on growth.':'No substrate is stored for this paper.')+'</p></header>'+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+
+    (p.ss.length?'<p class="note">Substrate text that the database holds for these processes: '+p.ss.map(esc).join("; ")+'</p>':'')+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>What the paper offers, and what was left out</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    (p.ms.length?'<section><h3>Substrates and their preparation</h3>'+p.ms.map(function(m){return record(m,p);}).join("")+'</section>':'')+
+    (p.ef.length?'<section><h3>What the paper states about the substrate and the growth</h3>'+p.ef.map(function(e){return effect(e,p);}).join("")+'</section>':'')+'</div>';
+  [].forEach.call(el("sheet").querySelectorAll("a[data-jump]"),function(a){a.addEventListener("click",function(ev){
+    ev.preventDefault();var t=el(a.getAttribute("data-jump"));if(t)t.scrollIntoView({block:"start"});});});
+}
+
+/* the tables over all papers */
+function build(){
+  ALLS=[];ALLT=[];ALLE=[];
+  D.papers.forEach(function(p){
+    p.ms.forEach(function(m){
+      ALLS.push({p:p,m:m,t:(p.sn+" "+film(p,m.pc)+" "+[m.s,m.ma,m.fo,m.sl,m.uf,m.te,m.pp].join(" ")+" "+m.pc.join(" ")+" "+m.st.map(function(x){return x.k+" "+(x.a||"");}).join(" ")).toLowerCase()});
+      m.st.forEach(function(t){ALLT.push({p:p,m:m,s:t,t:(p.sn+" "+film(p,m.pc)+" "+[m.s,m.ma,t.k,t.a,t.c,t.q].join(" ")+" "+m.pc.join(" ")).toLowerCase()});});
+    });
+    p.ef.forEach(function(e){ALLE.push({p:p,e:e,t:(p.sn+" "+film(p,e.pc)+" "+[e.k,e.s,e.q].join(" ")+" "+e.pc.join(" ")+" "+
+      e.su.map(function(i){var m=p.ms.filter(function(x){return x.id===i;})[0];return m?(m.s+" "+m.ma):"";}).join(" ")).toLowerCase()});});
+  });
+}
+function opts(list,sel){return list.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>';}).join("");}
+function hashArg(name){var m=new RegExp("[?&]"+name+"=([^&]*)").exec(location.hash);return m?decodeURIComponent(m[1]):"";}
+function tools(label,ph,selects){
+  return '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="tq" class="count">'+label+'</label>'+
+    '<input id="tq" type="search" placeholder="'+ph+'" autocomplete="off"><div class="row">'+selects+'</div></div><div id="tbody" style="margin-top:12px"></div></section></div>';
+}
+function head(title,lede){return '<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><h2>'+title+'</h2><p class="lede">'+lede+'</p></header>';}
+function more(n,shown,what,all){return '<p class="count" aria-live="polite">'+n+' of '+all+' '+what+(n>shown?'; the table shows the first '+shown+', narrow the filter to see the others':'')+'</p>';}
+function renderRecordsBody(){
+  var q=el("tq").value.trim().toLowerCase(), fm=el("tmat").value, ff=el("tform").value, fp=el("tprep").value;
+  var rows=ALLS.filter(function(r){
+    if(!recOK(r.p,r.m.pc))return false;
+    if(fm&&r.m.ma!==fm)return false;if(ff&&r.m.fo!==ff)return false;if(fp&&r.m.pp!==fp)return false;
+    return !q||r.t.indexOf(q)>=0;});
+  var shown=rows.slice(0,400), by={};
+  rows.forEach(function(r){by[r.m.pp]=(by[r.m.pp]||0)+1;});
+  var tr=shown.map(function(r){var m=r.m;
+    return '<tr><td>'+plink(r.p)+' <span class="src">'+esc(m.id)+'</span></td><td class="as">'+esc(m.s||"")+(m.sl?'<div class="src" style="white-space:normal">surface layer: '+esc(m.sl)+(m.slt!=null?', '+fmt(m.slt)+' nm':'')+'</div>':'')+'</td>'+
+      '<td>'+esc(m.ma||"")+'</td><td>'+esc(m.fo||"")+'</td><td class="as">'+esc(film(r.p,m.pc))+(m.pc.length?' <span class="src" style="white-space:normal">'+esc(m.pc.join(", "))+'</span>':'')+'</td>'+
+      '<td>'+(m.st.length?seq(m):prepTag(m.pp))+'</td><td class="as">'+esc(m.te||"")+'</td></tr>';}).join("");
+  el("tbody").innerHTML=more(rows.length,shown.length,"substrates",ALLS.length)+
+    '<div class="chips" style="margin:0 0 10px">'+PREPS.map(function(c){return by[c]?prepTag(c)+'<span class="count">'+by[c]+'</span>':'';}).join("")+'</div>'+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Substrate</th><th>Surface material</th><th>Form</th><th>Film and process</th><th>Preparation steps in their order</th><th>Surface groups stated</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderRecords(){
+  el("sheet").innerHTML=head("All substrates","One row for each substrate of each paper: the surface material, the form, the film that was deposited on it, the preparation steps in their order, and the surface groups that the paper states. A paper with a wafer for the thickness and a powder for the spectra has two rows.")+
+    tools("Filter by paper, substrate, film, process code, step or agent","for example sapphire, nanotubes, piranha, zincone",
+      '<select id="tmat" aria-label="Surface material"><option value="">Any surface material</option>'+opts(MATERIALS,hashArg("material"))+'</select>'+
+      '<select id="tform" aria-label="Form"><option value="">Any form</option>'+opts(FORMS,hashArg("form"))+'</select>'+
+      '<select id="tprep" aria-label="Preparation"><option value="">Any preparation</option>'+opts(PREPS,hashArg("preparation"))+'</select>');
+  ["tq","tmat","tform","tprep"].forEach(function(id){el(id).addEventListener("input",renderRecordsBody);});
+  renderRecordsBody();
+}
+function renderStepsBody(){
+  var q=el("tq").value.trim().toLowerCase(), fk=el("tkind").value, fm=el("tmat").value;
+  var rows=ALLT.filter(function(r){
+    if(!recOK(r.p,r.m.pc))return false;
+    if(fk&&r.s.k!==fk)return false;if(fm&&r.m.ma!==fm)return false;
+    return !q||r.t.indexOf(q)>=0;});
+  var shown=rows.slice(0,400), np={};
+  rows.forEach(function(r){np[r.p.k]=1;});
+  var tr=shown.map(function(r){var t=r.s;
+    return '<tr><td>'+plink(r.p)+' <span class="src">'+esc(r.m.id)+'</span></td><td>'+kindTag(t.k)+'</td><td class="as">'+esc(t.a||"")+'</td><td class="as">'+esc(t.c||"")+
+      (t.cy!=null?' <span class="src">'+fmt(t.cy)+' cycles</span>':'')+(t.th!=null?' <span class="src">'+fmt(t.th)+' nm</span>':'')+'</td>'+
+      '<td class="as">'+esc(r.m.s||"")+'<div class="src" style="white-space:normal">'+esc(r.m.ma||"")+'</div></td><td class="as">'+(t.q?'<blockquote>'+esc(t.q)+'</blockquote>':'')+'</td></tr>';}).join("");
+  el("tbody").innerHTML=more(rows.length,shown.length,"preparation steps",ALLT.length).replace('</p>',', from '+Object.keys(np).length+' papers</p>')+
+    (fk&&KT[fk]?'<p class="note" style="margin:0 0 10px">'+esc(KT[fk])+'.</p>':'')+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Kind of step</th><th>Agent or material</th><th>Conditions</th><th>Substrate</th><th>Words of the paper</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderSteps(){
+  el("sheet").innerHTML=head("All preparation steps","One row for each step that a paper describes between the delivery of the substrate and the first cycle of the film: the kind of the step, the agent or material, the conditions, and the words of the paper.")+
+    tools("Filter by paper, agent, conditions, substrate, film or words of the paper","for example acetone, APTES, 150 W, trimethylaluminum",
+      '<select id="tkind" aria-label="Kind of step"><option value="">Any kind of step</option>'+opts(KINDS.map(function(k){return k[0];}),hashArg("kind"))+'</select>'+
+      '<select id="tmat" aria-label="Surface material"><option value="">Any surface material</option>'+opts(MATERIALS,hashArg("material"))+'</select>');
+  ["tq","tkind","tmat"].forEach(function(id){el(id).addEventListener("input",renderStepsBody);});
+  renderStepsBody();
+}
+function renderEffectsBody(){
+  var q=el("tq").value.trim().toLowerCase(), fk=el("tkind").value;
+  var rows=ALLE.filter(function(r){
+    if(!recOK(r.p,r.e.pc))return false;
+    if(fk&&r.e.k!==fk)return false;
+    return !q||r.t.indexOf(q)>=0;});
+  var shown=rows.slice(0,400), np={};
+  rows.forEach(function(r){np[r.p.k]=1;});
+  var tr=shown.map(function(r){var e=r.e, subs=e.su.map(function(i){var m=r.p.ms.filter(function(x){return x.id===i;})[0];return m?m.s:i;});
+    return '<tr><td>'+plink(r.p)+'</td><td>'+effTag(e.k)+'</td><td class="as">'+esc(e.s||"")+'</td><td class="as">'+esc(subs.join("; "))+'</td>'+
+      '<td class="as">'+esc(film(r.p,e.pc))+(e.pc.length?' <span class="src" style="white-space:normal">'+esc(e.pc.join(", "))+'</span>':'')+'</td><td class="as">'+(e.q?'<blockquote>'+esc(e.q)+'</blockquote>':'')+'</td></tr>';}).join("");
+  el("tbody").innerHTML=more(rows.length,shown.length,"statements",ALLE.length).replace('</p>',', from '+Object.keys(np).length+' papers</p>')+
+    (fk&&ET[fk]?'<p class="note" style="margin:0 0 10px">'+esc(ET[fk])+'.</p>':'')+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Kind of statement</th><th>What the paper states</th><th>Substrates</th><th>Film and process</th><th>Words of the paper</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderEffects(){
+  el("sheet").innerHTML=head("All statements on growth","One row for each statement of a paper on how the substrate or its preparation changes the growth of the film: a delay before the film starts to grow, a difference between two substrates, a step that is needed for growth, or a reactant that enters the substrate. Only statements that the paper makes about its own experiments are stored.")+
+    tools("Filter by paper, substrate, film, process code or words of the paper","for example delay, sapphire, polymer, hydroxyl",
+      '<select id="tkind" aria-label="Kind of statement"><option value="">Any kind of statement</option>'+opts(EFFECTS.map(function(k){return k[0];}),hashArg("kind"))+'</select>');
+  ["tq","tkind"].forEach(function(id){el(id).addEventListener("input",renderEffectsBody);});
+  renderEffectsBody();
+}
+
+function barRows(order,obj,total,href,extra){
+  return order.filter(function(k){return obj[k];}).map(function(k){var n=obj[k]||0;
+    return '<tr><td>'+(href?'<a href="'+href(k)+'">'+esc(k)+'</a>':esc(k))+'</td><td class="n">'+n+'</td><td class="n">'+pct(n,total)+'</td>'+(extra?extra(k):'')+
+      '<td class="bw"><div class="bar"><i style="width:'+(100*n/total)+'%"></i></div></td></tr>';}).join("");
+}
+function known(order,obj){var o=order.slice();Object.keys(obj).forEach(function(k){if(o.indexOf(k)<0)o.push(k);});return o;}
+/* the analysis of all papers (database/analysis/substrate_analysis.py) */
+function pv(p){return p==null?'':(p<0.0001?'&lt; 0.0001':p<0.01?fmt(p,4).replace(/0+$/,""):fmt(p,2));}
+function sh(k,n){return n?Math.round(100*k/n)+' %':'';}
+function shb(k,n){return '<td class="n">'+k+' ('+sh(k,n)+')</td>';}
+function barCell(v){return '<td style="width:22%"><div class="bar"><i style="width:'+Math.max(0,Math.min(100,v))+'%"></i></div></td>';}
+function rt(x){return x==null?'':fmt(x,2);}
+function ratioRow(name,r){
+  if(!r||!r.papers)return '';
+  return '<tr><td>'+esc(name)+'</td><td class="n">'+r.papers+'</td><td class="n">'+rt(r["median ratio"])+'</td><td class="n">'+rt(r.quartiles[0])+' to '+rt(r.quartiles[1])+'</td><td class="n">'+Math.round(100*r["share of papers above 1.2"])+' %</td><td class="n">'+Math.round(100*r["share of papers above 2"])+' %</td></tr>';
+}
+function betweenRow(name,b){
+  var s=b["same kind of surface"], d=b["different kinds of surface"];
+  return '<tr><td>'+esc(name)+'</td><td class="n">'+(s["pairs of papers"]+d["pairs of papers"])+'</td><td class="n">'+rt(s["median ratio (one value per process)"])+' ('+s.processes+')</td><td class="n">'+rt(d["median ratio (one value per process)"])+' ('+d.processes+')</td>'+
+    '<td class="n">'+(b["processes with both kinds of pairs"]||'')+'</td><td class="n">'+(b["of these, larger ratio with different kinds"]==null?'':b["of these, larger ratio with different kinds"])+'</td><td class="n">'+pv(b["Wilcoxon p"])+'</td></tr>';
+}
+function renderAnalysis(){
+  var r=D.analysis.res, a=r.A, b=r.B, c=r.C, d=r.D, e=r.E, f=r.F, n=a["papers with a substrate"], enc=encodeURIComponent;
+  var some=a["papers that describe a step for at least one substrate"], every=a["papers that describe a step for every substrate"], grp=a["papers that state the surface groups of at least one substrate"], pur=a["papers that state the purpose of the preparation"];
+  var cond=a["steps with stated conditions (time, temperature, power or concentration)"], tr=a["trend with the year (Spearman, one paper is one point)"];
+  var per=a["by period"].map(function(x){return '<tr><td>'+esc(x.period)+'</td><td class="n">'+x.papers+'</td>'+shb(x["with a step"],x.papers)+barCell(100*x["share with a step"])+shb(x["with stated surface groups"],x.papers)+'</tr>';}).join("");
+  var cls=a["by process class"].map(function(x){return '<tr><td>'+esc(x["process class"])+'</td><td class="n">'+x.papers+'</td>'+shb(x["with a step"],x.papers)+barCell(100*x["share with a step"])+shb(x["with stated surface groups"],x.papers)+'</tr>';}).join("");
+  var GC=["cleaning with solvents or water","oxidising treatment","HF etch","plasma","seed layer","molecular layer"];
+  var mat=b["by material (papers)"].filter(function(x){return x.papers>=30;}).map(function(x){
+    return '<tr><td><a href="#records?material='+enc(x.material)+'">'+esc(x.material)+'</a></td><td class="n">'+x.papers+'</td><td class="n">'+sh(x["papers with a step"],x.papers)+'</td>'+GC.map(function(g){return '<td class="n">'+sh(x[g],x.papers)+'</td>';}).join("")+'<td class="n">'+sh(x["papers with stated surface groups"],x.papers)+'</td></tr>';}).join("");
+  var si=b["silicon: papers by treatment"], nsi=b["silicon: papers"];
+  var SIN={"no step described":"no step described","cleaning with solvents or water only":"cleaning with solvents or water only","oxidising treatment, no HF etch":"an oxidising treatment, no HF etch","HF etch, no oxidising treatment":"an HF etch, no oxidising treatment","HF etch and an oxidising treatment":"an HF etch and an oxidising treatment","other steps only":"other steps only (for example a seed layer or heating)"};
+  var sirow=Object.keys(SIN).filter(function(k){return si[k];}).map(function(k){return '<tr><td>'+esc(SIN[k])+'</td><td class="n">'+si[k]+'</td><td class="n">'+sh(si[k],nsi)+'</td>'+barCell(100*si[k]/nsi)+'</tr>';}).join("");
+  var ox=b["silicon with an oxidising treatment and no HF etch: stated groups"], hf=b["silicon with an HF etch and no later oxidising treatment or layer: stated groups"];
+  var tot=function(o){return Object.keys(o).reduce(function(s,k){return s+o[k];},0);};
+  var tg=b["stated surface groups, papers"];
+  var sm=c["material of the seed layer (papers)"], np=c.papers;
+  var smrow=Object.keys(sm).map(function(k){return '<tr><td>'+esc(k)+'</td><td class="n">'+sm[k]+'</td><td class="n">'+sh(sm[k],np)+'</td>'+barCell(100*sm[k]/np)+'</tr>';}).join("");
+  var th=c["thickness, nm: papers, median, quartiles"], cy=c["cycles: papers, median, quartiles"];
+  var ccls=c["by process class"].map(function(x){return '<tr><td>'+esc(x["process class"])+'</td><td class="n">'+x.papers+'</td>'+shb(x["with a seed layer"],x.papers)+shb(x["with a molecular layer"],x.papers)+'</tr>';}).join("");
+  var ml=c["molecular layer by molecule (papers)"];
+  var mlrow=Object.keys(ml).map(function(k){return '<tr><td>'+esc(k)+'</td><td class="n">'+ml[k]+'</td></tr>';}).join("");
+  var dp=d.papers, ds=d["by kind of surface (statements about one kind of surface)"].filter(function(x){return x["papers with a delay"]+x["papers with no delay"]>=4;});
+  var mx=Math.max.apply(null,ds.map(function(x){return Math.max(x["papers with a delay"],x["papers with no delay"]);}));
+  var drow=ds.map(function(x){var de=x["papers with a delay"], no=x["papers with no delay"];
+    return '<tr><td>'+esc(x.surface)+'</td><td class="n">'+de+'</td><td style="width:18%"><div class="bar"><i style="background:var(--warn);width:'+(100*de/mx)+'%"></i></div></td><td class="n">'+no+'</td><td style="width:18%"><div class="bar"><i style="width:'+(100*no/mx)+'%"></i></div></td><td class="n">'+x["papers with faster first cycles"]+'</td></tr>';}).join("");
+  var K="hybrid and organic films, papers ", q1=d[K+"with a QCM crystal: with a delay statement / all"], q0=d[K+"without a QCM crystal: with a delay statement / all"];
+  var s1=d["papers with a QCM crystal: seed layer, with a delay statement / all"], s0=d["papers with a QCM crystal: no seed layer, with a delay statement / all"], t1=d["papers with a QCM crystal: test for a seed layer (Fisher)"];
+  var u1=d["papers without a QCM crystal: seed layer, with a delay statement / all"], u0=d["papers without a QCM crystal: no seed layer, with a delay statement / all"], t0=d["papers without a QCM crystal: test for a seed layer (Fisher)"];
+  var o1=d[K+"with an oxidising treatment: with a delay statement / all"], o0=d[K+"without an oxidising treatment: with a delay statement / all"], h1=d[K+"with an HF etch: with a delay statement / all"], h0=d[K+"without an HF etch: with a delay statement / all"];
+  var ln=d["length of the delay in cycles: median, quartiles, largest (one value per paper)"], lnn=d["length of the delay in cycles: statements with a number, papers"];
+  var lcl=d["length of the delay by process class"].map(function(x){return esc(x["process class"])+' '+Math.round(x.median)+' cycles ('+x.papers+' papers)';}).join("; ");
+  var two=e["pairs with two kinds of surface"], rep=e["repeated values on one substrate with one method"], same=e["of these, both values by the same method"];
+  var erow=ratioRow("two kinds of surface",two)+ratioRow("two kinds of surface, both values by the same method",same)+ratioRow("two kinds of surface, values by different methods",e["of these, values by different methods"])+
+    ratioRow("two substrate texts of the same kind of surface",e["pairs with two substrate texts of the same kind of surface"])+ratioRow("repeated values on one substrate by one method",rep);
+  var ecl=e["pairs with two kinds of surface, by process class"].map(function(x){return ratioRow(x["process class"],x);}).join("");
+  var est=e["ratio by the statement of the paper"].map(function(x){return ratioRow(x.statement,x);}).join("");
+  var epair=e["most frequent pairs of surfaces (papers, median ratio)"].filter(function(x){return x.papers>=4;}).map(function(x){return '<tr><td>'+esc(x.surfaces)+'</td><td class="n">'+x.papers+'</td><td class="n">'+rt(x["median ratio"])+'</td></tr>';}).join("");
+  var hy=f["hybrid and organic films"], hs=hy["same kind of surface"], hd=hy["different kinds of surface"], ald=f["ALD (inorganic film)"];
+  var frow=betweenRow("all films",f["all classes"])+betweenRow("ALD (inorganic films)",ald)+betweenRow("hybrid and organic films",hy)+
+    betweenRow("hybrid and organic films, both values by the same method",f["both values by the same method, hybrid and organic films"])+
+    betweenRow("hybrid and organic films, silicon, silicon oxide and glass as one kind",f["flat oxide surfaces as one kind, hybrid and organic films"]);
+  var fpair=f["hybrid and organic films, different kinds of surface: pairs of papers and median ratio"].filter(function(x){return x.processes>=4;}).map(function(x){return '<tr><td>'+esc(x.surfaces)+'</td><td class="n">'+x["pairs of papers"]+'</td><td class="n">'+x.processes+'</td><td class="n">'+rt(x["median ratio"])+'</td></tr>';}).join("");
+  var RH='<th class="n">Papers</th><th class="n">Median ratio</th><th class="n">Quartiles</th><th class="n">Ratio above 1.2</th><th class="n">Ratio above 2</th></tr></thead><tbody>';
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc an"><header><a class="back" href="#overview">&larr; All papers</a><h2>Analysis of all papers</h2>'+
+    '<p class="lede">Six questions put to the substrate data of '+n+' papers with a substrate. In every part one paper counts once. A preparation step is anything that the paper describes between the delivery of the substrate and the first cycle of the film. '+
+    'A seed layer is a layer made by ALD or MLD before the film. An oxidising treatment is piranha solution, an RCA clean, UV-ozone, an oxygen plasma or ozone. GPC is the growth per cycle.</p></header>'+
+
+    '<section><h3>A. What the papers report</h3><p class="find">One paper in three names its substrate and nothing else, and one paper in five states which groups are on the surface. This did not change with the years.</p>'+
+    '<div class="tw"><table><thead><tr><th>The paper</th><th class="n">Papers</th><th></th></tr></thead><tbody>'+
+    '<tr><td>describes a step for at least one substrate</td>'+shb(some,n)+barCell(100*some/n)+'</tr><tr><td>describes a step for every substrate</td>'+shb(every,n)+barCell(100*every/n)+'</tr>'+
+    '<tr><td>states the purpose of the preparation</td>'+shb(pur,n)+barCell(100*pur/n)+'</tr><tr><td>states the surface groups of at least one substrate</td>'+shb(grp,n)+barCell(100*grp/n)+'</tr></tbody></table></div>'+
+    '<p class="note">'+cond[0]+' of the '+cond[1]+' steps ('+sh(cond[0],cond[1])+') have conditions (a time, a temperature, a power or a concentration); the other steps are named only.</p>'+
+    '<h4>By period</h4><div class="tw"><table><thead><tr><th>Year of the paper</th><th class="n">Papers</th><th class="n">With a step</th><th></th><th class="n">With stated surface groups</th></tr></thead><tbody>'+per+'</tbody></table></div>'+
+    '<p class="note">The rank correlation of &ldquo;describes a step&rdquo; with the year is '+fmt(tr.rho,2)+' (p = '+pv(tr.p)+'; one paper is one point).</p>'+
+    '<h4>By process class of the film</h4><div class="tw"><table><thead><tr><th>Process class</th><th class="n">Papers</th><th class="n">With a step</th><th></th><th class="n">With stated surface groups</th></tr></thead><tbody>'+cls+'</tbody></table></div>'+
+    '<p class="note">A paper with films of two classes counts in both rows. Papers on organic films state the surface groups more often than the others: the first reactant of such a film needs a named group on the surface, most often an amine.</p></section>'+
+
+    '<section><h3>B. The preparation by surface material</h3><p class="find">Silicon is the substrate of '+nsi+' papers, and '+si["no step described"]+' of them describe no step for it. An oxidising treatment and an HF etch leave different surfaces, and the papers seldom say which groups result.</p>'+
+    '<div class="tw"><table style="max-width:none"><thead><tr><th>Surface material</th><th class="n">Papers</th><th class="n">Any step</th>'+GC.map(function(g){return '<th class="n">'+esc(g.charAt(0).toUpperCase()+g.slice(1))+'</th>';}).join("")+'<th class="n">Stated surface groups</th></tr></thead><tbody>'+mat+'</tbody></table></div>'+
+    '<p class="note">Share of the papers with each kind of preparation, for the materials with 30 papers or more. The name of a material opens the table of its substrates.</p>'+
+    '<h4>The treatment of silicon</h4><div class="tw"><table><thead><tr><th>Treatment</th><th class="n">Papers</th><th class="n">Share</th><th></th></tr></thead><tbody>'+sirow+'</tbody></table></div>'+
+    '<p class="note">A paper with two silicon substrates can count in two rows. An oxidising treatment leaves an oxide with hydroxyl groups; an HF etch removes the oxide and leaves hydrogen on the silicon. '+
+    'Of the '+tot(ox)+' silicon substrates with an oxidising treatment and no HF etch or layer, '+(ox.hydroxyl||0)+' have stated hydroxyl groups and '+(ox["not stated"]||0)+' have no stated groups. '+
+    'Of the '+tot(hf)+' silicon substrates with an HF etch and no later oxidising treatment or layer, '+(hf.hydrogen||0)+' have a stated hydrogen surface and '+(hf["not stated"]||0)+' have no stated groups.</p>'+
+    '<p class="note">The surface groups that the papers state: hydroxyl groups in '+(tg.hydroxyl||0)+' of '+grp+' papers, amine groups in '+(tg.amine||0)+', a hydrogen surface in '+(tg.hydrogen||0)+', other groups in '+(tg.other||0)+'.</p></section>'+
+
+    '<section><h3>C. Layers made before the film</h3><p class="find">'+np+' papers ('+sh(np,n)+') make a seed layer, and two thirds of them use Al2O3. A molecular layer is a method of the organic films.</p>'+
+    '<div class="tw"><table><thead><tr><th>Material of the seed layer</th><th class="n">Papers</th><th class="n">Share of the papers with a seed layer</th><th></th></tr></thead><tbody>'+smrow+'</tbody></table></div>'+
+    '<p class="note">A paper with two seed materials counts in two rows. '+th[0]+' papers give the thickness (median '+fmt(th[1],0)+' nm, quartiles '+fmt(th[2],0)+' and '+fmt(th[3],0)+' nm) and '+cy[0]+' give the number of cycles (median '+fmt(cy[1],0)+', quartiles '+fmt(cy[2],0)+' and '+fmt(cy[3],0)+'). '+
+    c["papers with a seed layer that give neither its thickness nor its cycles"]+' papers give neither. <a href="#steps?kind='+enc("seed layer")+'">All seed layers</a>.</p>'+
+    '<h4>By process class of the film</h4><div class="tw"><table><thead><tr><th>Process class</th><th class="n">Papers</th><th class="n">With a seed layer</th><th class="n">With a molecular layer</th></tr></thead><tbody>'+ccls+'</tbody></table></div>'+
+    '<h4>The molecule of a molecular layer ('+c["molecular layer: papers"]+' papers)</h4><div class="tw"><table style="max-width:480px"><thead><tr><th>Molecule</th><th class="n">Papers</th></tr></thead><tbody>'+mlrow+'</tbody></table></div>'+
+    '<p class="note"><a href="#steps?kind='+enc("molecular layer")+'">All molecular layers</a>.</p></section>'+
+
+    '<section><h3>D. Statements on the first cycles</h3><p class="find">A seed layer does not remove the nucleation delay: on a seed layer most statements report a delay, and on silicon with its oxide a delay and no delay are stated equally often.</p>'+
+    '<p class="note" style="margin:0 0 8px">A nucleation delay means that the film grows more slowly, or not at all, in the first cycles. '+dp["nucleation delay"]+' papers state a delay, '+dp["no nucleation delay"]+' state that there is none, and '+dp["faster initial growth"]+' state that the first cycles grow faster than the later ones. The table has the statements about one kind of surface.</p>'+
+    '<div class="tw"><table><thead><tr><th>Surface under the film</th><th class="n">Papers with a delay</th><th></th><th class="n">Papers with no delay</th><th></th><th class="n">Papers with faster first cycles</th></tr></thead><tbody>'+drow+'</tbody></table></div>'+
+    '<p class="note">The table does not show that a seed layer causes a delay. A paper with a seed layer most often follows the growth in situ with a quartz crystal microbalance (QCM), and only such a paper can see the first cycles. '+
+    'Among the papers on hybrid and organic films, '+q1[0]+' of the '+q1[1]+' with a QCM crystal state a delay, against '+q0[0]+' of the '+q0[1]+' without one. '+
+    'Inside the papers with a QCM crystal the link with a seed layer stays ('+s1[0]+' of '+s1[1]+' with a seed layer, '+s0[0]+' of '+s0[1]+' without; odds ratio '+fmt(t1["odds ratio"],1)+', p = '+pv(t1.p)+'). '+
+    'In the papers without one it is weaker ('+u1[0]+' of '+u1[1]+' against '+u0[0]+' of '+u0[1]+'; odds ratio '+fmt(t0["odds ratio"],1)+', p = '+pv(t0.p)+'). '+
+    'An oxidising treatment ('+o1[0]+' of '+o1[1]+' papers against '+o0[0]+' of '+o0[1]+') and an HF etch ('+h1[0]+' of '+h1[1]+' against '+h0[0]+' of '+h0[1]+') show no link with a delay statement.</p>'+
+    '<p class="note">'+lnn[0]+' statements of '+lnn[1]+' papers name a number of cycles. The median is '+fmt(ln[0],0)+' cycles (quartiles '+fmt(ln[1],0)+' and '+fmt(ln[2],0)+'; one value per paper). By process class: '+lcl+'. '+
+    'The number is the length of the delay, or the number of cycles after which the paper still saw no film, so it is a rough value. <a href="#effects?kind='+enc("nucleation delay")+'">All statements of a delay</a>.</p></section>'+
+
+    '<section><h3>E. One process on two substrates in one paper</h3><p class="find">Inside one paper the GPC on two kinds of surface differs as much as two values on the same substrate differ. The change of the substrate adds nothing that can be seen above the other changes inside a paper.</p>'+
+    '<p class="note" style="margin:0 0 8px">'+e["with one kind of surface"]+' of the '+e["growth values of papers read in full"]+' growth values of papers read in full have a substrate text that names one kind of surface. '+two.papers+' papers give the GPC of one process at one temperature on two kinds of surface ('+two.pairs+' pairs). '+
+    'The ratio is the larger GPC divided by the smaller one; one paper is one value (the median of its pairs).</p>'+
+    '<div class="tw"><table><thead><tr><th>Pairs of values of one paper, one process and one temperature</th>'+RH+erow+'</tbody></table></div>'+
+    '<p class="note">Mann-Whitney test of the second row against the last row: p = '+pv(e["two kinds of surface (same method) against repeated values: Mann-Whitney p"])+'. The repeated values are not pure repeats: they differ in the number of cycles, the dose or the sample. '+
+    'The stored GPC is most often the slope of thickness against cycles, which does not hold the first cycles.</p>'+
+    '<h4>By process class (pairs with two kinds of surface)</h4><div class="tw"><table><thead><tr><th>Process class</th>'+RH+ecl+'</tbody></table></div>'+
+    '<h4>Against the statement of the paper (pairs with two kinds of surface)</h4><div class="tw"><table><thead><tr><th>Statement</th>'+RH+est+'</tbody></table></div>'+
+    '<p class="note">The stored values agree with what the papers state.</p>'+
+    '<h4>The most frequent pairs of surfaces</h4><div class="tw"><table style="max-width:680px"><thead><tr><th>Surfaces</th><th class="n">Papers</th><th class="n">Median ratio</th></tr></thead><tbody>'+epair+'</tbody></table></div></section>'+
+
+    '<section><h3>F. One process in two papers</h3><p class="find">For hybrid and organic films two papers agree less well on the GPC when their surfaces differ. For ALD films the kind of surface makes no difference. The kind of surface is linked with the kind of experiment, so this is not a clean effect of the surface.</p>'+
+    '<p class="note" style="margin:0 0 8px">The same reactant sequence at temperatures within 10 C is found in '+f["pairs of papers with the same reactant sequence and temperatures within 10 C"]+' pairs of papers. One process is one value (the median ratio of its pairs of papers); the number of processes is in brackets. '+
+    'The test compares the two median ratios of each process that has both kinds of pairs (Wilcoxon signed rank test).</p>'+
+    '<div class="tw"><table style="max-width:none"><thead><tr><th>Films</th><th class="n">Pairs of papers</th><th class="n">Same kind of surface: median ratio</th><th class="n">Different kinds: median ratio</th><th class="n">Processes with both</th><th class="n">Larger with different kinds</th><th class="n">p</th></tr></thead><tbody>'+frow+'</tbody></table></div>'+
+    '<h4>Hybrid and organic films: the pairs of surfaces with the most pairs of papers</h4><div class="tw"><table style="max-width:760px"><thead><tr><th>Surfaces</th><th class="n">Pairs of papers</th><th class="n">Processes</th><th class="n">Median ratio</th></tr></thead><tbody>'+fpair+'</tbody></table></div>'+
+    '<p class="note">This result is weaker than it looks. Part E finds no effect of the surface inside a paper. A paper that grows a hybrid film on an oxide layer made by ALD is most often an in situ QCM study, and a paper that coats a powder uses another reactor and longer exposures. The analysis cannot separate the surface from the kind of experiment.</p></section>'+
+
+    '<section><h3>What to keep in mind</h3><dl class="kv"><dt>A record is what the paper states</dt><dd>A substrate without a described step may have been cleaned.</dd>'+
+    '<dt>Seed layers</dt><dd>Readers did not agree fully on whether a seed layer is a step or the surface layer of the substrate. The counts of seed layers are lower limits.</dd>'+
+    '<dt>First cycles</dt><dd>Statements on the first cycles come only from papers that looked at them. The shares of part D describe the papers, not the processes.</dd>'+
+    '<dt>Kind of surface of a growth value</dt><dd>It comes from the substrate text that is stored with the value, by text patterns. Values with a text that names two substrates or none were left out. Wrong assignments make the groups more alike, so they hide a difference.</dd>'+
+    '<dt>Tests</dt><dd>No test was corrected for the number of tests. The tests of parts D and F were chosen after a look at the tables.</dd></dl>'+
+    '<p class="foot">The numbers come from the script database/analysis/substrate_analysis.py (analysis 15).</p></section></div>';
+}
+function renderOverview(){
+  var st=D.stats, nr=st.records, nd=st.with_data;
+  var ystack=PREPS.map(function(k){var n=st.preparation[k]||0;return n?'<i class="y-'+PC[k]+'" style="width:'+(100*n/nr)+'%" title="'+esc(k+": "+n)+'"></i>':'';}).join("");
+  var yleg=PREPS.map(function(k){return '<span><i class="y-'+PC[k]+'"></i>'+k+' '+(st.preparation[k]||0)+' ('+pct(st.preparation[k]||0,nr)+')</span>';}).join("");
+  var enc=encodeURIComponent, kinds=known(KINDS.map(function(k){return k[0];}),st.step_kind_papers).sort(function(a,b){return (st.step_kind_papers[b]||0)-(st.step_kind_papers[a]||0);});
+  var krow=kinds.filter(function(k){return st.step_kind[k];}).map(function(k){var n=st.step_kind_papers[k]||0;
+    return '<tr><td><a href="#steps?kind='+enc(k)+'" title="'+esc(KT[k]||"")+'">'+esc(k)+'</a></td><td class="n">'+n+'</td><td class="n">'+pct(n,nd)+'</td><td class="n">'+(st.step_kind_records[k]||0)+'</td><td class="n">'+(st.step_kind[k]||0)+'</td>'+
+      '<td class="bw"><div class="bar"><i style="width:'+(100*n/nd)+'%"></i></div></td></tr>';}).join("");
+  var grow=D.groups.map(function(g){var n=st.group_papers[g.g]||0;
+    return '<tr><td>'+esc(g.d.charAt(0).toUpperCase()+g.d.slice(1))+'</td><td class="n">'+n+'</td><td class="n">'+pct(n,nd)+'</td><td class="n">'+(st.group_records[g.g]||0)+'</td><td class="bw"><div class="bar"><i style="width:'+(100*n/nd)+'%"></i></div></td></tr>';}).join("");
+  var ne=st.effects, eorder=known(EFFECTS.map(function(k){return k[0];}),st.effect_kind);
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">A film made by atomic layer deposition (ALD) or molecular layer deposition (MLD) starts to grow on the reactive groups of the substrate surface, for example hydroxyl groups. '+
+    'Reader agents read in each paper what the film was deposited on, what was done to the substrate between its delivery and the first cycle, which surface groups the paper states, and what the paper states about the effect of the substrate on the growth. '+
+    'Every record carries the words of the paper that hold it, and a script checked that these words stand in the paper. Choose a paper at the left, or a view below.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers with a substrate</div><div class="v">'+nd+'</div><div class="s">of '+st.papers+' read; '+st.reviews+' are reviews</div></div>'+
+    '<div class="tile"><div class="k">Substrates</div><div class="v">'+nr+'</div><div class="s"><a href="#records">one row for each substrate of a paper</a></div></div>'+
+    '<div class="tile"><div class="k">Preparation steps</div><div class="v">'+st.steps+'</div><div class="s"><a href="#steps">in '+st.prep_papers+' papers</a></div></div>'+
+    (D.analysis?'<div class="tile"><div class="k">Analysis</div><div class="v">6</div><div class="s"><a href="#analysis">questions put to all papers</a></div></div>':'')+
+    '<div class="tile"><div class="k">Statements on growth</div><div class="v">'+ne+'</div><div class="s"><a href="#effects">in '+st.effect_papers+' papers</a></div></div></div></header>'+
+    '<section><h3>How many substrates have a described preparation</h3><div class="stack" role="img" aria-label="Share of substrates by preparation">'+ystack+'</div><div class="legend">'+yleg+'</div>'+
+    '<p class="note">Stated: the paper describes at least one step. As received: the paper states that the substrate was used without a treatment. Not stated: the paper names the substrate and gives no preparation. '+
+    st.prep_papers+' of the '+nd+' papers ('+pct(st.prep_papers,nd)+') describe a step for at least one substrate. '+st.termination+' substrates ('+pct(st.termination,nr)+') have surface groups that the paper states, for example hydroxyl or hydrogen termination.</p></section>'+
+    '<section><h3>Preparation steps, by number of papers</h3><p class="note" style="margin:0 0 8px">A paper counts once for each kind of step that it describes for any of its substrates. The share is of the '+nd+' papers with a substrate. The name of a kind opens the table of its steps.</p>'+
+    '<div class="tw"><table><thead><tr><th>Kind of step</th><th class="n">Papers</th><th class="n">Share of papers</th><th class="n">Substrates</th><th class="n">Steps</th><th></th></tr></thead><tbody>'+krow+'</tbody></table></div></section>'+
+    '<section><h3>Groups of steps</h3><p class="note" style="margin:0 0 8px">The same steps in wider groups. A step can belong to two groups: an oxygen plasma is an oxidising treatment and a plasma.</p>'+
+    '<div class="tw"><table><thead><tr><th>The paper describes</th><th class="n">Papers</th><th class="n">Share of papers</th><th class="n">Substrates</th><th></th></tr></thead><tbody>'+grow+'</tbody></table></div></section>'+
+    '<section><h3>Surface material of the substrates</h3><p class="note" style="margin:0 0 8px">The material of the surface that the film grows on. A silicon wafer with a thermal oxide is silicon oxide; a silicon wafer with its native oxide is silicon.</p>'+
+    '<div class="tw" style="max-width:760px"><table><thead><tr><th>Surface material</th><th class="n">Substrates</th><th class="n">Share</th><th></th></tr></thead><tbody>'+
+    barRows(known(MATERIALS,st.material).sort(function(a,b){return (st.material[b]||0)-(st.material[a]||0);}),st.material,nr,function(k){return "#records?material="+enc(k);})+'</tbody></table></div>'+
+    '<h3 style="margin-top:16px">Form of the substrates</h3><div class="tw" style="max-width:760px"><table><thead><tr><th>Form</th><th class="n">Substrates</th><th class="n">Share</th><th></th></tr></thead><tbody>'+
+    barRows(known(FORMS,st.form).sort(function(a,b){return (st.form[b]||0)-(st.form[a]||0);}),st.form,nr,function(k){return "#records?form="+enc(k);})+'</tbody></table></div></section>'+
+    '<section><h3>What the papers state about the substrate and the growth</h3><p class="note" style="margin:0 0 8px">'+ne+' statements from '+st.effect_papers+' papers ('+pct(st.effect_papers,nd)+' of the papers with a substrate). The table counts statements; the column &ldquo;Papers&rdquo; counts a paper once for each kind.</p>'+
+    '<div class="tw" style="max-width:860px"><table><thead><tr><th>Kind of statement</th><th class="n">Statements</th><th class="n">Share</th><th class="n">Papers</th><th></th></tr></thead><tbody>'+
+    barRows(eorder,st.effect_kind,ne,function(k){return "#effects?kind="+enc(k);},function(k){return '<td class="n">'+(st.effect_kind_papers[k]||0)+'</td>';})+'</tbody></table></div>'+
+    '<dl class="kv">'+EFFECTS.filter(function(k){return st.effect_kind[k[0]];}).map(function(k){return '<dt>'+esc(k[0])+'</dt><dd>'+esc(k[1])+'.</dd>';}).join("")+'</dl></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Substrate</dt><dd>One record for each object that a film of the paper was deposited on. Many papers use a silicon wafer for the thickness and another substrate for spectra or for the application; each is one record.</dd>'+
+    '<dt>Preparation</dt><dd>The steps between the delivery of the substrate and the first cycle of the film, in their order: cleaning, etching, oxidising, heating, a waiting time in the reactor, and layers that are made before the film.</dd>'+
+    '<dt>Colours of the steps</dt><dd><span class="kd wet">cleaning</span> <span class="kd act">a step that changes the surface groups</span> <span class="kd coat">a layer made before the film</span> <span class="kd">other steps</span></dd>'+
+    '<dt>Surface groups</dt><dd>Stored only where the paper names them. The page does not derive them from the preparation.</dd>'+
+    '<dt>Process codes</dt><dd>The stored processes that were run on this substrate. Where the paper does not say which process used which substrate, the record carries all processes of the paper.</dd>'+
+    '<dt>Not stored</dt><dd>The preparation of samples for a measurement after the deposition, the cleaning of the reactor, steps that the paper takes from another paper without describing them, and statements of reviews about the work of others.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,"").split("?")[0], layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(h==="records"){CUR=null;renderRecords();layout.classList.add("has-sheet");p=true;}
+  else if(h==="steps"){CUR=null;renderSteps();layout.classList.add("has-sheet");p=true;}
+  else if(h==="effects"){CUR=null;renderEffects();layout.classList.add("has-sheet");p=true;}
+  else if(h==="analysis"&&D.analysis){renderAnalysis();layout.classList.add("has-sheet");p=true;}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fmat","fkind","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("substrates_data.json").then(function(r){if(!r.ok)throw new Error("substrates_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);p._n=counts(p);});
+  build();
+  var add=function(id,list,obj){list.filter(function(k){return obj[k];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el(id).appendChild(o);});};
+  add("fmat",MATERIALS,D.stats.material);add("fkind",KINDS.map(function(k){return k[0];}),D.stats.step_kind);
+  el("scope").textContent=D.stats.records+" substrates and "+D.stats.steps+" preparation steps from "+D.stats.with_data+" ALD and MLD papers, each with the words of the paper.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The substrate data (substrates_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>

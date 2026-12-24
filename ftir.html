@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD FTIR Data</title>
+<meta name="description" content="Infrared (FTIR) data of ALD and MLD films read from the literature: bands with their assignments, each with its quotation. One sheet per paper, with the processes of the paper, their bulk analogues and links to the other data pages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the FTIR sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the XPS, reaction-scheme and recipe sheets: cool neutrals, one teal accent,
+   Plex Sans and Mono. The bands of a sample are drawn as lines on a wavenumber axis that runs from
+   4000 to 400 cm-1, as infrared spectra are printed. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+/* analysis */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+td .bar{height:8px;max-width:120px;margin-top:3px}
+td .bar i{background:var(--accent)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart text.lb{font:12px var(--sans);fill:var(--ink)}
+svg.chart .ax{stroke:var(--line);stroke-width:1}
+svg.chart .ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+svg.chart .wh{stroke:var(--mute);stroke-width:1}
+svg.chart .box{stroke:var(--accent);stroke-width:7;stroke-linecap:butt}
+svg.chart .med{stroke:var(--ink);stroke-width:2}
+svg.chart .pt{fill:var(--accent)}
+svg.chart .l-air{stroke:var(--warn);fill:var(--warn)}
+svg.chart .l-vac{stroke:var(--accent);fill:var(--accent)}
+svg.chart .l-oth{stroke:var(--mute);fill:var(--mute)}
+svg.chart .ln{stroke-width:1.5;fill:none;opacity:.85}
+.k-air{background:var(--warn)} .k-vac{background:var(--accent)} .k-oth{background:var(--mute)}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* infrared: a stick spectrum on a wavenumber axis from 4000 to 400 cm-1, and the band state */
+svg.spec{display:block;width:100%;height:auto;max-width:760px;margin:6px 0 2px}
+svg.spec .ax{stroke:var(--line);stroke-width:1}
+svg.spec .zero{stroke:var(--line2);stroke-width:1}
+svg.spec text{font:10px var(--mono);fill:var(--mute)}
+svg.spec .b{stroke-width:2}
+svg.spec .b.axis{stroke-dasharray:3 2}
+svg.spec .rg{opacity:.22;stroke:none}
+.s-present{stroke:var(--accent);fill:var(--accent)} .s-gained{stroke:var(--ok);fill:var(--ok)} .s-lost{stroke:var(--bad);fill:var(--bad)}
+.s-absent{stroke:var(--mute);fill:var(--mute)} .s-shifted{stroke:var(--warn);fill:var(--warn)}
+svg.spec .b.s-absent{stroke-dasharray:1 3}
+.ch{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap;border:1px solid var(--line);color:var(--ink2)}
+.ch.gained{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.ch.lost{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.ch.shifted{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.ch.absent{border-style:dashed;color:var(--mute)}
+.k-present{background:var(--accent)} .k-gained{background:var(--ok)} .k-lost{background:var(--bad)} .k-absent{background:var(--mute)} .k-shifted{background:var(--warn)}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD FTIR Data</h1>
+    <p class="scope" id="scope">Infrared (FTIR) data read from ALD and MLD papers: absorption bands with the group that each paper names, each with its quotation.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, reactant, film or assignment</label>
+        <input id="q" type="search" placeholder="for example alucone, carboxylate, Al-CH3" autocomplete="off">
+        <div class="row">
+          <select id="fstate" aria-label="Papers with a sample in this state"><option value="">Any state</option></select>
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">With data</option>
+            <option value="">All papers read</option>
+            <option value="insitu">Has in situ spectra</option>
+            <option value="diff">Has bands gained or lost</option>
+            <option value="absent">States a band as absent</option>
+            <option value="ref">Has a spectrum of a reactant or reference</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the FTIR data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-24 from database/ftir_reading in the ald-mld project. FTIR is Fourier-transform infrared spectroscopy. Wavenumber axes run from 4000 to 400 cm<sup>-1</sup>, as spectra are printed.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, REG=null;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var XPS="xps.html", XRD="xrd.html", RAMAN="raman.html";
+/* the page "ALD and MLD Substrate Data": substrates and their preparation, one sheet per paper */
+var SUBSTRATES="substrates.html"; var APPLICATIONS="applications.html";
+var SRC={"text":["text","c-text","stands in a sentence"],"table":["table","c-table","stands in a table"],
+  "figure label":["figure label","c-label","printed inside a figure"],"read from axis":["read from axis","c-axis","read from the axis of a figure, approximate"]};
+var CH=["present","gained","lost","absent","shifted"];
+var CHT={present:"The band is in the spectrum",gained:"The band appears or grows in this step; a positive band of a difference spectrum",
+  lost:"The band disappears or becomes weaker in this step; a negative band of a difference spectrum",
+  absent:"The paper states that the band is not there",shifted:"The paper states that the band moved"};
+/* regions of the mid infrared, with the groups that most often absorb there */
+var REGIONS=[["3100 to 4000","O-H and N-H stretching",3100,4600],["2700 to 3100","C-H stretching",2700,3100],
+  ["1800 to 2700","triple and cumulated bonds, S-H, CO2",1800,2700],["1500 to 1800","C=O, C=C, C=N, amide, carboxylate (asymmetric)",1500,1800],
+  ["1300 to 1500","carboxylate (symmetric), C-H bending, ring modes",1300,1500],["800 to 1300","C-O, C-N, C-C, Si-O and other single bonds",800,1300],
+  ["below 800","metal-oxygen stretching, out-of-plane bending",0,800]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function fmt(x,d){if(x==null||x==="")return "";var v=+x;if(isNaN(v))return String(x);return (d==null?String(+v.toFixed(2)):v.toFixed(d));}
+function srcTag(s){var x=SRC[s];return '<span class="src'+(s==="read from axis"?' axis':'')+'" title="'+esc(x?x[2]:"")+'">'+esc(x?x[0]:(s||""))+'</span>';}
+function chTag(c){return '<span class="ch '+esc(c||"")+'" title="'+esc(CHT[c]||"")+'">'+esc(c||"")+'</span>';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+function wn(b){return b.w==null?'<span class="src" title="The paper names this band without printing its position">no number</span>':(b.lo!=null?fmt(b.lo)+'&ndash;'+fmt(b.hi):fmt(b.w));}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no,p.ins.model,p.ins.mode];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.ms.forEach(function(m){t.push(m.s,m.st,m.tr,m.subs,m.mo,m.ar);m.bd.forEach(function(x){t.push(x.as);});m.ov.forEach(function(x){t.push(x.n);});});
+  return t.join(" ").toLowerCase();
+}
+function counts(p){var n={bd:0,ov:0,insitu:0,diff:0,absent:0,ref:0};p.ms.forEach(function(m){n.bd+=m.bd.length;n.ov+=m.ov.length;if(m.is)n.insitu++;if(m.st==="reference material")n.ref++;
+  m.bd.forEach(function(b){if(b.ch==="gained"||b.ch==="lost")n.diff++;if(b.ch==="absent")n.absent++;});});return n;}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   A measurement belongs to the classes of its own processes; a measurement without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function measOK(p,m){
+  var own=p.pr.filter(function(x){return m.pc.indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+/* in the open paper, grey the processes that are not of the chosen class */
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+/* take the choice from the URL parameter "class" */
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+/* write behind each choice the number of papers that it holds under the search and the other filters */
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+/* the tables of the right panel follow the selector too: their own search field draws them again */
+function classChanged(){
+  renderList();markProcs();
+  var s=el("lq")||el("sq");
+  if(s)s.dispatchEvent(new Event("input"));
+}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fs=el("fstate").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ms.length)return false;
+    if(fh&&fh!=="data"&&!p._n[fh])return false;
+    if(fs&&!p.ms.some(function(m){return m.st===fs;}))return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var hash=location.hash.replace(/^#/,"");
+  var h='<a class="rec ov" href="#overview"'+((CUR||hash==="analysis")?'':' aria-current="true"')+'><span class="nm">Overview and regions</span></a>';
+  if(D.analysis)h+='<a class="rec ov" href="#analysis"'+(hash==="analysis"?' aria-current="true"':'')+'><span class="nm">Analysis of all papers</span><div class="sub" style="font-weight:400">band positions, carboxylate splitting, half-cycles, air and heating</div></a>';
+  h+=rows.map(function(p){
+    var n=p._n, sub=p.ms.length?(p.ms.length+' measurement'+(p.ms.length>1?'s':'')+' &middot; '+n.bd+' bands'+(n.insitu?' &middot; in situ':''))
+      :(p.rev?'review, no measurement of its own':'no infrared band of its own');
+    return '<a class="rec'+(p.ms.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+sub+'</div></a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+/* a stick spectrum: one line for each band, on an axis from 4000 to 400 cm-1 */
+function spectrum(bands){
+  var v=bands.filter(function(b){return b.w!=null;});
+  if(!v.length)return '';
+  var W=760,H=92,L=10,R=10,zero=46,top=12,bot=70, x=function(w){w=Math.max(400,Math.min(4000,w));return L+(4000-w)/3600*(W-L-R);};
+  var h='<line class="zero" x1="'+L+'" x2="'+(W-R)+'" y1="'+zero+'" y2="'+zero+'"/><line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="76" y2="76"/>';
+  for(var t=4000;t>=400;t-=400){h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="76" y2="80"/><text x="'+x(t)+'" y="90" text-anchor="'+(t===4000?'start':t===400?'end':'middle')+'">'+t+'</text>';}
+  var label=[];
+  v.forEach(function(b){
+    var down=b.ch==="lost", y2=down?bot:top, cls='s-'+(b.ch||"present");
+    var tip=esc((b.lo!=null?fmt(b.lo)+" to "+fmt(b.hi):fmt(b.w))+" cm-1"+(b.as?", "+b.as:"")+", "+(b.ch||""));
+    if(b.lo!=null){var x0=x(b.hi), x1=x(b.lo);h+='<rect class="rg '+cls+'" x="'+x0.toFixed(1)+'" y="'+Math.min(zero,y2)+'" width="'+Math.max(2,x1-x0).toFixed(1)+'" height="'+Math.abs(y2-zero)+'"><title>'+tip+'</title></rect>';}
+    h+='<line class="b '+cls+(b.src==="read from axis"?' axis':'')+'" x1="'+x(b.w).toFixed(1)+'" x2="'+x(b.w).toFixed(1)+'" y1="'+zero+'" y2="'+y2+'"><title>'+tip+'</title></line>';
+    label.push(fmt(b.w)+" "+(b.ch||""));
+  });
+  return '<svg class="spec" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("Bands in cm-1: "+label.join("; "))+'">'+h+'</svg>';
+}
+function quoteList(rows,name){
+  var seen={}, h="";
+  rows.forEach(function(r){if(!r.q)return;var k=r.q;if(seen[k]){seen[k].push(name(r));return;}seen[k]=[name(r)];seen[k].src=r.src;});
+  Object.keys(seen).forEach(function(k){h+='<li><b>'+esc(seen[k].join(", "))+'</b> '+srcTag(seen[k].src)+'<blockquote>'+esc(k)+'</blockquote></li>';});
+  return h?'<details><summary>Quotations</summary><ul class="q">'+h+'</ul></details>':'';
+}
+function also(r){return r.af&&r.af.length?' <span class="src" title="The paper prints this value once for several samples">also '+esc(r.af.join(", "))+'</span>':'';}
+function bandTable(m){
+  var rows=m.bd.slice().sort(function(a,c){return (c.w==null?-1:c.w)-(a.w==null?-1:a.w);}).map(function(b){
+    return '<tr><td class="n">'+wn(b)+'</td><td class="as">'+esc(b.as||"")+also(b)+'</td><td>'+chTag(b.ch)+'</td><td>'+srcTag(b.src)+'</td></tr>';
+  }).join("");
+  return '<div class="tw"><table><thead><tr><th class="n">Wavenumber, cm<sup>-1</sup></th><th>Assignment as the paper names it</th><th>Band is</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function others(m){
+  if(!m.ov.length)return '';
+  var r=m.ov.map(function(x){return '<tr><td class="as">'+esc(x.n||"")+also(x)+'</td><td class="n">'+esc(typeof x.v==="number"?fmt(x.v):(x.v||""))+'</td><td>'+esc(x.u||"")+'</td><td>'+srcTag(x.src)+'</td></tr>';}).join("");
+  return '<h4>Values derived from the spectrum <span>('+m.ov.length+')</span></h4><div class="tw"><table><thead><tr><th>Quantity</th><th class="n">Value</th><th>Unit</th><th>Source</th></tr></thead><tbody>'+r+'</tbody></table></div>'+quoteList(m.ov,function(x){return x.n;});
+}
+function measurement(m,p){
+  var cond=[];
+  if(m.T!=null)cond.push(fmt(m.T)+' &deg;C');
+  if(m.cy!=null)cond.push(fmt(m.cy)+' cycles');
+  if(m.th!=null)cond.push(fmt(m.th)+' nm');
+  var h='<article class="meas" id="'+esc(p.k+"-"+m.id)+'"><div class="hd"><span class="id">'+esc(m.id)+'</span>'+
+    '<span class="chip state">'+esc(m.st||"state not given")+'</span>'+(m.mo&&m.mo!=="not stated"?'<span class="chip">'+esc(m.mo)+'</span>':'')+
+    (m.is?'<span class="chip state" title="Measured in the reactor between the exposures">in situ</span>':'')+
+    (m.ty==="difference"?'<span class="chip" title="The spectrum minus an earlier spectrum">difference spectrum</span>':'')+
+    (m.ar?'<span class="chip" title="The reactant exposure before the spectrum">after '+esc(m.ar)+'</span>':'')+
+    cond.map(function(c){return '<span class="chip k">'+c+'</span>';}).join("")+m.pc.map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("")+'</div>'+
+    '<div class="desc">'+esc(m.s||"")+'</div>';
+  var sub=[];
+  if(m.tr)sub.push(esc(m.tr));
+  if(m.subs)sub.push('on '+esc(m.subs));
+  if(m.sub)sub.push('subtracted: '+esc(m.sub));
+  if(m.loc)sub.push(esc(m.loc));
+  if(sub.length)h+='<div class="sub">'+sub.join(' &middot; ')+'</div>';
+  if(m.bd.length)h+='<h4>Bands <span>('+m.bd.length+')</span></h4>'+spectrum(m.bd)+bandTable(m)+quoteList(m.bd,function(x){return x.w!=null?fmt(x.w):(x.as||"band");});
+  h+=others(m);
+  if(!m.bd.length&&!m.ov.length)h+='<p class="note">The bands of this sample are stored with another measurement of the paper (see &ldquo;also&rdquo; there).</p>';
+  return h+'</article>';
+}
+function instrument(p){
+  var i=p.ins, kv='';
+  [["model","Spectrometer"],["mode","Mode and sample form, as written"],["det","Detector"],["res","Resolution, cm<sup>-1</sup>"],["scans","Scans"],["range","Range, cm<sup>-1</sup>"],["bg","Background"]]
+    .forEach(function(x){if(i[x[0]])kv+='<dt>'+x[1]+'</dt><dd>'+esc(i[x[0]])+'</dd>';});
+  if(!kv)return '<section><h3>Instrument</h3><p class="note" style="margin:0">The paper does not describe the infrared instrument.</p></section>';
+  return '<section><h3>Instrument</h3><dl class="kv" style="margin:0">'+kv+'</dl>'+(i.q?'<details><summary>Quotation</summary><blockquote style="margin-top:6px">'+esc(i.q)+'</blockquote></details>':'')+'</section>';
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes
+   of a paper. A process holds its elements in el; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of processes; the HIER_MAX with most processes are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var n=p._n;
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips">'+(p.rev?'<span class="chip">review</span>':'')+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    (p.raman?'<a class="chip" href="'+RAMAN+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Raman sheet of this paper</a>':'')+
+    (p.xps?'<a class="chip" href="'+XPS+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">XPS sheet of this paper</a>':'')+
+    (p.xrd?'<a class="chip" href="'+XRD+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">XRD sheet of this paper</a>':'')+
+    (p.app?'<a class="chip" href="'+APPLICATIONS+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Application sheet of this paper</a>':'')+
+    (p.ell?'<a class="chip" href="ellipsometry.html#p-'+esc(p.k)+'" target="_blank" rel="noopener">Ellipsometry sheet of this paper</a>':'')+
+    (p.xrr?'<a class="chip" href="xrr.html#p-'+esc(p.k)+'" target="_blank" rel="noopener">XRR sheet of this paper</a>':'')+
+    (p.sub?'<a class="chip" href="'+SUBSTRATES+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Substrate sheet of this paper</a>':'')+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ms.length?p.ms.length+' measurement'+(p.ms.length>1?'s':'')+': '+n.bd+' bands'+(n.ov?', '+n.ov+' derived values':'')+'.':'No infrared band of its own is stored for this paper.')+'</p></header>'+
+    (p.ms.length?instrument(p):'')+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>What the paper offers, and what was left out</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    (p.ms.length?'<section><h3>Measurements</h3><div class="legend" style="margin:0 0 10px">'+CH.map(function(c){return '<span><i class="k-'+c+'"></i>'+c+'</span>';}).join("")+
+      '<span>lines that point down: lost</span><span>dashed line: read from a figure axis</span></div>'+p.ms.map(function(m){return measurement(m,p);}).join("")+'</section>':'')+'</div>';
+}
+
+/* all bands of one wavenumber region, over all papers */
+function buildRegions(){
+  var all=[];
+  D.papers.forEach(function(p){p.ms.forEach(function(m){m.bd.forEach(function(b){if(b.w!=null)all.push({w:b.w,lo:b.lo,hi:b.hi,as:b.as,ch:b.ch,src:b.src,p:p,m:m});});});});
+  all.sort(function(a,c){return c.w-a.w;});
+  REG=REGIONS.map(function(r,i){
+    var rows=all.filter(function(x){return x.w>=r[2]&&x.w<r[3];}), papers={};
+    rows.forEach(function(x){papers[x.p.k]=1;});
+    return {name:r[0],groups:r[1],lo:Math.max(400,r[2]),hi:Math.min(4000,r[3]),slug:"r"+i,rows:rows,papers:Object.keys(papers).length};
+  });
+  REG.all=all;
+}
+function tickStep(span){return span<=250?25:span<=600?50:span<=1300?100:span<=2500?200:400;}
+function hist(lo,hi,rows,bw,label){
+  var W=900,H=190,Lp=34,Rp=10,base=160, nb=Math.round((hi-lo)/bw), bins=[];
+  for(var i=0;i<nb;i++)bins.push(0);
+  rows.forEach(function(r){var k=Math.floor((hi-r.w)/bw);if(k>=nb)k=nb-1;if(k<0)k=0;bins[k]++;});
+  var mx=Math.max.apply(null,bins)||1, x=function(e){return Lp+(hi-e)/(hi-lo)*(W-Lp-Rp);}, h="";
+  bins.forEach(function(c,k){if(!c)return;var w=(W-Lp-Rp)/nb, x0=Lp+k*w, hh=c/mx*(base-14);
+    h+='<rect x="'+(x0+.5).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+Math.max(1,w-1).toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+esc(fmt(hi-(k+1)*bw)+" to "+fmt(hi-k*bw)+" cm-1: "+c+" band"+(c>1?"s":""))+'</title></rect>';});
+  h+='<line class="ax" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+base+'" y2="'+base+'"/>';
+  var st=tickStep(hi-lo);
+  for(var t=Math.ceil(lo/st)*st;t<=hi;t+=st)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+4)+'"/><text x="'+x(t)+'" y="'+(base+17)+'" text-anchor="middle">'+t+'</text>';
+  h+='<text x="'+(Lp-6)+'" y="18" text-anchor="end">'+mx+'</text><text x="'+(Lp-6)+'" y="'+base+'" text-anchor="end">0</text>';
+  h+='<text x="'+(W-Rp)+'" y="'+(H-2)+'" text-anchor="end">wavenumber, cm-1 (bin '+bw+' cm-1)</text>';
+  return '<div class="tw"><svg class="hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+h+'</svg></div>';
+}
+function mini(L){
+  var span=L.hi-L.lo, h="";
+  L.rows.forEach(function(r){var x=2+(L.hi-Math.max(L.lo,Math.min(L.hi,r.w)))/span*216;h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="2" y2="14"/>';});
+  return '<svg class="mini" viewBox="0 0 220 16" role="img" aria-label="'+esc("Positions between "+L.hi+" and "+L.lo+" cm-1")+'">'+h+'</svg>';
+}
+function renderRegionBody(L){
+  var q=el("lq").value.trim().toLowerCase(), exact=el("lexact").checked, fc=el("lch").value;
+  var rows=L.rows.filter(function(r){
+    if(!measOK(r.p,r.m))return false;
+    if(exact&&r.src==="read from axis")return false;
+    if(fc&&r.ch!==fc)return false;
+    return !q||((r.as||"")+" "+r.p.sn+" "+(r.m.st||"")+" "+(r.m.mo||"")+" "+(r.p.pr[0]&&r.p.pr[0].fi||"")).toLowerCase().indexOf(q)>=0;
+  });
+  var shown=rows.slice(0,600);
+  var tr=shown.map(function(r){
+    return '<tr><td class="n">'+wn(r)+'</td><td class="as">'+esc(r.as||"")+'</td><td>'+chTag(r.ch)+'</td><td><a href="#p-'+esc(r.p.k)+'">'+esc(r.p.sn)+'</a> <span class="src">'+esc(r.m.id)+'</span></td><td>'+
+      esc(r.m.st||"")+(r.m.is?' <span class="src">in situ</span>':'')+'</td><td>'+srcTag(r.src)+'</td></tr>';
+  }).join("");
+  var span=L.hi-L.lo;
+  el("lbody").innerHTML='<p class="count" aria-live="polite">'+rows.length+' of '+L.rows.length+' bands'+(rows.length>shown.length?'; the table shows the first '+shown.length+', narrow the filter to see the others':'')+'</p>'+
+    (rows.length?hist(L.lo,L.hi,rows,span<=300?5:span<=1000?10:20,"Number of bands by wavenumber"):'')+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th class="n">Wavenumber, cm<sup>-1</sup></th><th>Assignment as the paper names it</th><th>Band is</th><th>Paper</th><th>State of the sample</th><th>Source</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderRegion(L){
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><div class="chips"><a class="chip" href="#overview">all regions</a></div>'+
+    '<h2>Bands '+esc(L.name)+' cm<sup>-1</sup> of all papers</h2><p class="lede">'+L.rows.length+' bands with a position, from '+L.papers+' papers. Groups that most often absorb in this region: '+esc(L.groups)+'. '+
+    'The assignment in the table is the wording of each paper; papers can name the same band differently.</p></header>'+
+    '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="lq" class="count">Filter by assignment, paper, film or state</label>'+
+    '<input id="lq" type="search" placeholder="for example carboxylate, C=O, annealed, alucone" autocomplete="off">'+
+    '<div class="row"><select id="lch" aria-label="Bands with this state"><option value="">Any band state</option>'+CH.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select></div>'+
+    '<label style="font-size:13px"><input id="lexact" type="checkbox"> Printed values only (leave out values read from a figure axis)</label></div>'+
+    '<div id="lbody" style="margin-top:12px"></div></section></div>';
+  ["lq","lch","lexact"].forEach(function(id){el(id).addEventListener("input",function(){renderRegionBody(L);});});
+  renderRegionBody(L);
+}
+function chipsOf(o,order){return (order||Object.keys(o).sort(function(a,b){return o[b]-o[a];})).map(function(k){return '<span class="chip">'+esc(k)+': '+(o[k]||0)+'</span>';}).join("");}
+function renderOverview(){
+  var st=D.stats, src=st.source, tot=st.bands;
+  var parts=["text","table","figure label","read from axis"];
+  var stack=parts.map(function(k){var n=src[k]||0;return n?'<i class="'+SRC[k][1]+'" style="width:'+(100*n/tot)+'%" title="'+esc(SRC[k][0]+": "+n)+'"></i>':'';}).join("");
+  var leg=parts.map(function(k){return '<span><i class="'+SRC[k][1]+'"></i>'+esc(SRC[k][0])+' '+(src[k]||0)+' ('+Math.round(100*(src[k]||0)/tot)+' %)</span>';}).join("");
+  var cstack=CH.map(function(k){var n=st.change[k]||0;return n?'<i class="k-'+k+'" style="width:'+(100*n/tot)+'%" title="'+esc(k+": "+n)+'"></i>':'';}).join("");
+  var cleg=CH.map(function(k){return '<span><i class="k-'+k+'"></i>'+k+' '+(st.change[k]||0)+'</span>';}).join("");
+  var rg=REG.map(function(L){
+    return '<tr><td class="mono"><a href="#region-'+L.slug+'">'+esc(L.name)+'</a></td><td class="as">'+esc(L.groups)+'</td><td class="n">'+L.rows.length+'</td><td class="n">'+L.papers+'</td><td>'+mini(L)+'</td></tr>';
+  }).join("");
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">Reader agents read what each paper reports from its own infrared measurements: the instrument settings, each spectrum (one sample in one state), the absorption bands with the group that the paper names, and whether a band is present, absent, gained or lost. Every band carries the words of the paper that hold it, and a script checked that these words stand in the paper. Choose a paper at the left, or a wavenumber region below to see its bands from all papers.'+(D.analysis?' The <a href="#analysis">analysis of all papers</a> shows what the data say together.':'')+'</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers with data</div><div class="v">'+st.with_data+'</div><div class="s">of '+st.papers+' read; '+st.reviews+' are reviews</div></div>'+
+    '<div class="tile"><div class="k">Measurements</div><div class="v">'+st.measurements+'</div><div class="s">one sample in one state</div></div>'+
+    '<div class="tile"><div class="k">Bands</div><div class="v">'+tot+'</div><div class="s">'+st.no_wn+' named without a position</div></div>'+
+    '<div class="tile"><div class="k">In situ measurements</div><div class="v">'+st.insitu+'</div><div class="s">from '+st.insitu_papers+' papers</div></div></div></header>'+
+    '<section><h3>Where the bands lie</h3>'+hist(400,4000,REG.all,20,"Number of bands of all papers by wavenumber")+
+    '<p class="note">All bands with a position, from all papers. The axis runs from 4000 to 400 cm<sup>-1</sup>, as spectra are printed.</p></section>'+
+    '<section><h3>Regions</h3><p class="note" style="margin:0 0 8px">The regions are cut by wavenumber only. The groups named beside a region are those that most often absorb there; the assignment of each band is the one of its paper.</p>'+
+    '<div class="tw"><table><thead><tr><th>Region, cm<sup>-1</sup></th><th>Groups that most often absorb there</th><th class="n">Bands</th><th class="n">Papers</th><th>Positions</th></tr></thead><tbody>'+rg+'</tbody></table></div></section>'+
+    '<section><h3>What the papers say about a band</h3><div class="stack" role="img" aria-label="Share of bands by state">'+cstack+'</div><div class="legend">'+cleg+'</div>'+
+    '<p class="note">Present: the band is in the spectrum. Gained and lost: the band appears or disappears in a step, for example after a reactant exposure or on heating. Absent: the paper states that the band is not there, which often shows that a reaction is complete. Shifted: the paper states that the band moved.</p></section>'+
+    '<section><h3>Where the band positions stand</h3><div class="stack" role="img" aria-label="Share of bands by source">'+stack+'</div><div class="legend">'+leg+'</div>'+
+    '<p class="note">Text, table and figure label are numbers that the paper prints. A position read from the axis of a figure is rounded to 10 cm<sup>-1</sup> and is approximate (10 to 30 cm<sup>-1</sup>). It is marked in every table and drawn as a dashed line.</p></section>'+
+    '<section><h3>Measuring mode</h3><div class="chips">'+chipsOf(st.mode)+'</div><h3 style="margin-top:16px">State of the samples</h3><div class="chips">'+chipsOf(st.state)+'</div>'+
+    '<p class="note">ATR is attenuated total reflection. Many papers do not name the measuring mode.</p></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Stick spectrum</dt><dd>One line for each band, on a wavenumber axis from 4000 to 400 cm<sup>-1</sup>. A line that points down is a band that is lost in this step. A shaded bar is a range that the paper prints; the line stands in its middle. The lines show positions only, not intensities.</dd>'+
+    '<dt>no number</dt><dd>The paper names the band and its group without printing its position.</dd>'+
+    '<dt>also M2, M3</dt><dd>The paper prints the band once for several samples; it is stored with the first of them.</dd>'+
+    '<dt>Assignment</dt><dd>The wording of the paper. Some papers name the two carboxylate bands in the reverse of the usual order, and in some papers the text and the figure disagree. The value is stored as printed; the notes of the paper say so.</dd>'+
+    '<dt>Not stored</dt><dd>Raman bands, computed spectra, values quoted from other papers, spectra reprinted in reviews, and spectra that a paper shows without any position or group name.</dd></dl></section></div>';
+}
+/* the analysis of all papers (database/analysis/ftir_analysis.py) */
+function devChart(rows,points){
+  var W=680,L=236,R=14,top=8,rh=34,H=top+rows.length*rh+44,span=90,x=function(d){d=Math.max(-span,Math.min(span,d));return L+(span-d)/(2*span)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  for(var t=-80;t<=80;t+=20)h+='<line class="'+(t===0?'ref':'ax')+'" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+(t>0?"+":"")+t+'</text>';
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2, pts=points[r.band]||[];
+    h+='<text class="lb" x="0" y="'+(y-1)+'">'+esc(r.band)+'</text><text x="0" y="'+(y+12)+'">median '+fmt(r.median,0)+' cm-1, '+r.papers+' papers</text>';
+    pts.forEach(function(p,j){h+='<circle class="pt" cx="'+x(p.v-r.median).toFixed(1)+'" cy="'+(y+((j%7)-3)*3)+'" r="3" opacity=".75"><title>'+esc(p.sn+": "+fmt(p.v,0)+" cm-1")+'</title></circle>';});
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">distance from the median of the band, cm-1 (higher wavenumber at the left); one point per paper</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:520px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Position of five common bands in each paper, as the distance from the median of the band">'+h+'</svg></div>';
+}
+function splitChart(rows,points){
+  var W=680,L=236,R=14,top=8,rh=34,H=top+rows.length*rh+44,lo=80,hi=250,x=function(v){v=Math.max(lo,Math.min(hi,v));return L+(v-lo)/(hi-lo)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  for(var t=100;t<=240;t+=20)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+t+'</text>';
+  [110,200].forEach(function(t){h+='<line class="ref" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/>';});
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2, pts=points.filter(function(p){return p.kind===r.metals;});
+    h+='<text class="lb" x="0" y="'+(y-1)+'">'+esc(r.metals)+'</text><text x="0" y="'+(y+12)+'">median '+fmt(r.median,0)+' cm-1, '+r.papers+' papers</text>';
+    pts.forEach(function(p,j){h+='<circle class="pt" cx="'+x(p.v).toFixed(1)+'" cy="'+(y+((j%5)-2)*3)+'" r="3.2" opacity=".8"><title>'+esc(p.sn+" ("+p.metal+"): "+fmt(p.v,0)+" cm-1")+'</title></circle>';});
+    h+='<line class="med" x1="'+x(r.median)+'" x2="'+x(r.median)+'" y1="'+(y-11)+'" y2="'+(y+11)+'"/>';
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">asymmetric minus symmetric carboxylate band, cm-1; dashed lines at 110 and 200</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:520px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Difference between the two carboxylate bands in each paper, by kind of metal">'+h+'</svg></div>';
+}
+function changeChart(rows,label){
+  var mx=1; rows.forEach(function(r){mx=Math.max(mx,r.gained,r.lost);});
+  var W=680,L=236,R=14,top=8,rh=24,H=top+rows.length*rh+44,mid=L+(W-L-R)/2,u=((W-L-R)/2-16)/mx,h="",base=top+rows.length*rh+4;
+  h+='<line class="med" style="stroke-width:1" x1="'+mid+'" x2="'+mid+'" y1="'+top+'" y2="'+base+'"/>';
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2;
+    h+='<text class="lb" x="0" y="'+(y+4)+'">'+esc(r.label||r.group)+'</text>';
+    if(r.lost)h+='<rect class="s-lost" x="'+(mid-r.lost*u).toFixed(1)+'" y="'+(y-7)+'" width="'+(r.lost*u).toFixed(1)+'" height="14"><title>'+esc((r.label||r.group)+": lost in "+r.lost+" papers")+'</title></rect><text x="'+(mid-r.lost*u-5).toFixed(1)+'" y="'+(y+4)+'" text-anchor="end">'+r.lost+'</text>';
+    if(r.gained)h+='<rect class="s-gained" x="'+mid+'" y="'+(y-7)+'" width="'+(r.gained*u).toFixed(1)+'" height="14"><title>'+esc((r.label||r.group)+": gained in "+r.gained+" papers")+'</title></rect><text x="'+(mid+r.gained*u+5).toFixed(1)+'" y="'+(y+4)+'">'+r.gained+'</text>';
+  });
+  h+='<text x="'+(mid-8)+'" y="'+(base+14)+'" text-anchor="end">papers: lost</text><text x="'+(mid+8)+'" y="'+(base+14)+'">gained</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:480px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+h+'</svg></div>';
+}
+function pv(p){return p==null?'':(p<0.0001?'&lt; 0.0001':p<0.01?fmt(p,4).replace(/0+$/,""):fmt(p,2));}
+function changeTable(rows){
+  return '<div class="tw" style="margin-top:8px"><table><thead><tr><th>Group</th><th class="n">Papers</th><th class="n">Gained</th><th class="n">Lost</th><th class="n">Both directions</th><th class="n">Sign test p</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+esc(r.label||r.group)+'</td><td class="n">'+r.papers+'</td><td class="n">'+r.gained+'</td><td class="n">'+r.lost+'</td><td class="n">'+(r.both||"")+'</td><td class="n">'+pv(r["sign test p"])+'</td></tr>';}).join("")+'</tbody></table></div>';
+}
+function renderAnalysis(){
+  var A=D.analysis, r=A.res, a=r.A, n=a["papers with data"], c=r.C, d=r.D, e=r.E;
+  var rowsA=[["spectrometer named","the spectrometer"],["measuring mode stated for at least one spectrum","the measuring mode, for at least one spectrum"],["resolution stated","the spectral resolution"],
+    ["background stated","the background spectrum"],["number of scans stated","the number of scans"],["none of spectrometer, mode and resolution","none of spectrometer, mode and resolution"]].map(function(x){
+    var v=a[x[0]];return '<tr><td>'+x[1]+'</td><td class="n">'+v+' of '+n+'</td><td class="n">'+Math.round(100*v/n)+' %</td><td style="width:40%"><div class="bar" style="max-width:260px"><i style="width:'+(100*v/n)+'%"></i></div></td></tr>';}).join("");
+  var modes=Object.keys(a["mode by paper"]).map(function(k){return '<span class="chip">'+esc(k)+': '+a["mode by paper"][k]+' papers</span>';}).join("");
+  var res=a["resolution, most frequent values (cm-1)"], r4=res["4.0"]||0;
+  var B=r.B.filter(function(x){return x.values==="printed values only";});
+  var order=["CH2 asymmetric stretch","CH2 symmetric stretch","C=O stretch (acid, ester, ketone)","carboxylate asymmetric stretch","carboxylate symmetric stretch"];
+  B.sort(function(p,q){return order.indexOf(p.band)-order.indexOf(q.band);});
+  var rowsB=B.map(function(x){return '<tr><td>'+esc(x.band)+'</td><td class="n">'+x.papers+'</td><td class="n">'+fmt(x.median,0)+'</td><td class="n">'+fmt(x.q1,0)+' to '+fmt(x.q3,0)+'</td><td class="n">'+fmt(x.p05,0)+' to '+fmt(x.p95,0)+'</td><td class="n">'+fmt(x.sd,0)+'</td></tr>';}).join("");
+  var sdlo=Math.min.apply(null,B.map(function(x){return x.sd;})), sdhi=Math.max.apply(null,B.map(function(x){return x.sd;}));
+  var bs=c["as deposited: papers by splitting"], np=c["as deposited: papers"], q=c["as deposited: quartiles"], rg=c["as deposited: range"];
+  var rowsC=c["by kind of metal"].map(function(x){return '<tr><td>'+esc(x.metals)+'</td><td class="n">'+x.papers+'</td><td class="n">'+fmt(x.median,0)+'</td><td class="n">'+fmt(x.min,0)+' to '+fmt(x.max,0)+'</td></tr>';}).join("");
+  var rev=A.reversed.map(function(x){return '<a href="#p-'+esc(x.k)+'">'+esc(x.sn)+'</a>';}).join(", ");
+  var dl={"O-H stretch":"O-H stretch","C-H of the precursor ligand":"C-H of the precursor ligand (Al-CH3, Zn-C2H5)","C-H, other":"other C-H (of the organic reactant)"};
+  var dm=d.rows.filter(function(x){return x.after==="metal precursor"&&x.group!=="C-H, other";}).map(function(x){x.label=dl[x.group];return x;});
+  var dorg=d.rows.filter(function(x){return x.after==="organic reactant";}).map(function(x){x.label=dl[x.group];return x;});
+  var oh=dm.filter(function(x){return x.group==="O-H stretch";})[0];
+  var air=e["air exposed"], ann=e["annealed"], wat=e["water exposed"], ab=e.absent;
+  var airOH=air.groups.filter(function(x){return x.group==="O-H stretch";})[0], annCH=ann.groups.filter(function(x){return x.group==="C-H stretch";})[0];
+  el("sheet").innerHTML='<div class="doc an"><header><a class="back" href="#overview">&larr; All papers</a><h2>Analysis of all papers</h2>'+
+    '<p class="lede">Five questions put to the infrared data of '+n+' papers with data. In every part one paper counts once: its values are replaced by their median, or by the direction that most of its bands show, before a statistic is taken. The script is database/analysis/ftir_analysis.py; the full text is the section &ldquo;Analysis 10&rdquo; of database/analysis/README.md.</p></header>'+
+
+    '<section><h3>A. What the papers report about the measurement</h3><p class="find">A quarter of the papers do not say how the spectrum was measured, and fewer than half state the resolution.</p>'+
+    '<div class="tw"><table><thead><tr><th>The paper states</th><th class="n">Papers</th><th class="n">Share</th><th></th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
+    '<h4>Measuring mode, where it is stated</h4><div class="chips">'+modes+'</div>'+
+    '<p class="note">A paper can use more than one mode. ATR is attenuated total reflection. '+a["papers with in situ spectra"]+' papers have in situ spectra. Where the resolution is stated, it is 4 cm<sup>-1</sup> in '+r4+' of '+a["resolution stated"]+' papers. The relative intensities of the bands depend on the mode.</p></section>'+
+
+    '<section><h3>B. Positions of five common bands</h3><p class="find">The same band lies '+fmt(sdlo,0)+' to '+fmt(sdhi,0)+' cm<sup>-1</sup> apart from paper to paper, far more than the usual resolution of 4 cm<sup>-1</sup>.</p>'+
+    devChart(B,A.band_points)+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th>Band</th><th class="n">Papers</th><th class="n">Median, cm<sup>-1</sup></th><th class="n">Middle half of the papers</th><th class="n">5 % to 95 % of the papers</th><th class="n">Standard deviation between papers</th></tr></thead><tbody>'+rowsB+'</tbody></table></div>'+
+    '<p class="note">Bands of films (no spectra of pure reactants), present or gained, with a printed position, taken where the paper names the band in these words. A large part of the spread is chemistry: the position of a C=O or carboxylate band depends on the metal and on the neighbouring groups. So the spread is not a measure of error. It shows how closely a band of a new film can be assigned from its position alone.</p></section>'+
+
+    '<section><h3>C. The splitting of the two carboxylate bands</h3><p class="find">In '+bs["110 to 200"]+' of '+np+' papers the two carboxylate bands of the as-deposited film lie 110 to 200 cm<sup>-1</sup> apart, the range that is read as a group that bridges two metal atoms.</p>'+
+    splitChart(c["by kind of metal"],A.split_points)+
+    '<div class="tw" style="margin-top:10px;max-width:640px"><table><thead><tr><th>Metals</th><th class="n">Papers</th><th class="n">Median, cm<sup>-1</sup></th><th class="n">Range, cm<sup>-1</sup></th></tr></thead><tbody>'+rowsC+'</tbody></table></div>'+
+    '<p class="note">The difference between the asymmetric and the symmetric band is the usual infrared criterion for how a carboxylate group binds to a metal. Below about 110 cm<sup>-1</sup>: both oxygen atoms bind to one metal atom. About 110 to 200 cm<sup>-1</sup>: the group bridges two metal atoms. Above about 200 cm<sup>-1</sup>: one oxygen atom binds. The limits are approximate. Over all '+np+' papers the median is '+fmt(c["as deposited: median splitting"],0)+' cm<sup>-1</sup> (middle half '+fmt(q[0],0)+' to '+fmt(q[1],0)+', range '+fmt(rg[0],0)+' to '+fmt(rg[1],0)+'). A difference between the kinds of metal is not resolved (Kruskal-Wallis test, p = '+fmt(c["Kruskal-Wallis test between the kinds of metal, p"],2)+'), and no single metal has more than 4 papers.</p>'+
+    '<h4>Check of the reading</h4><p class="note" style="margin:0">'+c["stated by the paper and computed here: measurements"]+' measurements have both the two band positions and a difference that the paper states itself. In '+c["stated equals computed within 2 cm-1"]+' of them the stated difference equals the difference of the stored positions within 2 cm<sup>-1</sup>. In the others (up to '+fmt(c["largest difference"],0)+' cm<sup>-1</sup>) the positions were read from a figure axis.</p>'+
+    (rev?'<h4>Reverse naming</h4><p class="note" style="margin:0">These papers name the lower band asymmetric and the higher band symmetric, the reverse of the usual order: '+rev+'. Their wording is stored as printed, and the chart leaves these bands out.</p>':'')+'</section>'+
+
+    '<section><h3>D. In situ spectra: what each exposure removes and adds</h3><p class="find">Every in situ study shows the same directions: the metal precursor removes the hydroxyl groups ('+oh.lost+' of '+oh.papers+' papers) and leaves its ligands; the organic reactant removes these ligands and adds its own C-H bands.</p>'+
+    '<h4>After the exposure to a metal precursor</h4>'+changeChart(dm,"Groups gained and lost after the exposure to a metal precursor, in papers")+changeTable(dm)+
+    '<h4>After the exposure to an organic reactant</h4>'+changeChart(dorg,"Groups gained and lost after the exposure to an organic reactant, in papers")+changeTable(dorg)+
+    '<p class="note">'+d.papers+' papers give in situ spectra after single exposures, with '+d.bands+' gained or lost bands. The C-H bands of the ligands of the metal precursor were told from the other C-H bands by the wording of the paper. The hydroxyl band after the organic reactant is not uniform: a reactant with two hydroxyl groups leaves a free O-H group only if it binds with one end. This part is a check of consistency more than a new result: the directions were read correctly, and the published studies agree on the mechanism.</p></section>'+
+
+    '<section><h3>E. What changes in air, in water and on heating</h3><p class="find">In air every paper finds more O-H ('+airOH.gained+' of '+airOH.papers+'), and the bands of the organic part become weaker. On heating the C-H bands are lost in all '+annCH.papers+' papers.</p>'+
+    '<h4>In air ('+air["papers with a gained or lost band"]+' papers)</h4>'+changeChart(air.groups,"Groups gained and lost in air, in papers")+changeTable(air.groups)+
+    '<h4>On heating ('+ann["papers with a gained or lost band"]+' papers)</h4>'+changeChart(ann.groups,"Groups gained and lost on heating, in papers")+changeTable(ann.groups)+
+    '<h4>In water ('+wat["papers with a gained or lost band"]+' papers)</h4>'+changeTable(wat.groups)+
+    '<p class="note">The direction of each group was taken per paper; groups that fewer than 3 papers name are left out. The fate of O-H and carboxylate groups on heating is not uniform; it depends on the gas and the temperature, which the tables do not separate. A new C=O or carbonate band in air is named by too few papers to say how often air oxidises the organic part. The tables hold 11 tests, so only the values below 0.01 should be read as established.</p>'+
+    '<h4>Bands stated as absent</h4><p class="note" style="margin:0">'+ab.papers+' papers state for at least one band that it is not in the spectrum ('+ab.bands+' bands). In as-deposited films '+ab["in as-deposited films (papers)"]+' papers do so, and '+ab["as deposited, O-H stretch or C=O (papers)"]+' of them name the O-H stretch, a C=O band or a band of the free acid or acid chloride: the missing band of the free hydroxyl or acid group of the organic reactant is their evidence that the reaction with the metal precursor is complete.</p></section>'+
+
+    '<section><h3>Limits</h3><dl class="kv"><dt>Groups</dt><dd>The groups come from the wording of each paper. A wrong assignment in a paper is not corrected. Bands without an assignment, or with one that fits no group, are not used in parts D and E.</dd>'+
+    '<dt>Directions</dt><dd>&ldquo;Gained&rdquo; and &ldquo;lost&rdquo; carry no amount, so the analysis counts directions, not sizes.</dd>'+
+    '<dt>Selection</dt><dd>Papers name the bands that changed. A band that did not change is seldom named, so the counts overstate how often a group changes at all.</dd>'+
+    '<dt>Readers</dt><dd>The data are the work of reader agents. A sample of bands was compared with the quotations; the readings were not compared with the figures a second time.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null, lm=/^region-(.+)$/.exec(h), L=null;
+  if(lm)L=REG.filter(function(x){return x.slug===lm[1];})[0]||null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(L){CUR=null;renderRegion(L);layout.classList.add("has-sheet");}
+  else if(h==="analysis"&&D.analysis){CUR=null;renderAnalysis();layout.classList.add("has-sheet");p=true;}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p||L)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fstate","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("ftir_data.json").then(function(r){if(!r.ok)throw new Error("ftir_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);p._n=counts(p);});
+  buildRegions();
+  Object.keys(D.stats.state).sort(function(a,b){return D.stats.state[b]-D.stats.state[a];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el("fstate").appendChild(o);});
+  el("scope").textContent=D.stats.bands+" infrared bands from "+D.stats.with_data+" ALD and MLD papers, each with the group that the paper names and its quotation.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The FTIR data (ftir_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface Reactions by Kind</title>
+<meta name="description" content="All surface reactions of ALD, MLD and hybrid ALD/MLD processes, grouped by the bonds that form and break. For each kind of reaction: the equation drawn from the papers, the gas reactants, the by-products, and the processes and papers that report it.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the scheme sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the recipe sheets: cool neutrals, one teal accent, Plex Sans and Mono.
+   Each half-reaction is one row of drawn species, read left to right like a printed scheme. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:5px;background:var(--line2)}
+a.rec .bar i{display:block;height:100%}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line)}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.src-drawn{border-color:var(--accent);color:var(--accent)}
+.src-printed{border-color:var(--ink2);color:var(--ink)}
+.src-text{border-style:dotted}
+.src-inferred{border-style:dashed;border-color:var(--warn);color:var(--warn)}
+.ck-ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.ck-warning{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.ck-error{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+.proc.other{opacity:.45}
+/* filters inside a paper */
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+button.tog{font:inherit;font-size:12.5px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 11px;cursor:pointer}
+button.tog[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+/* schemes */
+.group{margin:0 0 18px}
+.group>h4{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.group>h4 span{font-weight:400;color:var(--mute)}
+.sch{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin:0 0 10px;min-width:0}
+.sch.inferred{border-style:dashed}
+.sch .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sch .id{font:600 13px var(--mono)}
+.sch .desc{margin:6px 0 4px;max-width:85ch}
+.rxn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;overflow-x:auto}
+.rxn .side{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.sp{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.sp .dr{height:96px;display:flex;align-items:center;color:var(--ink)}
+.sp .dr svg{height:100%;width:auto;max-width:300px}
+.sp .dr.none{font:12px var(--mono);color:var(--mute);padding:0 6px}
+.sp .lb{font-size:11.5px;color:var(--ink2);text-align:center;max-width:220px;line-height:1.3}
+.sp .ph{font:10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.sp.gas .ph{color:var(--accent)}
+.sp.film .ph{color:var(--warn)}
+.coef{font:500 15px var(--mono);color:var(--ink);margin-right:2px}
+.op{font:400 20px var(--sans);color:var(--mute);padding:0 2px}
+.op.to{font-size:24px;color:var(--ink2)}
+details{margin:4px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic}
+code{font:12px var(--mono);overflow-wrap:anywhere}
+ul.iss{margin:0;padding-left:18px}
+ul.iss li.e{color:var(--bad)}
+ul.iss li.w{color:var(--warn)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 10px 5px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.c-drawn{background:var(--accent)} .c-printed{background:var(--ink2)} .c-text{background:var(--mute);opacity:.55}
+.c-inferred{background:var(--warn)}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* page "Surface reactions by kind" */
+a.rec .lab{font-weight:500;overflow-wrap:anywhere}
+a.rec .n{font:12px var(--mono);color:var(--mute);white-space:nowrap}
+a.rec .top2{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.ex{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;margin:0 0 4px}
+.more{margin:8px 0 0}
+button.btn{font:inherit;font-size:13px;color:var(--accent);background:var(--bg);border:1px solid var(--accent);border-radius:6px;padding:4px 14px;cursor:pointer}
+.bars{display:grid;gap:6px;max-width:640px}
+.bars .r{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px}
+.bars .t{height:10px;background:var(--line2);border-radius:3px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--accent)}
+.bars .v{font:12px var(--mono);text-align:right;color:var(--ink2)}
+.sigline{font:500 14px var(--mono);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>Surface Reactions by Kind</h1>
+    <p class="scope" id="scope">All surface reactions of ALD, MLD and hybrid ALD/MLD processes, grouped by the bonds that form and break.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Kinds of reaction">
+      <div class="tools">
+        <label for="q" class="count">Search by reactant, by-product, element, bond or paper</label>
+        <input id="q" type="search" placeholder="for example TMA, methane, Ti, Al&ndash;O, Dameron" autocomplete="off">
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="ald">Pure ALD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="mld">Pure MLD</option>
+          </select>
+        </div>
+        <div class="row">
+          <select id="fkind" aria-label="Kind of scheme"><option value="">Any kind of scheme</option></select>
+          <select id="frt" aria-label="Reaction type"><option value="">Any reaction type</option></select>
+        </div>
+        <div class="row">
+          <select id="fel" aria-label="Element in a bond that changes"><option value="">Any element in the changed bonds</option></select>
+          <select id="fsrc" aria-label="Source of the scheme"><option value="">Any source</option></select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the reactions&hellip;</div></div></main>
+  </div>
+  <p class="foot">Built 2026-12-23 from the reaction schemes of the ald-mld project (page &ldquo;ALD and MLD Reaction Schemes&rdquo;). Drawings by RDKit; a wavy line marks the bond to the film. A scheme that belongs to processes of two classes is counted in both.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var SCHEMES_PAGE="schemes.html";   /* the sheets of the papers */
+var GUESSED_PAGE="guessed.html";   /* guessed reactions for doses with no scheme */
+var CYCLES_PAGE="cycle_schemes.html";    /* cycle schemes, own and guessed */
+var D=null,R=null,SM=[],CUR=null,SHOWN=20;
+var CLASSES={ald:1,mld:2,hybrid:4};        /* choice -> bit of the class of a scheme */
+var CLASSNAME={1:"ALD",2:"MLD",4:"ALD/MLD"};
+var KINDS=[["main","Main half-reaction"],["nucleation","First cycle on the substrate"],["side","Side reaction"],
+  ["alternative","Alternative the paper discusses"],["post-deposition","After deposition (air, annealing)"]];
+var SRC={"drawn scheme":["drawn","drawn scheme"],"written equation":["printed","printed equation"],
+  "text description":["text","text description"],"inferred by reader":["inferred","added by the reader"]};
+var CK={"ok":"checks pass","warning":"warning","error":"error"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function srcOf(s){return SRC[s]||["text",s||"unknown"];}
+function num(x,d){return (x==null||x==="")?"":(+x).toFixed(d==null?2:d);}
+function classChips(mask){var h="";[1,4,2].forEach(function(b){if(mask&b)h+='<span class="chip">'+({1:"pure ALD",2:"pure MLD",4:"hybrid ALD/MLD"})[b]+'</span>';});return h;}
+
+/* ---- the schemes and their filters ---- */
+function pass(m,skip){
+  var s=m.s;
+  if(skip!=="class"){var c=CLASSES[el("fclass").value];if(c&&!(m.mask&c))return false;}
+  var v=el("fkind").value;if(v&&s.kind!==v)return false;
+  v=el("frt").value;if(v&&(s.rt||"other")!==v)return false;
+  v=el("fsrc").value;if(v&&s.src!==v)return false;
+  v=el("fel").value;if(v&&R.kinds[m.k].el.indexOf(v)<0)return false;
+  var q=el("q").value.trim().toLowerCase();
+  if(q&&m.t.indexOf(q)<0)return false;
+  return true;
+}
+function buildIndex(){
+  var P={};D.papers.forEach(function(p){P[p.k]=p;});
+  var S={};D.papers.forEach(function(p){p.sc.forEach(function(s){S[p.k+"|"+s.id]=s;});});
+  SM=R.schemes.map(function(x){
+    var p=P[x[0]],s=S[x[0]+"|"+x[1]],k=R.kinds[x[2]];
+    if(!p||!s)return null;
+    var t=[p.sn,p.k,s.d,k.label,k.sig.map(function(a){return a[0];}).join(" "),k.el.join(" ")];
+    s.L.concat(s.R).forEach(function(z){t.push(z.n);t.push(z.s);});
+    return {p:p,s:s,k:x[2],mask:x[3],t:t.join(" ").toLowerCase().replace(/–/g,"-")+" "+t.join(" ").toLowerCase()};
+  }).filter(Boolean);
+}
+function filtered(skip){return SM.filter(function(m){return pass(m,skip);});}
+
+/* ---- drawing of a scheme (as on the page of the papers) ---- */
+function species(x){
+  var cls=x.ph==="gas"?"gas":x.ph==="film"?"film":"surf";
+  var dr=x.g&&D.svgs&&D.svgs[x.g]?'<div class="dr">'+D.svgs[x.g]+'</div>':'<div class="dr none">'+esc(x.s||"no structure")+'</div>';
+  var k=(x.k&&+x.k!==1)?'<span class="coef">'+esc(+(+x.k).toFixed(3))+'&thinsp;&times;</span>':'';
+  return '<div class="sp '+cls+'" title="'+esc(x.s)+'"><div style="display:flex;align-items:center">'+k+dr+'</div>'+
+    '<div class="lb">'+esc(x.n)+'</div><div class="ph">'+esc(x.ph||"")+'</div></div>';
+}
+function reaction(s){
+  var side=function(l){return l.map(species).join('<span class="op">+</span>');};
+  return '<div class="rxn" role="img" aria-label="'+esc(s.d)+'"><div class="side">'+side(s.L)+'</div><div class="side"><span class="op to">&rarr;</span>'+side(s.R)+'</div></div>';
+}
+function card(m){
+  var s=m.s,p=m.p,sr=srcOf(s.src),ck=s.ck||{};
+  var where=s.pc.length?s.pc.join(", "):"";
+  var h='<article class="sch'+(sr[0]==="inferred"?' inferred':'')+'"><div class="hd"><span class="id">'+esc(p.sn)+' &middot; '+esc(s.id)+'</span>'+
+    '<span class="chip src-'+sr[0]+'">'+esc(sr[1])+'</span>'+(s.rt?'<span class="chip">'+esc(s.rt)+'</span>':'')+
+    '<span class="chip">'+esc((KINDS.filter(function(k){return k[0]===s.kind;})[0]||["",s.kind])[1])+'</span>'+
+    (ck.st?'<span class="chip ck-'+ck.st+'">'+esc(CK[ck.st]||ck.st)+'</span>':'')+classChips(m.mask)+
+    (where?'<span class="chip k">'+esc(where)+'</span>':'')+(s.T?'<span class="chip k">'+esc(s.T)+' &deg;C</span>':'')+
+    '<a class="chip" href="'+SCHEMES_PAGE+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">sheet of this paper</a></div>'+
+    '<div class="desc">'+esc(s.d)+'</div>'+reaction(s);
+  var kv='';
+  if(s.q)kv+='<dt>Quotation</dt><dd><blockquote>'+esc(s.q)+'</blockquote></dd>';
+  if(s.loc)kv+='<dt>Where</dt><dd>'+esc(s.loc)+'</dd>';
+  if(s.pe)kv+='<dt>As printed</dt><dd><code>'+esc(s.pe)+'</code></dd>';
+  if(s.abr.length)kv+='<dt>Added by the reader</dt><dd>'+s.abr.map(esc).join("; ")+'</dd>';
+  var iss=(ck.e||[]).map(function(x){return '<li class="e">'+esc(x)+'</li>';}).concat((ck.w||[]).map(function(x){return '<li class="w">'+esc(x)+'</li>';}));
+  if(iss.length)kv+='<dt>Checker</dt><dd><ul class="iss">'+iss.join("")+'</ul></dd>';
+  kv+='<dt>SMILES</dt><dd><code>'+esc(s.L.map(function(x){return (x.k!=1?x.k+" ":"")+x.s;}).join(" + ")+"  >>  "+s.R.map(function(x){return (x.k!=1?x.k+" ":"")+x.s;}).join(" + "))+'</code></dd>';
+  return h+'<details><summary>Source, evidence and check</summary><dl class="kv">'+kv+'</dl></details></article>';
+}
+
+/* ---- the list of kinds ---- */
+function groupByKind(list){var g={};list.forEach(function(m){(g[m.k]||(g[m.k]=[])).push(m);});return g;}
+function renderList(){
+  var g=groupByKind(filtered()),ids=Object.keys(g).map(Number);
+  ids.sort(function(a,b){return g[b].length-g[a].length||a-b;});
+  el("count").textContent=ids.length+" kinds of reaction, "+ids.reduce(function(n,i){return n+g[i].length;},0)+" schemes";
+  var h='<a class="rec ov" href="#overview"'+(CUR==null?' aria-current="true"':'')+'><span class="nm">Overview of all kinds</span></a>';
+  h+=ids.slice(0,400).map(function(i){
+    var k=R.kinds[i],papers={};g[i].forEach(function(m){papers[m.p.k]=1;});
+    var rt=Object.keys(k.rt)[0];
+    return '<a class="rec" href="#k-'+i+'"'+(CUR===i?' aria-current="true"':'')+'><div class="top2"><span class="lab">'+esc(k.label)+'</span><span class="n">'+g[i].length+'</span></div>'+
+      '<div class="sub">'+esc(k.t==="b"?rt+(k.byp.length?" · by-product: "+k.byp[0][0]:""):"no bond-change summary")+' &middot; '+Object.keys(papers).length+' papers</div></a>';
+  }).join("");
+  if(ids.length>400)h+='<div class="count" style="padding:12px">Only the 400 largest kinds are listed. Narrow the search or the filters to see the others.</div>';
+  if(!ids.length)h+='<div class="count" style="padding:12px">No reaction matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+/* ---- the sheet of one kind ---- */
+function bars(counts,total){
+  var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];});
+  return '<div class="bars">'+keys.map(function(k){return '<div class="r"><span>'+esc(k)+'</span><span class="t"><i style="width:'+(100*counts[k]/total)+'%"></i></span><span class="v">'+counts[k]+'</span></div>';}).join("")+'</div>';
+}
+/* Links to the page of the hierarchies (hierarchies.html), opened at chemical elements.
+   lists: one array of element symbols for each process (or other record). hier: for an element,
+   [precursors with the element as the central atom, reaction schemes with the element in the
+   reaction centre]. The elements are ordered by the number of lists that hold them; the first
+   HIER_MAX are shown, and "what" names the records in the closing sentence. "" when no element
+   is known. hierNote wraps the links in a paragraph that starts with "lead". */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLinks(lists,hier,what){
+  var n={}; hier=hier||{};
+  (lists||[]).forEach(function(l){(l||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most '+what+', of '+els.length+'.':'');
+}
+function hierNote(lead,lists,hier,what){
+  var x=hierLinks(lists,hier,what);
+  return x?'<p class="note">'+lead+': '+x+'</p>':'';
+}
+function renderKind(i){
+  var k=R.kinds[i],all=filtered("class"),mine=all.filter(function(m){return m.k===i;}),shown=mine.filter(function(m){return pass(m);});
+  var cc={};[1,4,2].forEach(function(b){var n=mine.filter(function(m){return m.mask&b;}).length;if(n)cc[({1:"Pure ALD",2:"Pure MLD",4:"Hybrid ALD/MLD"})[b]]=n;});
+  var none=mine.filter(function(m){return !m.mask;}).length;if(none)cc["No class (process not stored)"]=none;
+  var rt={};mine.forEach(function(m){var r=m.s.rt||"other";rt[r]=(rt[r]||0)+1;});
+  var src={};mine.forEach(function(m){var r=srcOf(m.s.src)[1];src[r]=(src[r]||0)+1;});
+  var papers={};mine.forEach(function(m){papers[m.p.k]=1;});
+  var rank={"drawn scheme":0,"written equation":1,"text description":2,"inferred by reader":3};
+  var ex=shown.slice().sort(function(a,b){return (rank[a.s.src]||0)-(rank[b.s.src]||0)||(a.s.ck.st==="ok"?0:1)-(b.s.ck.st==="ok"?0:1);})[0];
+  var gas=(k.gas||[]).map(function(g){return '<tr><td>'+esc(g[0])+'</td><td class="n">'+g[1]+'</td></tr>';}).join("");
+  var byp=(k.byp||[]).map(function(g){return esc(g[0])+' ('+g[1]+')';}).join(", ");
+  var h='<div class="doc"><header><a class="back" href="#overview">&larr; All kinds</a>'+
+    '<div class="chips"><span class="chip">'+mine.length+' schemes</span><span class="chip">'+Object.keys(papers).length+' papers</span>'+
+    Object.keys(rt).map(function(r){return '<span class="chip">'+esc(r)+' '+rt[r]+'</span>';}).join("")+'</div>'+
+    '<h2>'+esc(k.label)+'</h2>'+
+    (k.t==="b"?'<p class="note">Bonds that form and break per molecule of the gas reactant, bonds to the film left out. Every scheme below has this change, wherever the bond to the film is drawn.</p>':
+      '<p class="note">These schemes have no single gas reactant, so no bond-change summary is made. They are overall equations, reactions with two gas reactants, or reactions after deposition.</p>')+
+    hierNote("Hierarchies of the database, for the elements of these bonds that are central atoms of precursors",[k.el],R.hier,"bonds")+
+    '</header>'+
+    (ex?'<section><h3>An example</h3><div class="ex">'+card(ex)+'</div></section>':'')+
+    '<section><h3>Counts under the filters on the left (class filter not applied)</h3><div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start">'+
+      '<div><div class="tile"><div class="k">By class of process</div></div>'+(Object.keys(cc).length?bars(cc,mine.length):'<p class="note">None.</p>')+'</div>'+
+      '<div><div class="tile"><div class="k">By source of the scheme</div></div>'+(Object.keys(src).length?bars(src,mine.length):'<p class="note">None.</p>')+'</div></div></section>'+
+    (k.gas.length?'<section><h3>Gas reactants of this kind'+(byp?'':'')+'</h3>'+(byp?'<p class="note" style="margin:0 0 8px">Gas by-products: '+byp+'</p>':'')+
+      '<div class="tw"><table><thead><tr><th>Gas reactant (all schemes of this kind)</th><th class="n">Schemes</th></tr></thead><tbody>'+gas+'</tbody></table></div></section>':'')+
+    '<section><h3>Schemes ('+shown.length+(shown.length!==mine.length?' of '+mine.length:'')+')</h3>'+
+    (shown.length?shown.slice(0,SHOWN).map(card).join("")+(shown.length>SHOWN?'<div class="more"><button class="btn" type="button" id="more">Show '+Math.min(20,shown.length-SHOWN)+' more ('+(shown.length-SHOWN)+' not shown)</button></div>':''):
+      '<p class="note">No scheme of this kind passes the filters on the left.</p>')+'</section></div>';
+  el("sheet").innerHTML=h;
+}
+function renderOverview(){
+  var all=filtered(),g=groupByKind(all),nk=Object.keys(g).length,papers={};all.forEach(function(m){papers[m.p.k]=1;});
+  var types={},cls={};
+  all.forEach(function(m){var r=m.s.rt||"other",row=types[r]||(types[r]={1:0,4:0,2:0,0:0});
+    if(!m.mask)row[0]++;else[1,4,2].forEach(function(b){if(m.mask&b)row[b]++;});});
+  var rows=Object.keys(types).sort(function(a,b){var s=function(r){return r[0]+r[1]+r[2]+r[4];};return s(types[b])-s(types[a]);}).map(function(r){
+    var t=types[r];return '<tr><td>'+esc(r)+'</td><td class="n">'+t[1]+'</td><td class="n">'+t[4]+'</td><td class="n">'+t[2]+'</td><td class="n">'+t[0]+'</td></tr>';}).join("");
+  var tot=[1,4,2,0].map(function(b){return Object.keys(types).reduce(function(n,r){return n+types[r][b];},0);});
+  var bsig=Object.keys(g).filter(function(i){return R.kinds[i].t==="b";}).length;
+  var h='<div class="doc"><header><h2>Overview</h2><p class="lede">Every surface reaction that the papers propose for ALD, MLD and hybrid ALD/MLD processes, grouped by the bonds that form and break. '+
+    'Pick a kind at the left to see its equation as drawn in the papers, its gas reactants and by-products, and every scheme of that kind with its source and check. '+
+    'The filters at the left change this page too.</p>'+
+    '<p class="lede">Many stored processes have no scheme, because their papers name only the reactants. The page <a href="'+GUESSED_PAGE+'" target="_blank" rel="noopener">Guessed Surface Reactions</a> gives a guess for each such dose, taken from the schemes of this page. The guesses are not reported mechanisms. The page <a href="'+CYCLES_PAGE+'" target="_blank" rel="noopener">ALD/MLD Cycle Schemes</a> joins the schemes of one process into a closed cycle. For a process with no cycle scheme of its own, it shows the cycle scheme of another process with the same reactants, as a guess.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Schemes</div><div class="v">'+all.length+'</div></div>'+
+    '<div class="tile"><div class="k">Kinds of reaction</div><div class="v">'+nk+'</div><div class="s">'+bsig+' with a bond-change summary</div></div>'+
+    '<div class="tile"><div class="k">Papers</div><div class="v">'+Object.keys(papers).length+'</div></div></div></header>'+
+    '<section><h3>Reaction type and class of process</h3><div class="tw"><table><thead><tr><th>Reaction type</th><th class="n">Pure ALD</th><th class="n">Hybrid ALD/MLD</th><th class="n">Pure MLD</th><th class="n">No class</th></tr></thead><tbody>'+rows+
+    '<tr><td><b>All</b></td><td class="n">'+tot[0]+'</td><td class="n">'+tot[1]+'</td><td class="n">'+tot[2]+'</td><td class="n">'+tot[3]+'</td></tr></tbody></table></div>'+
+    '<p class="note">The reaction type is the reader&rsquo;s label. A scheme that belongs to processes of two classes is counted in both columns. &ldquo;No class&rdquo; means that the process is not stored or has another class.</p></section>'+
+    '<section><h3>How the kinds are made</h3><dl class="kv"><dt>Bond change</dt><dd>For a scheme with one gas reactant, the bonds that form and break per molecule of that reactant, by element pair and bond order, hydrogen included. Bonds to the film are left out. Example: <span class="sigline">Al&ndash;C + H&ndash;O &rarr; Al&ndash;O + C&ndash;H</span> is the exchange of an aluminium alkyl with a surface hydroxyl group, with an alkane as by-product.</dd>'+
+    '<dt>Bond signs</dt><dd>&ndash; single bond, = double bond, &equiv; triple bond, &rarr; dative bond.</dd>'+
+    '<dt>No net change</dt><dd>The kind &ldquo;no net change in the bonds of each element pair&rdquo; holds adsorption without a reaction, and exchanges in which a bond is replaced by a bond of the same element pair (for example an Si&ndash;O bond of an ethoxysilane replaced by an Si&ndash;O bond to the surface). Such an exchange cannot be told from adsorption by this summary. Use the reaction type filter and the drawn equation to separate them.</dd>'+
+    '<dt>No summary</dt><dd>Schemes with no gas reactant or with several (overall equations, reactions after deposition) are grouped by the reaction type of the reader.</dd>'+
+    '<dt>Limits</dt><dd>The schemes were written by reader agents and were not checked against the papers by a person. Papers that name only reactants have no scheme. Pure ALD processes have fewer schemes per process (1,012 schemes for 1,664 processes) than hybrid ALD/MLD processes (1,705 for 897), because many ALD papers do not discuss the surface chemistry.</dd></dl></section></div>';
+  el("sheet").innerHTML=h;
+}
+function route(){
+  var h=location.hash.replace(/^#/,""),m=/^k-(\d+)$/.exec(h),layout=el("layout");
+  if(m&&R.kinds[+m[1]]){var i=+m[1];if(CUR!==i)SHOWN=20;CUR=i;renderKind(i);layout.classList.add("has-sheet");}
+  else{CUR=null;renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();
+}
+function refresh(){SHOWN=20;route();}
+el("sheet").addEventListener("click",function(e){
+  if(e.target.id==="more"){SHOWN+=20;renderKind(CUR);}
+});
+["q"].forEach(function(id){el(id).addEventListener("input",refresh);});
+["fclass","fkind","frt","fel","fsrc"].forEach(function(id){el(id).addEventListener("input",refresh);});
+window.addEventListener("hashchange",route);
+function getJson(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+": "+r.status);return r.json();});}
+function fill(id,items){var s=el(id);items.forEach(function(o){var e=document.createElement("option");e.value=o[0];e.textContent=o[1];s.appendChild(e);});}
+Promise.all([getJson("schemes_data.json"),getJson("reactions_data.json")]).then(function(a){
+  D=a[0];R=a[1];buildIndex();
+  fill("fkind",KINDS.map(function(k){return [k[0],k[1]+" ("+(D.stats.kind[k[0]]||0)+")"];}));
+  var rt={},el2={};R.kinds.forEach(function(k){Object.keys(k.rt).forEach(function(r){rt[r]=(rt[r]||0)+k.rt[r];});k.el.forEach(function(e){el2[e]=(el2[e]||0)+k.n;});});
+  fill("frt",Object.keys(rt).sort(function(a,b){return rt[b]-rt[a];}).map(function(r){return [r,r+" ("+rt[r]+")"];}));
+  fill("fel",Object.keys(el2).sort().map(function(e){return [e,e];}));
+  fill("fsrc",Object.keys(SRC).map(function(s){return [s,SRC[s][1]];}));
+  var c=(new URLSearchParams(location.search).get("class")||"").toLowerCase();if(CLASSES[c])el("fclass").value=c;
+  el("scope").textContent=SM.length+" surface reactions of ALD, MLD and hybrid ALD/MLD processes, in "+R.kinds.length+" kinds, grouped by the bonds that form and break.";
+  route();
+  /* the drawings are large: load them after the first view and draw again */
+  return Promise.all((D.svg_parts||[]).map(getJson)).then(function(parts){
+    D.svgs={};parts.forEach(function(p){Object.keys(p).forEach(function(k){D.svgs[k]=p[k];});});
+    route();
+  });
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The data (schemes_data.json, reactions_data.json and schemes_svgs_*.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data files sit beside it.</div></div>';
+});
+})();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>Film Growth in 3D</title>
+<meta name="description" content="Simulated growth of ALD and MLD films in three dimensions, from the reaction schemes that papers report. Choose a process, move the slider to see the film after each dose, turn the film, and compare the simulated growth per cycle with the measured one.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../vendor/fonts/plex.css">
+<style>
+/* Layout: a laboratory instrument. Left, the list of processes; right, the film viewer with its dose slider, then the numbers; below, all processes against the measurements. */
+:root {
+  --bg: #f3f5f6; --panel: #ffffff; --ink: #18232b; --muted: #5a6b76; --line: #d5dce1;
+  --accent: #0b6e8a; --accent-soft: #dcebf0; --stage: #e9eef1; --warn: #a2500e;
+  --w0: #0b6e8a; --w1: #b4541a; --measured: #4a5560;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11181d; --panel: #18222a; --ink: #e3eaee; --muted: #94a5b0; --line: #2c3a44;
+  --accent: #4fb6d2; --accent-soft: #1d3540; --stage: #0d1418; --warn: #e39a55;
+  --w0: #4fb6d2; --w1: #e39a55; --measured: #b6c2ca; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11181d; --panel: #18222a; --ink: #e3eaee; --muted: #94a5b0; --line: #2c3a44;
+  --accent: #4fb6d2; --accent-soft: #1d3540; --stage: #0d1418; --warn: #e39a55;
+  --w0: #4fb6d2; --w1: #e39a55; --measured: #b6c2ca; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.45;
+  padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 15px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 75ch; }
+.grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+label { color: var(--muted); font-size: 13px; }
+input[type="search"], select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; min-width: 0; }
+input[type="search"] { flex: 1 1 120px; }
+button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 500; }
+button:focus-visible, input:focus-visible, select:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.list { display: flex; flex-direction: column; max-height: 640px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 10px; padding: 7px 9px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; }
+.item:last-child { border-bottom: 0; }
+.item[aria-current="true"] { background: var(--accent-soft); }
+.item .film { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.item .code { font-family: var(--mono); font-size: 12.5px; font-weight: 500; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.item .sim { color: var(--w0); } .item .meas { color: var(--measured); }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 0 9px; font-size: 11.5px; color: var(--muted); }
+canvas { display: block; width: 100%; max-width: 100%; background: var(--stage); border: 1px solid var(--line); border-radius: 4px; touch-action: none; cursor: grab; }
+input[type="range"] { flex: 1 1 200px; accent-color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--line); }
+.tablebox { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+td.num { font-size: 13px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 980px) { .two { grid-template-columns: minmax(0, 1fr); } }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+.note { color: var(--muted); font-size: 12.5px; }
+.warn { color: var(--warn); }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="../elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="../hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>Film growth in 3D</h1>
+    <p class="lede">Simulated growth of ALD and MLD films from the reaction schemes that the papers report. Each film grows dose by dose in a box of 32 × 27.7 Å with periodic borders. Choose a process, then move the slider to see the film after each dose. <span id="totals"></span></p>
+    <p class="lede">The level before this one has bonds without coordinates: <a href="../growth.html" target="_blank" rel="noopener" style="color:var(--accent)">Simulation of film growth from the stored reaction schemes</a> compares its films with spectra and compositions from the papers.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="Processes">
+      <div class="row">
+        <input type="search" id="search" placeholder="alucone, TMA, polyurea" aria-label="Search for a process">
+        <select id="sort" aria-label="Order of the list">
+          <option value="code">Order: process code</option>
+          <option value="sim">Order: simulated growth</option>
+          <option value="meas">Order: measured growth</option>
+          <option value="ratio">Order: simulated / measured</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="fclass">Process class</label>
+        <select id="fclass" aria-label="Process class">
+          <option value="all">All processes</option>
+          <option value="mld">Pure MLD</option>
+          <option value="hybrid">Hybrid ALD/MLD</option>
+          <option value="ald">Pure ALD</option>
+        </select>
+      </div>
+      <div class="head"><span>Process and film</span><span>simulated, Å</span><span>measured, Å</span></div>
+      <div class="list" id="list"></div>
+      <p class="note">Growth per cycle in Å. Simulated: W = 0, the main schemes only. Measured: the median of the values in the papers.</p>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <section class="panel" aria-label="Film">
+        <div>
+          <h2 id="name">Film</h2>
+          <p class="note" id="source"></p>
+          <p class="note" id="links"></p>
+        </div>
+        <div class="row">
+          <span id="wbuttons" class="row" role="group" aria-label="Weight of the competing schemes"></span>
+          <span class="row" role="group" aria-label="Colour of the atoms">
+            <button id="by-element" aria-pressed="true">Colour: element</button>
+            <button id="by-cycle" aria-pressed="false">Colour: cycle of arrival</button>
+          </span>
+        </div>
+        <canvas id="stage" width="1000" height="560" aria-label="The film; drag to turn it"></canvas>
+        <div class="row">
+          <button id="play">Play the growth</button>
+          <input type="range" id="frame" min="0" max="0" value="0" step="1" aria-label="Dose">
+          <span class="num" id="framelabel"></span>
+        </div>
+        <div class="row">
+          <button id="side">Side view</button><button id="top">View from above</button>
+          <button id="zoom-in" aria-label="Larger">+</button><button id="zoom-out" aria-label="Smaller">−</button>
+          <button id="spin" aria-pressed="false">Turn slowly</button>
+          <span class="note" id="atoms"></span>
+        </div>
+        <div class="legend" id="legend"></div>
+        <p class="note" id="filmnote">Hydrogen atoms are not shown. Drag the film to turn it.</p>
+      </section>
+
+      <section class="panel two-wrap" aria-label="Numbers of the process">
+        <div class="two">
+          <div class="tablebox"><table id="numbers"></table></div>
+          <div>
+            <h2>Height of the film after each cycle</h2>
+            <svg id="heights" viewBox="0 0 420 250" role="img" aria-label="Height of the film after each cycle"></svg>
+            <div class="legend" id="hlegend"></div>
+          </div>
+        </div>
+        <p class="note">W is the weight of the competing schemes (double reactions and other side reactions). With W = 0 only the main schemes act. With W = 1 a competing event is as probable as a main event where both are possible. "Earlier run" is the simulation without relaxation.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="All processes against the measurements">
+    <h2>Simulated against measured growth per cycle, all processes</h2>
+    <div class="row">
+      <span class="row" role="group" aria-label="Which simulation">
+        <button id="sc-w0" aria-pressed="true">W = 0</button><button id="sc-w1" aria-pressed="false">W = 1</button>
+      </span>
+      <span class="note" id="scnote"></span>
+    </div>
+    <svg id="scatter" viewBox="0 0 900 440" role="img" aria-label="Simulated against measured growth per cycle"></svg>
+    <p class="note">Both axes are logarithmic. On the line, the simulated value equals the measured one. The vertical bar of a point shows the range of the measured values of that process. Select a point to see the film.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const ELEMENT = { C: "#6f747a", O: "#dd3b30", N: "#3f6bdc", Al: "#d490a0", Zn: "#7f84c2", Ti: "#9aa7b3", Si: "#c99b6d", S: "#d1b21c", Cl: "#2ea83b", F: "#74c545", Zr: "#58b9b9", Hf: "#3f9fd0", Li: "#b06ad0", V: "#9a8fb0", Fe: "#d0703a", Mn: "#a56bb8", Co: "#e57f9a", Ni: "#4faf6a", Cu: "#c8743c", Mg: "#7fb23a", Sn: "#7d93a8", In: "#a8795f", Mo: "#4fb0a8", W: "#3a82c0", P: "#e08a2a", B: "#e3a79a", Br: "#9c4a2e", I: "#7a3fa8", Eu: "#55c9a5", Er: "#57b98f", Y: "#74c9c9", Ca: "#5fae49", Na: "#a45fd6", K: "#8a52c2", Nb: "#5fa9c0", Ta: "#4b8fba", Ga: "#b98c86", Ge: "#6c8f8a" };
+const OTHER = "#b56fbf";
+const RAMP = ["#c9d7ea", "#a3c0e0", "#78a8d6", "#4f8fc8", "#3277b5", "#235f9c", "#1b4a80", "#153864", "#10294b", "#0b1c36"];
+const SIZE = { C: 0.55, O: 0.5, N: 0.52, F: 0.5 };
+let index = [], current = null, film = null, w = "0", frameNo = 0, byCycle = false, scatterW = "0";
+let az = 0.5, tilt = 1.3, zoom = 17, spinning = false, playing = null;
+const cache = new Map();
+const stage = $("stage"), g = stage.getContext("2d");
+
+const fmt = (v, d = 2) => v == null ? "–" : Number(v).toFixed(d);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function mix(hex, to, f) {
+  const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const a = p(hex), b = p(to);
+  return "rgb(" + a.map((v, i) => Math.round(v * f + b[i] * (1 - f))).join(",") + ")";
+}
+const sim = (p, ww = "0") => p.runs[ww] && p.runs[ww].thickness_per_cycle_A != null ? p.runs[ww].thickness_per_cycle_A : null;
+const meas = p => p.measured ? p.measured.median_A : null;
+
+const GROWTH_PAGE = "../growth.html";
+
+// The selector "Process class". A process has the class of the database in process_class: "MLD",
+// "ALD/MLD", "ALD", "other", or nothing for a process that the database does not store.
+// "All processes" shows every process. The other three choices show the processes of one class.
+const CLASS = { mld: "MLD", hybrid: "ALD/MLD", ald: "ALD" };
+const CLASS_TEXT = { all: "All processes", mld: "Pure MLD", hybrid: "Hybrid ALD/MLD", ald: "Pure ALD" };
+let cls = "all";
+const inClass = (p, c = cls) => c === "all" || p.process_class === CLASS[c];
+const ofClass = () => index.filter(p => inClass(p));
+// the process that the page opens first: one with a film and a measured value, if there is one
+const firstOf = rows => rows.find(p => p.has_film && p.measured) || rows.find(p => p.has_film) || rows[0];
+function renderTotals() {
+  const rows = ofClass(), withFilm = rows.filter(p => p.has_film).length, withMeas = rows.filter(p => p.measured).length;
+  $("totals").textContent = (cls === "all" ? index.length + " processes, " : CLASS_TEXT[cls] + ": " + rows.length + " of " + index.length + " processes, ") +
+    withFilm + " with a stored film, " + withMeas + " with a measured growth per cycle.";
+}
+// A new class: the list and the chart of all processes show this class only. If the process on the
+// page is not in the class, the page moves to the first process of the class.
+function setClass(v) {
+  cls = CLASS_TEXT[v] ? v : "all";
+  $("fclass").value = cls;
+  renderTotals();
+  const rows = ofClass();
+  if (current && !inClass(current) && rows.length) select(firstOf(rows));
+  else { renderList(); renderScatter(); }
+}
+
+async function loadFilm(p) {
+  if (cache.has(p.number)) return cache.get(p.number);
+  // the film file is gzip data written as base64 text (the host of the page serves text, not .gz files)
+  const res = await fetch("data/" + p.number + ".txt");
+  if (!res.ok) throw new Error("no film file");
+  const b64 = (await res.text()).trim();
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  let buf = bytes.buffer;
+  const head = new Uint8Array(buf.slice(0, 2));
+  let text;
+  if (head[0] === 0x1f && head[1] === 0x8b) {
+    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+    text = await new Response(stream).text();
+  } else text = new TextDecoder().decode(buf);
+  const data = JSON.parse(text);
+  cache.set(p.number, data);
+  return data;
+}
+
+function renderList() {
+  const q = $("search").value.trim().toLowerCase(), order = $("sort").value;
+  let rows = ofClass().filter(p => !q || (p.process_code + " " + p.film + " " + p.reference + " " + (p.film_family || "") + " " + (p.bulk_analogue || "")).toLowerCase().includes(q));
+  const key = { code: null, sim: p => sim(p), meas: p => meas(p), ratio: p => sim(p) != null && meas(p) ? sim(p) / meas(p) : null }[order];
+  if (key) rows.sort((a, b) => (key(b) ?? -1) - (key(a) ?? -1));
+  const list = $("list");
+  list.textContent = "";
+  for (const p of rows) {
+    const b = document.createElement("button");
+    b.className = "item";
+    b.setAttribute("aria-current", current && p.number === current.number ? "true" : "false");
+    const s = sim(p), stopped = p.runs["0"] && p.runs["0"].stopped;
+    b.innerHTML = '<span class="code"></span><span class="num sim"></span><span class="num meas"></span><span class="film"></span>';
+    b.children[0].textContent = p.process_code;
+    b.children[1].textContent = s != null ? fmt(s) : (stopped ? "stopped" : "–");
+    b.children[2].textContent = fmt(meas(p));
+    b.children[3].textContent = p.film;
+    b.onclick = () => select(p);
+    list.appendChild(b);
+  }
+  if (!rows.length) list.innerHTML = '<p class="note" style="padding:10px">' + (q || cls === "all" ? "No process matches this search." : "This page has no process of this class.") + "</p>";
+}
+
+async function select(p) {
+  current = p;
+  if (!inClass(p)) { cls = "all"; $("fclass").value = cls; renderTotals(); }   // a process of another class was asked for by its code
+  stopPlay();
+  renderList();
+  $("name").textContent = p.film + " (" + p.process_code + ")";
+  $("source").textContent = p.reference + (p.competing_schemes ? "; competing schemes: " + p.competing_schemes : "; no competing scheme") +
+    (p.bulk_analogue ? "; bulk analogue: " + p.bulk_analogue : "") +
+    (p.reactor ? "; reactor: " + p.reactor : "");
+  // the same process on the page of the simulation without coordinates
+  if (p.on_growth_page) {
+    const a = document.createElement("a");
+    a.href = GROWTH_PAGE + "#" + p.process_code; a.target = "_blank"; a.rel = "noopener";
+    a.style.color = "var(--accent)";
+    a.textContent = "This process in the simulation without coordinates";
+    $("source").append(". ", a);
+  }
+  // the sheets of this process on the other pages of the database
+  $("links").textContent = "";
+  if (p.links && p.links.length) {
+    $("links").append("Other pages: ");
+    p.links.forEach((l, i) => {
+      const a = document.createElement("a");
+      a.href = l[1]; a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--accent)"; a.textContent = l[0];
+      if (i) $("links").append(", ");
+      $("links").append(a);
+    });
+  }
+  try { history.replaceState(null, "", "#" + p.process_code); } catch (e) { }
+  renderNumbers();
+  renderHeights();
+  renderScatter();
+  film = null;
+  draw();
+  const ws = Object.keys(p.runs).sort();
+  if (!ws.includes(w)) w = ws[0];
+  $("wbuttons").textContent = "";
+  for (const ww of ws) {
+    const b = document.createElement("button");
+    b.textContent = "W = " + ww;
+    b.setAttribute("aria-pressed", ww === w ? "true" : "false");
+    b.onclick = () => { w = ww; select(p); };
+    $("wbuttons").appendChild(b);
+  }
+  if (!p.has_film) { $("filmnote").textContent = "No film is stored for this process: " + (p.runs[w].stopped || "the run did not finish") + "."; $("filmnote").className = "note warn"; setFrames(); return; }
+  $("filmnote").textContent = "Loading the film.";
+  $("filmnote").className = "note";
+  try {
+    const data = await loadFilm(p);
+    if (current !== p) return;
+    film = data[w] || null;
+    $("filmnote").textContent = film ? "Hydrogen atoms are not shown. Drag the film to turn it." : "No film is stored for W = " + w + ".";
+  } catch (e) {
+    $("filmnote").textContent = "The film of this process could not be loaded. Load the page again.";
+    $("filmnote").className = "note warn";
+  }
+  setFrames();
+}
+
+function setFrames() {
+  const n = film ? film.frames.length : 1;
+  $("frame").max = n - 1;
+  frameNo = n - 1;
+  $("frame").value = frameNo;
+  if (film) {      // the whole film fits the stage
+    const last = film.frames[n - 1].xyz_in_hundredths_of_angstrom;
+    let top = 1;
+    for (let i = 2; i < last.length; i += 3) top = Math.max(top, last[i] / 100);
+    const across = Math.hypot(film.box_A[0], film.box_A[1]);
+    zoom = Math.min(stage.width / (1.08 * across), stage.height / (1.12 * (top + 0.3 * across)));
+  }
+  draw();
+}
+
+function stepsPerCycle() { return film ? Math.max(1, ...film.frames.map(f => f.step)) : 1; }
+
+function draw() {
+  const wd = stage.width, ht = stage.height;
+  g.clearRect(0, 0, wd, ht);
+  const back = css("--stage") || "#e9eef1";
+  if (!film) { $("framelabel").textContent = ""; $("atoms").textContent = ""; $("legend").textContent = ""; return; }
+  const f = film.frames[frameNo], n = f.element.length, box = film.box_A;
+  const last = film.frames[film.frames.length - 1];
+  let zmax = 1;
+  for (let i = 2; i < last.xyz_in_hundredths_of_angstrom.length; i += 3) zmax = Math.max(zmax, last.xyz_in_hundredths_of_angstrom[i] / 100);
+  const cx = box[0] / 2, cy = box[1] / 2, cz = zmax / 2;
+  const ca = Math.cos(az), sa = Math.sin(az), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const proj = (x, y, z) => { const x1 = (x - cx) * ca - (y - cy) * sa, y1 = (x - cx) * sa + (y - cy) * ca; return [wd / 2 + zoom * x1, ht / 2 - zoom * (y1 * ct + (z - cz) * st), y1 * st - (z - cz) * ct]; };
+  const corners = [[0, 0], [box[0], 0], [box[0], box[1]], [0, box[1]]].map(c => proj(c[0], c[1], 0));
+  g.beginPath(); corners.forEach((c, i) => i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1])); g.closePath();
+  g.fillStyle = mix(css("--muted") || "#5a6b76", back, 0.22); g.fill();
+  g.strokeStyle = css("--muted"); g.lineWidth = 1; g.stroke();
+  const P = new Array(n), xyz = f.xyz_in_hundredths_of_angstrom;
+  let dmin = Infinity, dmax = -Infinity;
+  for (let i = 0; i < n; i++) { P[i] = proj(xyz[3 * i] / 100, xyz[3 * i + 1] / 100, xyz[3 * i + 2] / 100); dmin = Math.min(dmin, P[i][2]); dmax = Math.max(dmax, P[i][2]); }
+  const items = [];
+  for (let i = 0; i < n; i++) items.push([P[i][2], -1, i]);
+  for (let b = 0; b < f.bonds.length; b += 2) {
+    const i = f.bonds[b], j = f.bonds[b + 1];
+    if (Math.abs(xyz[3 * i] - xyz[3 * j]) > 50 * box[0] || Math.abs(xyz[3 * i + 1] - xyz[3 * j + 1]) > 50 * box[1]) continue;
+    items.push([(P[i][2] + P[j][2]) / 2 + 0.01, i, j]);
+  }
+  items.sort((a, b) => b[0] - a[0]);
+  const per = stepsPerCycle(), bond = css("--muted") || "#777";
+  const colour = i => byCycle ? RAMP[Math.min(RAMP.length - 1, Math.max(0, Math.ceil(f.arrived_in_dose[i] / per)))] : (ELEMENT[f.element[i]] || OTHER);
+  for (const it of items) {
+    const shade = 0.4 + 0.6 * (dmax - it[0]) / (dmax - dmin + 1e-9);
+    if (it[1] >= 0) {
+      g.beginPath(); g.moveTo(P[it[1]][0], P[it[1]][1]); g.lineTo(P[it[2]][0], P[it[2]][1]);
+      g.strokeStyle = mix(bond.startsWith("#") ? bond : "#777777", back, shade * 0.8); g.lineWidth = Math.max(1, zoom * 0.1); g.stroke();
+    } else {
+      const i = it[2], r = zoom * (SIZE[f.element[i]] || 0.8) * 0.5;
+      g.beginPath(); g.arc(P[i][0], P[i][1], r, 0, 6.2832);
+      g.fillStyle = mix(colour(i), back, shade); g.fill();
+      if (zoom > 9) { g.strokeStyle = mix("#1a1f24", back, shade * 0.6); g.lineWidth = 0.6; g.stroke(); }
+    }
+  }
+  $("framelabel").textContent = f.cycle === 0 ? "start" : "cycle " + f.cycle + ", dose " + f.step;
+  $("atoms").textContent = n + " atoms";
+  const count = {};
+  for (const e of f.element) count[e] = (count[e] || 0) + 1;
+  const lg = $("legend");
+  lg.textContent = "";
+  const add = (c, t) => { const s = document.createElement("span"); const d = document.createElement("span"); d.className = "dot"; d.style.background = c; s.appendChild(d); s.appendChild(document.createTextNode(t)); lg.appendChild(s); };
+  if (byCycle) { const cycles = last.cycle; add(RAMP[0], "starting groups"); for (let c = 1; c <= cycles; c++) add(RAMP[Math.min(RAMP.length - 1, c)], "cycle " + c); }
+  else Object.keys(count).sort((a, b) => count[b] - count[a]).forEach(e => add(ELEMENT[e] || OTHER, e + " " + count[e]));
+}
+
+function renderNumbers() {
+  const p = current, ws = Object.keys(p.runs).sort();
+  const rows = [
+    ["Growth per cycle, Å", "thickness_per_cycle_A", 2], ["Growth in cycle 1, Å", "thickness_in_cycle_1_A", 2],
+    ["Mass per cycle, ng/cm²", "mass_per_cycle_ng_cm2", 1], ["Density, g/cm³", "density_g_cm3", 2],
+    ["Reactive groups per nm² at the start", "starting_groups_per_nm2_at_start", 2],
+    ["Reactive groups per nm² after the last cycle", "starting_groups_per_nm2_after_last_cycle", 2],
+    ["Share of competing events", "share_of_competing_events", 2], ["Share of rejected events", "share_of_rejected_events", 2],
+    ["Share of events placed with local relaxation", "share_of_events_placed_with_local_relaxation", 2]];
+  let h = "<thead><tr><th>Quantity</th>" + ws.map(x => "<th>W = " + x + "</th>").join("") + "<th>Measured</th></tr></thead><tbody>";
+  for (const [label, key, d] of rows) {
+    h += "<tr><td>" + label + "</td>" + ws.map(x => '<td class="num">' + fmt(p.runs[x][key], d) + "</td>").join("");
+    h += '<td class="num">' + (key === "thickness_per_cycle_A" && p.measured ? fmt(p.measured.median_A) + (p.measured.measurements > 1 ? " (" + fmt(p.measured.lowest_A) + " to " + fmt(p.measured.highest_A) + ")" : "") : "") + "</td></tr>";
+  }
+  if (ws.some(x => p.runs[x].before)) {
+    h += "<tr><td>Earlier run: growth per cycle, Å</td>" + ws.map(x => '<td class="num">' + fmt(p.runs[x].before && p.runs[x].before.thickness_per_cycle_A) + "</td>").join("") + "<td></td></tr>";
+    h += "<tr><td>Earlier run: density, g/cm³</td>" + ws.map(x => '<td class="num">' + fmt(p.runs[x].before && p.runs[x].before.density_g_cm3) + "</td>").join("") + "<td></td></tr>";
+  }
+  if (ws.some(x => p.runs[x].stopped)) h += '<tr><td class="warn">Run stopped</td>' + ws.map(x => '<td class="warn" style="white-space:normal">' + (p.runs[x].stopped || "") + "</td>").join("") + "<td></td></tr>";
+  $("numbers").innerHTML = h + "</tbody>";
+}
+
+function ticks(max) { const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), s = [1, 2, 5, 10].find(v => v * mag >= raw) * mag; const out = []; for (let v = 0; v <= max + 1e-9; v += s) out.push(v); return out; }
+
+function renderHeights() {
+  const p = current, ws = Object.keys(p.runs).sort(), W = 420, H = 250, L = 44, R = 12, T = 12, B = 34;
+  const series = ws.map(x => ({ w: x, v: p.runs[x].height_after_cycle_A || [] })).filter(s => s.v.length);
+  const n = Math.max(1, ...series.map(s => s.v.length));
+  let top = Math.max(1, ...series.flatMap(s => s.v));
+  if (p.measured) top = Math.max(top, Math.min(p.measured.median_A * n, top * 1.5));
+  const tk = ticks(top), ymax = tk[tk.length - 1] + (tk[1] - tk[0]) * (tk[tk.length - 1] < top ? 1 : 0);
+  const x = c => L + (W - L - R) * c / n, y = v => H - B - (H - T - B) * v / ymax;
+  let s = "";
+  for (const v of ticks(ymax)) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let c = 0; c <= n; c++) s += `<text x="${x(c)}" y="${H - B + 15}" text-anchor="middle">${c}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">cycle</text><text x="12" y="${T + 4}" text-anchor="start">Å</text>`;
+  if (p.measured) s += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(n)}" y2="${y(Math.min(p.measured.median_A * n, ymax))}" stroke="var(--measured)" stroke-dasharray="5 4" stroke-width="1.5" fill="none"/>`;
+  for (const se of series) {
+    const col = se.w === "0" ? "var(--w0)" : "var(--w1)";
+    const pts = [[0, 0], ...se.v.map((v, i) => [i + 1, v])];
+    s += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map(q => x(q[0]) + "," + y(q[1])).join(" ")}"/>`;
+    s += pts.map(q => `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="2.6" fill="${col}"/>`).join("");
+  }
+  $("heights").innerHTML = s;
+  const lg = $("hlegend");
+  lg.textContent = "";
+  const add = (c, t) => { const el = document.createElement("span"); el.innerHTML = '<span class="dot" style="background:' + c + '"></span>'; el.appendChild(document.createTextNode(t)); lg.appendChild(el); };
+  series.forEach(se => add(se.w === "0" ? "var(--w0)" : "var(--w1)", "simulated, W = " + se.w));
+  if (p.measured) add("var(--measured)", "measured growth per cycle (dashed line)");
+}
+
+function renderScatter() {
+  const W = 900, H = 440, L = 56, R = 16, T = 14, B = 44, lo = 0.1, hi = 40;
+  const sx = v => L + (W - L - R) * (Math.log10(Math.min(hi, Math.max(lo, v))) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo));
+  const sy = v => H - B - (H - T - B) * (Math.log10(Math.min(hi, Math.max(lo, v))) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo));
+  let s = "";
+  for (const v of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 40]) {
+    s += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/>`;
+    s += `<text x="${sx(v)}" y="${H - B + 15}" text-anchor="middle">${v}</text><text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  s += `<line x1="${sx(lo)}" y1="${sy(lo)}" x2="${sx(hi)}" y2="${sy(hi)}" stroke="var(--measured)" stroke-dasharray="5 4"/>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">measured growth per cycle, Å</text>`;
+  s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">simulated growth per cycle, Å</text>`;
+  const col = scatterW === "0" ? "var(--w0)" : "var(--w1)";
+  let shown = 0, stopped = 0, within = 0;
+  const pts = [];
+  for (const p of ofClass()) {
+    const v = sim(p, scatterW), m = meas(p);
+    if (m == null || !p.runs[scatterW]) continue;
+    if (v == null) { stopped++; continue; }
+    shown++;
+    if (v > 0 && Math.abs(Math.log(Math.max(v, 1e-6) / m)) <= Math.log(2)) within++;
+    pts.push([p, v, m]);
+  }
+  for (const [p, v, m] of pts) s += `<line x1="${sx(p.measured.lowest_A)}" x2="${sx(p.measured.highest_A)}" y1="${sy(v)}" y2="${sy(v)}" stroke="${col}" stroke-opacity="0.25"/>`;
+  for (const [p, v, m] of pts) {
+    const sel = current && p.number === current.number;
+    s += `<circle data-n="${p.number}" cx="${sx(m)}" cy="${sy(v)}" r="${sel ? 7 : 4.2}" fill="${col}" fill-opacity="${sel ? 1 : 0.6}" stroke="${sel ? "var(--ink)" : "none"}" stroke-width="2" style="cursor:pointer"><title>${p.process_code}: ${p.film.replace(/[<>&"]/g, " ")} — simulated ${fmt(v)} Å, measured ${fmt(m)} Å</title></circle>`;
+  }
+  $("scatter").innerHTML = s;
+  $("scnote").textContent = shown + " processes with a measured value; " + within + " of them are within a factor of 2 of the measurement" + (stopped ? "; " + stopped + " runs stopped and are not shown" : "") + ". Values below 0.1 Å are drawn at 0.1 Å.";
+}
+
+function stopPlay() { if (playing) { clearInterval(playing); playing = null; $("play").textContent = "Play the growth"; } }
+$("play").onclick = () => {
+  if (playing) return stopPlay();
+  if (!film) return;
+  if (frameNo >= film.frames.length - 1) frameNo = -1;
+  $("play").textContent = "Stop";
+  playing = setInterval(() => { frameNo++; $("frame").value = frameNo; draw(); if (frameNo >= film.frames.length - 1) stopPlay(); }, 550);
+};
+$("frame").oninput = () => { stopPlay(); frameNo = +$("frame").value; draw(); };
+$("by-element").onclick = () => { byCycle = false; $("by-element").setAttribute("aria-pressed", "true"); $("by-cycle").setAttribute("aria-pressed", "false"); draw(); };
+$("by-cycle").onclick = () => { byCycle = true; $("by-cycle").setAttribute("aria-pressed", "true"); $("by-element").setAttribute("aria-pressed", "false"); draw(); };
+$("side").onclick = () => { az = 0; tilt = Math.PI / 2; draw(); };
+$("top").onclick = () => { az = 0; tilt = 0; draw(); };
+$("zoom-in").onclick = () => { zoom = Math.min(90, zoom * 1.2); draw(); };
+$("zoom-out").onclick = () => { zoom = Math.max(4, zoom / 1.2); draw(); };
+$("spin").onclick = () => { spinning = !spinning; $("spin").setAttribute("aria-pressed", spinning ? "true" : "false"); if (spinning) turn(); };
+function turn() { if (!spinning) return; az += 0.007; draw(); requestAnimationFrame(turn); }
+let drag = null;
+stage.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener("pointermove", e => { if (!drag) return; az += (e.clientX - drag[0]) * 0.01; tilt = Math.max(0, Math.min(Math.PI, tilt + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; draw(); });
+stage.addEventListener("pointerup", () => { drag = null; });
+stage.addEventListener("pointercancel", () => { drag = null; });
+$("search").oninput = renderList;
+$("sort").onchange = renderList;
+$("fclass").onchange = () => setClass($("fclass").value);
+$("sc-w0").onclick = () => { scatterW = "0"; $("sc-w0").setAttribute("aria-pressed", "true"); $("sc-w1").setAttribute("aria-pressed", "false"); renderScatter(); };
+$("sc-w1").onclick = () => { scatterW = "1"; $("sc-w1").setAttribute("aria-pressed", "true"); $("sc-w0").setAttribute("aria-pressed", "false"); renderScatter(); };
+$("scatter").addEventListener("click", e => { const n = e.target.getAttribute && e.target.getAttribute("data-n"); if (n != null) { const p = index.find(q => q.number === +n); if (p) { select(p); $("name").scrollIntoView({ behavior: "smooth", block: "center" }); } } });
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+fetch("data/index.json").then(r => r.json()).then(data => {
+  index = data;
+  // the number of processes of each choice, in brackets after its text
+  for (const o of $("fclass").options) o.textContent = CLASS_TEXT[o.value] + " (" + index.filter(p => inClass(p, o.value)).length + ")";
+  // the class may be given in the address of the page: ?class=mld, hybrid, ald or all
+  let asked = null;
+  try { asked = new URLSearchParams(location.search).get("class"); } catch (e) { }
+  setClass(asked ? asked.toLowerCase() : "all");
+  // a link to this page may name a process after "#", by its process code
+  const named = () => index.find(p => p.process_code === (location.hash || "").slice(1));
+  // at the start the class of the address decides: the named process is shown if it is in the class
+  const rows = ofClass().length ? ofClass() : index;
+  const start = rows.find(p => p === named()) || firstOf(rows);
+  if (start) select(start);
+  window.addEventListener("hashchange", () => { const p = named(); if (p && p !== current) select(p); });
+}).catch(() => { $("totals").textContent = "The data of this page could not be loaded. Load the page again."; });
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

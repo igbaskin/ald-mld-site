@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film Growth Simulation</title>
+<meta name="description" content="Simulated growth of ALD and MLD films from the reaction schemes that papers report, as graphs of bonds without coordinates. Choose a process and a dose to see the film, its composition, its bulk analogue and the comparison with measured values.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one working sheet. Controls on top; the lattice map beside the layer diagram; the curves
+   and the composition below; the comparison of all processes with measurements at the end. */
+:root { --sans: system-ui, "Segoe UI", sans-serif; --mono: ui-monospace, Consolas, monospace;
+  --ink: #1d1d1b; --ink2: #55524b; --mute: #6b6860; --panel: #ffffff; --bg: #f6f5f2; --line: #dedbd3;
+  --band: #f1efe9; --accent: #1a57a6;
+  --w0: #9cc3ee; --w1: #6ea3e3; --w2: #2a78d6; --w3: #1a57a6; --w4: #0e3a73;
+  --seq-lo: #dbe9f8; --seq-hi: #0e3a73;
+  --el-c: #55524b; --el-o: #d43d3c; --el-n: #2a78d6; --el-x: #008300; --el-p: #b07800; --el-m: #6250d6; --el-s: #a8a49a;
+  --point: #2a78d6; --gain: #2a78d6; --loss: #eb6834; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark;
+  --ink: #f0efec; --ink2: #c3c2b7; --mute: #9c9a90; --panel: #1f1f1d; --bg: #151514; --line: #3a3935;
+  --band: #262624; --accent: #7fb2ee;
+  --w0: #1d4f8f; --w1: #2a6bbd; --w2: #3987e5; --w3: #74aef0; --w4: #b3d3f8;
+  --seq-lo: #1c2e45; --seq-hi: #b3d3f8;
+  --el-c: #8f8c82; --el-o: #e66767; --el-n: #3987e5; --el-x: #0ca30c; --el-p: #c98500; --el-m: #9085e9; --el-s: #6b6860;
+  --point: #3987e5; --gain: #3987e5; --loss: #d95926; } }
+:root[data-theme="dark"] { color-scheme: dark;
+  --ink: #f0efec; --ink2: #c3c2b7; --mute: #9c9a90; --panel: #1f1f1d; --bg: #151514; --line: #3a3935;
+  --band: #262624; --accent: #7fb2ee;
+  --w0: #1d4f8f; --w1: #2a6bbd; --w2: #3987e5; --w3: #74aef0; --w4: #b3d3f8;
+  --seq-lo: #1c2e45; --seq-hi: #b3d3f8;
+  --el-c: #8f8c82; --el-o: #e66767; --el-n: #3987e5; --el-x: #0ca30c; --el-p: #c98500; --el-m: #9085e9; --el-s: #6b6860;
+  --point: #3987e5; --gain: #3987e5; --loss: #d95926; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans);
+  padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-size: 24px; margin: 0; text-wrap: balance; }
+h2 { font-size: 16px; margin: 0 0 4px; text-wrap: balance; }
+p { margin: 0; max-width: 78ch; }
+.lead { color: var(--ink2); }
+.note { color: var(--mute); font-size: 12.5px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > label, .field > .lab { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+select, input[type="search"] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; max-width: 100%; }
+select { width: min(520px, 100%); }
+select#fclass { width: auto; }
+input[type="search"] { width: 170px; }
+input[type="range"] { width: 200px; max-width: 100%; accent-color: var(--accent); }
+.wbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.wbtns button { font: 13px var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 4px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.wbtns button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.wbtns button:disabled { opacity: .4; cursor: default; }
+.wbtns i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+button:focus-visible, select:focus-visible, input:focus-visible, svg [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 13px; color: var(--ink2); }
+.facts b { color: var(--ink); font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 18px; }
+.grid2b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 820px) { .grid2, .grid2b { grid-template-columns: minmax(0, 1fr); } }
+.scroll { overflow-x: auto; }
+svg { display: block; max-width: 100%; height: auto; }
+svg text { font: 11px var(--sans); fill: var(--ink2); }
+svg .ax { stroke: var(--line); stroke-width: 1; fill: none; }
+svg .gridl { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+svg .tick { font: 10.5px var(--mono); fill: var(--mute); }
+svg .atom text { font: 700 8.5px var(--sans); fill: #fff; text-anchor: middle; pointer-events: none; }
+svg .bond { stroke: var(--ink2); stroke-width: 1.2; fill: none; }
+svg .bond.o2 { stroke-width: 2.8; }
+svg .bond.o4 { stroke-dasharray: 3 2; }
+svg .stub { stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 2 2; }
+svg .bandbg { fill: var(--band); }
+svg .place { cursor: pointer; }
+svg .rowmark { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink2); align-items: center; margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.ramp { width: 90px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--seq-lo), var(--seq-hi)); display: inline-block; }
+table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 3px 10px 3px 0; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--ink2); font-size: 12px; }
+details { margin-top: 8px; } summary { cursor: pointer; color: var(--ink2); font-size: 12.5px; }
+.loading { color: var(--mute); padding: 20px 0; }
+.steps td, .steps th { vertical-align: top; text-align: left; padding: 5px 16px 5px 0; }
+.steps td.num { white-space: nowrap; }
+.barbox { position: relative; width: 150px; height: 12px; margin: 3px 0 2px; }
+.barbox::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--mute); }
+.barbox i { position: absolute; top: 0; height: 12px; border-radius: 2px; }
+.barbox i.g { left: calc(50% + 1px); background: var(--gain); }
+.barbox i.l { right: calc(50% + 1px); background: var(--loss); }
+.paper { font-size: 12px; color: var(--ink2); white-space: normal; max-width: 30ch; }
+.paper b { color: var(--ink); }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--band); }
+.linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.sum td, .sum th { white-space: normal; vertical-align: top; text-align: left; padding: 5px 14px 5px 0; }
+.sum td:nth-child(1) { white-space: nowrap; font-weight: 600; }
+.verdict { font-weight: 600; }
+h3 { font-size: 14px; margin: 14px 0 2px; }
+ul.read { margin: 6px 0 0; padding-left: 18px; max-width: 78ch; color: var(--ink2); }
+ul.read li { margin: 2px 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>Simulation of film growth from the stored reaction schemes</h1>
+    <p class="lead">Each ALD/MLD process is simulated at the level of bonds: the film is a graph of atoms and bonds on a lattice of 10 &times; 10 surface places. There are no distances, angles or reaction rates. Each stored reaction scheme is applied as a rule, and each dose runs until no rule of the main pathway can be applied.</p>
+    <p style="margin-top:8px"><button type="button" id="tosummary" class="linkbtn">Is the simulation supported by measured data? Go to the summary</button></p>
+    <p style="margin-top:8px">The next level adds atom coordinates: <a href="films3d/index.html" target="_blank" rel="noopener" style="color:var(--accent)">Film growth in 3D</a> shows the films of <span id="films3dcount">477</span> processes with thickness and density.</p>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <div class="field"><label for="find">Filter the list</label><input type="search" id="find" placeholder="film, reactant, code"></div>
+      <div class="field"><label for="fclass">Process class</label><select id="fclass" aria-label="Process class">
+        <option value="all">All processes</option><option value="mld">Pure MLD</option><option value="hybrid">Hybrid ALD/MLD</option><option value="ald">Pure ALD</option>
+      </select></div>
+      <div class="field"><label for="proc">Process</label><select id="proc"></select></div>
+      <div class="field"><span class="lab">W, the ratio of competing to main reactions</span><div class="wbtns" id="wbtns"></div></div>
+      <div class="field"><label for="cyc">Film after: <b id="cyclab" style="text-transform:none;letter-spacing:0"></b></label><input type="range" id="cyc" min="0" max="16" step="1" value="16"></div>
+    </div>
+    <p class="note" id="classnote" style="margin-top:8px" hidden></p>
+    <div class="facts" id="facts" style="margin-top:12px"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Surface places</h2>
+      <p class="note" id="mapnote">Atoms that each place gained in the cycle of the chosen dose. A place with an empty circle gained nothing: growth has stopped there.</p>
+      <div id="map"></div>
+      <div class="legend"><span>0 <i class="ramp"></i> <span id="mapmax"></span> atoms</span><span>The outlined row is drawn in the layer diagram. Select a place to change the row.</span></div>
+    </section>
+    <section class="panel">
+      <h2>Layer diagram of one lattice row</h2>
+      <p class="note">Across: the 10 places of the row. Upwards: the dose in which an atom arrived. This is the order of arrival, not a height in nanometres. The diagram shows the film as it is after the chosen dose, with the ligands that a later dose removes.</p>
+      <div class="scroll"><div id="layers" style="min-width:720px"></div></div>
+      <div class="legend" id="ellegend"></div>
+    </section>
+  </div>
+
+  <div class="grid2b">
+    <section class="panel">
+      <h2>Mass of the film on one place</h2>
+      <p class="note">Mass gained up to each cycle, in atomic mass units for one place, for every W of this process.</p>
+      <div id="massplot"></div>
+    </section>
+    <section class="panel">
+      <h2>Starting groups on one place</h2>
+      <p class="note">Number of starting groups on the surface after each cycle, for one place. A constant value means constant growth.</p>
+      <div id="siteplot"></div>
+    </section>
+  </div>
+  <section class="panel">
+    <details><summary>The values of both charts as a table</summary><div class="scroll" id="curvetable"></div></details>
+  </section>
+
+  <section class="panel">
+    <h2>Composition of the film, in atomic percent without hydrogen</h2>
+    <p class="note">Simulated: the atoms that arrived in cycles 5 to 8. Repeat unit: the ideal film of the cycle scheme. Measured: XPS (X-ray photoelectron spectroscopy) of films as deposited, from the papers.</p>
+    <div class="scroll" id="comp"></div>
+    <div id="ratios"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Functional groups of the film against infrared and Raman bands</h2>
+    <p class="note">Paper: bands that the papers state as present or as absent for the film as deposited, by the group that the paper names. Simulated: the number of this group in 100 heavy atoms of the film graph (atoms of cycles 5 to 7). A group counts as in the graph above 0.5.</p>
+    <div class="scroll" id="bands"></div>
+  </section>
+
+  <section class="panel">
+    <h2>X-ray diffraction of the film as deposited</h2>
+    <p class="note">X-ray diffraction shows whether a film has long-range order. The film graph has bonds but no positions, so it cannot predict this. The panel gives what the papers state, beside what the graph can offer: the composition of a named phase, the share of carbon, and how exactly the simulated bonding repeats one unit.</p>
+    <div id="xrd"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Groups that each step adds and removes</h2>
+    <p class="note">Simulated: the number of each functional group after the dose minus the number before it, in the whole film, for one place (mean of cycles 5 to 8). Paper: bands that the papers state as gained or lost after this reactant, in in situ infrared spectra measured in the reactor.</p>
+    <div class="legend" style="margin:6px 0 8px"><span><i class="sw" style="background:var(--gain)"></i>gained in the simulation</span><span><i class="sw" style="background:var(--loss)"></i>lost in the simulation</span></div>
+    <div class="scroll" id="steps"></div>
+  </section>
+
+  <section class="panel" id="summary">
+    <h2>Is the simulation supported by measured data?</h2>
+    <p>Partly. The spectra support the chemistry of the simulation: which groups are in the film, and what each step does. They do not support the amounts, and X-ray diffraction cannot test a graph of bonds.</p>
+    <div class="scroll" style="margin-top:8px"><table class="sum">
+      <tr><th>Method</th><th>What was compared</th><th>Result at W = 0</th><th>Scale: another process or step</th><th>Supported?</th></tr>
+      <tr><td>Infrared, in situ</td><td>Groups gained and lost in each step</td><td>90 of 101 statements agree (89 %), none in the opposite direction</td><td>29 %</td><td class="verdict">Yes, strongly</td></tr>
+      <tr><td>Infrared, film as deposited</td><td>Groups with a band stated as present</td><td>363 of 410 are in the film graph (89 %)</td><td>61 %</td><td class="verdict">Yes</td></tr>
+      <tr><td>Infrared, film as deposited</td><td>Groups with a band stated as absent</td><td>32 of 45 are not in the film graph (71 %)</td><td>70 %</td><td class="verdict">No</td></tr>
+      <tr><td>Raman, film as deposited</td><td>Groups with a band stated as present</td><td>52 of 55 are in the film graph (95 %)</td><td>52 %</td><td class="verdict">Yes</td></tr>
+      <tr><td>XPS</td><td>Atomic percent without hydrogen</td><td>Median error 9.6 percentage points (68 measurements)</td><td>18.0</td><td class="verdict">Only roughly</td></tr>
+      <tr><td>Quartz crystal microbalance</td><td>Ratios of the mass gains of the steps</td><td>Median error 0.194 (46 ratios); no W lowers the error</td><td></td><td class="verdict">No</td></tr>
+      <tr><td>Growth per cycle</td><td>Rank order of the processes</td><td>Rank correlation +0.04 (226 processes)</td><td></td><td class="verdict">No</td></tr>
+      <tr><td>X-ray diffraction</td><td>Crystalline or amorphous</td><td>The graph does not separate them: 24 of 36 amorphous films have perfectly regular simulated bonding</td><td></td><td class="verdict">Cannot be tested</td></tr>
+    </table></div>
+    <h3>What is supported</h3>
+    <ul class="read">
+      <li><b>The chemistry of each step.</b> The in situ infrared spectra follow one step at a time. The simulation never gives the wrong direction of a change.</li>
+      <li><b>The functional groups of the film.</b> The groups that separate one film from another (C=O, carboxylate, amide, N-H, aromatic ring, the free acid, isocyanate, epoxy ring) are found in 130 of 149 cases in the infrared data.</li>
+    </ul>
+    <h3>What is not supported</h3>
+    <ul class="read">
+      <li><b>The amounts.</b> The XPS composition is closer to the right film than to another film, but the error is large. The measured films hold more oxygen (11 percentage points, median) and less carbon (13 points). Mass ratios and the growth per cycle are not reproduced.</li>
+      <li><b>The absence of a group.</b> Where a paper states that a band is absent, the film graph is right no more often than the graph of another process.</li>
+      <li><b>Long-range order.</b> A crystalline film and an amorphous film can have the same graph.</li>
+    </ul>
+    <h3>Four cautions</h3>
+    <ul class="read">
+      <li>The support is for the stored reaction schemes more than for the simulation. The ideal repeat unit of the cycle scheme gives nearly the same answers for XPS, infrared and Raman. The simulation adds something of its own only in the in situ check, where it applies the schemes step by step.</li>
+      <li>The competing reactions (W) are not supported by any method. No value of W improves the agreement with XPS, infrared, Raman, mass ratios or growth per cycle.</li>
+      <li>The agreement is qualitative. A group is there or not; band positions and intensities are not used. The in situ check covers 19 processes, and Raman covers 19.</li>
+      <li>The rules that name the group of a band were corrected on 28 November 2026 after a reading of every wording of these papers. So the infrared and Raman numbers are not a test of the rules on papers that the rules have not seen.</li>
+    </ul>
+    <h3>A side result</h3>
+    <p class="lead">The disagreements point to faults in the stored schemes more than to faults of the simulation: cycles that keep ligands on the metal (XPS), a cycle that leaves no carbon in a film with carboxylate bands (infrared), cycles that keep an acid chloride group in a film without its band (infrared), missing schemes for unreacted thiol groups (Raman), and a TiO2 cycle that keeps all hydroxyl groups (X-ray diffraction).</p>
+  </section>
+
+  <div class="grid2b">
+    <section class="panel">
+      <h2>All processes: simulated against measured atomic percent</h2>
+      <p class="note">One point for each element of each XPS measurement, at W = 0. Both compositions are brought to 100 % over the elements that the paper gives. Select a point to open its process.</p>
+      <div id="xpsplot"></div>
+    </section>
+    <section class="panel">
+      <h2>All processes: simulated against measured mass ratios</h2>
+      <p class="note">One point for each mass ratio measured with a quartz crystal microbalance, at W = 0. The ratio divides the mass gain of some steps by the gain of other steps. Select a point to open its process.</p>
+      <div id="ratioplot"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>All processes: functional groups against infrared and Raman bands</h2>
+    <p class="note">One pair is one process and one group with a band of the film as deposited, at W = 0. A band stated as present agrees if the group is in the film graph. A band stated as absent agrees if the group is not in the graph. In the process list, [bands] and [Raman] mark the processes with such bands.</p>
+    <div class="scroll" id="bandsall"></div>
+  </section>
+
+  <section class="panel">
+    <h2>All processes with X-ray diffraction of the film as deposited</h2>
+    <p class="note">Regular share: the share of atoms of the film graph whose surroundings, up to three bonds away, are among the most frequent ones (1 = the bonding repeats one unit exactly), at W = 0. Neither this share nor the share of carbon separates the amorphous films from the crystalline films: a graph of bonds does not hold long-range order. Select a row to open its process.</p>
+    <div class="scroll" id="xrdall"></div>
+  </section>
+
+  <section class="panel">
+    <h2>All processes with in situ infrared spectra</h2>
+    <p class="note">One statement is one process, one step and one group that the papers report as gained or as lost. It agrees if the simulation at W = 0 changes the number of the group in the same direction. A change counts above 0.03 groups for one place. Select a row to open its process.</p>
+    <div class="scroll" id="insituall"></div>
+  </section>
+
+  <section class="panel">
+    <h2>How to read this page</h2>
+    <ul class="read">
+      <li><b>W</b> is the one free number of the model. While a reaction of the main pathway is possible, each event is a competing reaction (a double reaction, an alternative) with the probability W / (1 + W). W = 0 gives the ideal film. W is not measured.</li>
+      <li>One place takes one gas molecule in one dose. This limit and the rule that reacting groups must be on the same or on neighbouring places are the only geometry in the model.</li>
+      <li>The slider "Film after" steps through the doses. The lattice and the layer diagram show the film graph after the chosen dose. An atom with a dashed ring leaves the film in a later dose, in a by-product.</li>
+      <li>The groups are counted in the graph by their central atom: O-H is an oxygen with a hydrogen; the C-H of a precursor ligand is a carbon with hydrogen that is bonded to a metal; metal-oxygen is counted by its bonds. The comparison with the papers is about the direction of a change, not its size.</li>
+      <li>The simulation reproduces the stored cycle schemes and shows the loss of sites by competing reactions. It does not predict measured mass ratios, compositions or thickness better than the cycle schemes do.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function () {
+"use strict";
+var NS = "http://www.w3.org/2000/svg";
+var WS = ["0", "0.1", "0.3", "1", "3"];
+var COLS = 4, DX = 17, DY = 17, PLACE_GAP = 14, LEFT = 118;
+/* The page "Film growth in 3D" and the process codes that have a film there (growth_films_3d.json,
+   written by growth_sim3d_page.py). Without this file the page works and shows no such links. */
+var PAGE_3D = "films3d/index.html", FILMS_3D = {};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py):
+   derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK = {}, BULK_REL = [];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py). */
+var REACTOR = {}, REACTOR_NOTE = "";
+var D = null, P = null, G = null, files = {}, st = { id: null, w: "0", dose: 16, end: true, row: 0, cls: "all" };
+/* The selector "Process class". A process has the class of the database in "cl": "MLD", "ALD/MLD",
+   "ALD", "other", or nothing for a process that the database does not store. "All processes" shows
+   every process. The other three choices show the processes of one class. */
+var CLASS = { mld: "MLD", hybrid: "ALD/MLD", ald: "ALD" };
+var CLASS_TEXT = { all: "All processes", mld: "Pure MLD", hybrid: "Hybrid ALD/MLD", ald: "Pure ALD" };
+function inClass(p) { return st.cls === "all" || p.cl === CLASS[st.cls]; }
+function shown() { return D.processes.filter(inClass); }
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function svg(tag, at, text) {
+  var e = document.createElementNS(NS, tag), k;
+  for (k in at) e.setAttribute(k, at[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function tip(node, text) { node.appendChild(svg("title", {}, text)); return node; }
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function mix(a, b, t) {
+  function h(x) { return [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]; }
+  var p = h(a), q = h(b);
+  return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(p[i] + (q[i] - p[i]) * t); }).join(",") + ")";
+}
+function sig(x, n) { return x == null || isNaN(x) ? "" : Number(x.toPrecision(n || 3)).toString(); }
+var HAL = { F: 1, Cl: 1, Br: 1, I: 1 };
+function elVar(s) {
+  if (s === "*") return "--el-s"; if (s === "C") return "--el-c"; if (s === "O") return "--el-o"; if (s === "N") return "--el-n";
+  if (HAL[s]) return "--el-x"; if (s === "P" || s === "S" || s === "Si" || s === "B" || s === "Se") return "--el-p";
+  return "--el-m";
+}
+function formula(text) {
+  var out = {}, re = /([A-Z][a-z]?)(\d*)/g, m;
+  while ((m = re.exec(text || ""))) { if (m[1] !== "H") out[m[1]] = (out[m[1]] || 0) + (m[2] ? +m[2] : 1); }
+  return out;
+}
+function percent(counts, els) {
+  var tot = 0, out = {};
+  els.forEach(function (e) { tot += counts[e] || 0; });
+  els.forEach(function (e) { out[e] = tot ? 100 * (counts[e] || 0) / tot : null; });
+  return out;
+}
+
+/* ---------------------------------------------------------------- data */
+function decode(g) {
+  var n = g.a.length, place = new Int16Array(n), arr = new Int16Array(n), gone = new Int16Array(n), h0 = new Int8Array(n),
+    q0 = new Int8Array(n), sym = new Array(n), i = 0, d, k, u;
+  for (d = 0; d < g.n.length; d++) for (k = 0; k < g.n[d]; k++) arr[i++] = d;
+  for (i = 0; i < n; i++) { place[i] = g.p.charCodeAt(i) - 48; h0[i] = +g.h[i]; sym[i] = g.e[g.a.charCodeAt(i) - 48]; }
+  for (i = 0; i < g.q.length; i += 2) q0[g.q[i]] = g.q[i + 1];
+  for (d = 0; d < g.x.length; d++) for (u = 0, k = 0; k < g.x[d].length; k++) { u += g.x[d][k]; gone[u] = d; }
+  return { n: n, place: place, arr: arr, gone: gone, h0: h0, q0: q0, sym: sym, raw: g, doses: g.n.length - 1, state: null };
+}
+/* The film after one dose: which atoms are there, their hydrogens, and the bonds (key = atom * n + atom). */
+function stateAt(dose) {
+  if (G.state && G.state.dose === dose) return G.state;
+  var g = G.raw, n = G.n, alive = new Uint8Array(n), h = new Int8Array(G.h0), bonds = new Map(), d, k, u, v, i;
+  for (i = 0; i < n; i++) alive[i] = G.arr[i] <= dose && (G.gone[i] === 0 || G.gone[i] > dose) ? 1 : 0;
+  for (d = 0; d <= dose; d++) {
+    for (u = 0, k = 0; k < g.r[d].length; k += 2) { u += g.r[d][k]; bonds.delete(u * n + u + g.r[d][k + 1]); }
+    for (u = 0, k = 0; k < g.t[d].length; k += 2) { u += g.t[d][k]; h[u] = g.t[d][k + 1] >> 3; }
+    for (u = 0, k = 0; k < g.b[d].length; k += 2) { u += g.b[d][k]; bonds.set(u * n + u + g.b[d][k + 1], +g.o[d][k / 2]); }
+  }
+  G.state = { dose: dose, alive: alive, h: h, bonds: bonds };
+  return G.state;
+}
+function loadFile(k) {
+  if (!files[k]) files[k] = fetch("growth_graphs_" + k + ".json").then(function (r) { if (!r.ok) throw new Error("growth_graphs_" + k + ".json: " + r.status); return r.json(); });
+  return files[k];
+}
+function cycleOf(dose) { return dose <= 0 ? 0 : Math.ceil(dose / P.steps_in_cycle); }
+function doseLabel(dose) {
+  if (dose <= 0) return "the start, before the first dose";
+  var s = P.steps[(dose - 1) % P.steps_in_cycle];
+  return "cycle " + cycleOf(dose) + ", step " + ((dose - 1) % P.steps_in_cycle + 1) + (s ? ": " + s.reactant : "");
+}
+function setSlider() {
+  var max = D.cycles * P.steps_in_cycle, c = el("cyc");
+  c.max = max;
+  if (st.end || st.dose > max) st.dose = max;
+  c.value = st.dose; el("cyclab").textContent = doseLabel(st.dose);
+}
+function stepName(dose) {
+  if (dose <= 0) return "at the start";
+  var s = P.steps[(dose - 1) % P.steps_in_cycle];
+  return "cycle " + cycleOf(dose) + ", step " + ((dose - 1) % P.steps_in_cycle + 1) + (s ? " (" + s.reactant + ")" : "");
+}
+
+/* ---------------------------------------------------------------- controls */
+function fillList() {
+  var q = el("find").value.trim().toLowerCase(), sel = el("proc"), keep = st.id;
+  sel.innerHTML = "";
+  shown().forEach(function (p) {
+    var text = p.film + " | " + p.steps.map(function (s) { return s.reactant; }).join(" + ") + " | " + p.code + ", " + p.reference;
+    if (q && text.toLowerCase().indexOf(q) < 0) return;
+    var o = document.createElement("option");
+    o.value = p.id; o.textContent = (p.film || p.code) + " (" + p.code + ", " + p.reference + ")" + (p.xps.length ? " [XPS]" : "") + (p.insitu.length ? " [in situ]" : "") + (p.xrd ? " [XRD]" : "") + (p.bands.length ? " [bands]" : "") + (p.bands.some(function (x) { return x.method === "Raman"; }) ? " [Raman]" : "");
+    sel.appendChild(o);
+  });
+  if (keep && sel.querySelector('option[value="' + keep.replace(/"/g, '\\"') + '"]')) sel.value = keep;
+}
+/* The number of processes of each choice, in brackets after its text. */
+function classCounts() {
+  Array.prototype.forEach.call(el("fclass").options, function (o) {
+    var n = D.processes.filter(function (p) { return o.value === "all" || p.cl === CLASS[o.value]; }).length;
+    o.textContent = CLASS_TEXT[o.value] + " (" + n + ")";
+  });
+}
+/* A new class: the list of processes and the panels "All processes" show this class only. If the
+   process on the page is not in the class, the page moves to the first process of the list. */
+function setClass(v) {
+  st.cls = CLASS_TEXT[v] ? v : "all";
+  el("fclass").value = st.cls;
+  var n = shown().length, note = el("classnote");
+  note.hidden = st.cls === "all";
+  note.textContent = st.cls === "all" ? "" : CLASS_TEXT[st.cls] + ": " + n + " of " + D.processes.length + " processes. The list of processes and the panels \"All processes\" below show this class only.";
+  fillList(); drawAll(); drawBandsAll(); drawXrdAll(); drawInsituAll();
+  if (P && !inClass(P) && n) { el("find").value = ""; fillList(); choose(shown()[0].id); }
+}
+function wButtons() {
+  var box = el("wbtns"); box.innerHTML = "";
+  WS.forEach(function (w, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "w" + i;
+    b.innerHTML = '<i style="background:var(--w' + i + ')"></i>' + w;
+    b.disabled = !P.W[w];
+    b.setAttribute("aria-pressed", String(st.w === w));
+    b.title = P.W[w] ? "W = " + w : "This process has no competing scheme that the model can apply";
+    b.addEventListener("click", function () { st.w = w; wButtons(); loadGraph(); drawCurves(); drawComp(); drawBands(); drawXrd(); drawSteps(); });
+    box.appendChild(b);
+  });
+}
+/* Links to the page of the hierarchies (hierarchies.html), opened at chemical elements.
+   lists: one array of element symbols for each process (or other record). hier: for an element,
+   [precursors with the element as the central atom, reaction schemes with the element in the
+   reaction centre]. The elements are ordered by the number of lists that hold them; the first
+   HIER_MAX are shown, and "what" names the records in the closing sentence. "" when no element
+   is known. hierNote wraps the links in a paragraph that starts with "lead". */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLinks(lists,hier,what){
+  var n={}; hier=hier||{};
+  (lists||[]).forEach(function(l){(l||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most '+what+', of '+els.length+'.':'');
+}
+function hierNote(lead,lists,hier,what){
+  var x=hierLinks(lists,hier,what);
+  return x?'<p class="note">'+lead+': '+x+'</p>':'';
+}
+function facts() {
+  var w = P.W[st.w], doi = P.doi ? ' <a href="https://doi.org/' + esc(P.doi) + '" style="color:var(--accent)">' + esc(P.reference) + "</a>" : " " + esc(P.reference);
+  el("facts").innerHTML =
+    "<span><b>" + esc(P.film) + "</b> (" + esc(P.code) + ")," + doi + "</span>" +
+    "<span>Steps: " + P.steps.map(function (s, i) { return (i + 1) + ". " + esc(s.reactant); }).join("; ") + "</span>" +
+    "<span>Repeat unit of the cycle scheme: <b>" + esc(P.repeat_unit) + "</b>, " + sig(P.repeat_unit_mass_per_place, 4) + " u for one place</span>" +
+    "<span>Competing schemes that the model can apply: <b>" + P.competing_schemes + "</b></span>" +
+    "<span>Mass for each cycle (cycles 5 to 8) at W = " + st.w + ": <b>" + sig(w.per_cycle, 4) + " u</b>; share of competing events " + sig(100 * w.competing_share, 2) + " %</span>" +
+    "<span>" + (P.all_published ? "All schemes of the cycle are published." : "One or more schemes of the cycle are inferred by the reader.") + "</span>" +
+    (FILMS_3D[P.code] ? '<span><a href="' + PAGE_3D + "#" + esc(P.code) + '" target="_blank" rel="noopener" style="color:var(--accent)">The film of this process in 3D</a></span>' : "") +
+    (BULK[P.code] ? '<span title="Derived from the reactants and the film name, not measured. Relation to the film: ' + esc(BULK_REL[BULK[P.code][1]] || "") + '">Bulk analogue: ' + esc(BULK[P.code][0]) + '</span>' : "") +
+    (REACTOR[P.code] ? '<span title="' + esc(REACTOR_NOTE) + '">Reactor: ' + esc(REACTOR[P.code]) + '</span>' : "") +
+    (P.design ? '<span><a href="design.html#' + esc(P.design) + '" target="_blank" rel="noopener" style="color:var(--accent)">Design query for the two reactants of this process</a></span>' : "") +
+    (function () {
+      var x = hierLinks([P.el], D.hier, "processes").replace(/<a /g, '<a style="color:var(--accent)" ');
+      return x ? "<span>Hierarchies of the database, for the precursors of this process: " + x + "</span>" : "";
+    })();
+}
+function choose(id) {
+  var p = null;
+  D.processes.forEach(function (x) { if (x.id === id) p = x; });
+  if (!p) return;
+  P = p; st.id = id;
+  if (!inClass(p)) setClass("all");   /* a process of another class was asked for by its code */
+  if (!P.W[st.w]) st.w = P.W["0"] ? "0" : Object.keys(P.W)[0];   /* a process may have no result at W = 0 */
+  if (el("proc").value !== id) { el("find").value = ""; fillList(); el("proc").value = id; }
+  try { history.replaceState(null, "", "#" + P.code); } catch (e) { }
+  setSlider(); wButtons(); loadGraph(); drawCurves(); drawComp(); drawBands(); drawXrd(); drawSteps();
+}
+function loadGraph() {
+  facts();
+  var want = st.id + "/" + st.w;
+  el("map").innerHTML = el("layers").innerHTML = '<div class="loading">Loading the film graph...</div>';
+  loadFile(P.file).then(function (f) {
+    if (want !== st.id + "/" + st.w) return;
+    G = decode(f[st.id][st.w]);
+    drawMap(); drawLayers();
+  }).catch(function (err) {
+    el("map").innerHTML = el("layers").innerHTML = '<div class="loading">The film graph could not be loaded (' + esc(err.message) + "). Open the page from the published artifact, where the data files sit beside it.</div>";
+  });
+}
+
+/* ---------------------------------------------------------------- lattice map */
+function drawMap() {
+  var L = D.size, gained = new Int32Array(L * L), i, max = 1, all = {}, S = stateAt(st.dose), cyc = cycleOf(st.dose);
+  for (i = 0; i < G.n; i++) {
+    var c = cycleOf(G.arr[i]);
+    if (G.sym[i] === "*" || c === 0) continue;
+    if (c === cyc && S.alive[i]) gained[G.place[i]]++;
+    if (G.gone[i] === 0) { var k = G.place[i] + "/" + c; all[k] = (all[k] || 0) + 1; if (all[k] > max) max = all[k]; }
+  }
+  st.cycle = cyc;
+  var R = 11, sx = 26, sy = 22.5, pad = 16, W = pad * 2 + sx * (L - 1) + sx * 0.5 * (L - 1) + 2 * R, H = pad * 2 + sy * (L - 1) + 2 * R;
+  var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, role: "img", "aria-label": "Lattice of surface places, cycle " + st.cycle });
+  var lo = css("--seq-lo"), hi = css("--seq-hi"), growing = 0;
+  var ry = pad + R + st.row * sy, rx0 = pad + R + st.row * sx * 0.5;
+  s.appendChild(svg("rect", { class: "rowmark", x: rx0 - R - 4, y: ry - R - 4, width: sx * (L - 1) + 2 * R + 8, height: 2 * R + 8, rx: R + 4 }));
+  for (var r = 0; r < L; r++) for (var j = 0; j < L; j++) {
+    var p = r * L + j, n = gained[p], cx = pad + R + j * sx + r * sx * 0.5, cy = pad + R + r * sy;
+    if (n) growing++;
+    var cir = svg("circle", { class: "place", cx: cx, cy: cy, r: R - 1.5, tabindex: 0, "data-row": r,
+      fill: n ? mix(lo, hi, Math.min(1, n / max)) : "none", stroke: n ? "none" : css("--mute"), "stroke-width": 1, "stroke-dasharray": n ? "" : "2 2" });
+    tip(cir, "Place " + (p + 1) + " (row " + (r + 1) + "): " + n + " atoms gained in cycle " + st.cycle);
+    s.appendChild(cir);
+  }
+  s.addEventListener("click", pick); s.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
+  function pick(e) { var r = e.target.getAttribute && e.target.getAttribute("data-row"); if (r != null) { st.row = +r; drawMap(); drawLayers(); } }
+  el("map").innerHTML = ""; el("map").appendChild(s);
+  el("mapmax").textContent = max;
+  el("mapnote").textContent = cyc === 0 ? "Before the first dose no place has gained atoms." :
+    "Atoms that each place has gained in cycle " + cyc + " up to this dose. " + growing + " of " + (L * L) +
+    " places gained atoms. A place with an empty circle gained nothing: growth has stopped there.";
+}
+
+/* ---------------------------------------------------------------- layer diagram */
+function drawLayers() {
+  var L = D.size, lastDose = st.dose, first = st.row * L, groups = {}, i, d, j, pos = {}, seen = {}, S = stateAt(st.dose);
+  for (i = 0; i < G.n; i++) {
+    var p = G.place[i];
+    if (p < first || p >= first + L || !S.alive[i]) continue;
+    var key = (p - first) + "/" + G.arr[i];
+    (groups[key] = groups[key] || []).push(i);
+  }
+  var lines = [], y = 0, base = [];
+  for (d = 0; d <= lastDose; d++) {
+    var m = 0;
+    for (j = 0; j < L; j++) { var g = groups[j + "/" + d]; if (g) m = Math.max(m, Math.ceil(g.length / COLS)); }
+    lines.push(m); base.push(y); y += m ? m * DY + 6 : 0;
+  }
+  var PW = COLS * DX + PLACE_GAP, W = LEFT + L * PW + 8, H = y + 34;
+  var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, role: "img", "aria-label": "Layer diagram of lattice row " + (st.row + 1) });
+  function Y(v) { return H - 24 - v; }
+  for (d = 0; d <= lastDose; d++) {
+    if (!lines[d]) continue;
+    var hh = lines[d] * DY + 6;
+    if (cycleOf(d) % 2 === 1) s.appendChild(svg("rect", { class: "bandbg", x: 0, y: Y(base[d]) - hh + 3, width: W, height: hh }));
+    var lab = d === 0 ? "start" : "cycle " + cycleOf(d) + ", step " + ((d - 1) % P.steps_in_cycle + 1);
+    tip(s.appendChild(svg("text", { x: 4, y: Y(base[d]) - hh / 2 + 6 }, lab)), stepName(d));
+  }
+  for (j = 0; j < L; j++) {
+    s.appendChild(svg("text", { class: "tick", x: LEFT + j * PW + COLS * DX / 2 - DX / 2, y: H - 6, "text-anchor": "middle" }, String(first + j + 1)));
+    for (d = 0; d <= lastDose; d++) {
+      var grp = groups[j + "/" + d]; if (!grp) continue;
+      grp.forEach(function (a, k) { pos[a] = [LEFT + j * PW + (k % COLS) * DX, Y(base[d]) - Math.floor(k / COLS) * DY - DY / 2 + 2]; });
+    }
+  }
+  s.appendChild(svg("text", { class: "tick", x: 4, y: H - 6 }, "place"));
+  var gb = svg("g", {}), ga = svg("g", {});
+  S.bonds.forEach(function (order, key) {
+    var a = Math.floor(key / G.n), c = key % G.n, p = pos[a], q = pos[c];
+    if (p && q) gb.appendChild(svg("line", { class: "bond" + (order === 4 ? " o4" : order >= 2 ? " o2" : ""), x1: p[0], y1: p[1], x2: q[0], y2: q[1] }));
+    else if ((p || q) && S.alive[p ? c : a] && !seen[p ? a : c]) {
+      var o = p || q; seen[p ? a : c] = 1;
+      gb.appendChild(svg("line", { class: "stub", x1: o[0], y1: o[1], x2: o[0] + 9, y2: o[1] - 9 }));
+    }
+  });
+  var used = {};
+  for (var a in pos) {
+    var sym = G.sym[a]; used[sym] = 1;
+    var g2 = svg("g", { class: "atom" }), leaves = G.gone[a] > 0;
+    g2.appendChild(svg("circle", { cx: pos[a][0], cy: pos[a][1], r: 6.6, fill: "var(" + elVar(sym) + ")", stroke: "var(--panel)", "stroke-width": 1.2 }));
+    if (leaves) g2.appendChild(svg("circle", { cx: pos[a][0], cy: pos[a][1], r: 7.6, fill: "none", stroke: "var(--ink)", "stroke-width": 1.1, "stroke-dasharray": "2 2" }));
+    g2.appendChild(svg("text", { x: pos[a][0], y: pos[a][1] + 3 }, sym === "*" ? "" : sym));
+    tip(g2, (sym === "*" ? "The film below the starting groups" : sym + (S.h[a] ? " with " + S.h[a] + " H" : "")) + ", " +
+      (G.arr[a] > 0 ? "arrived in " + stepName(G.arr[a]) : "present at the start") + (leaves ? "; leaves the film in " + stepName(G.gone[a]) : ""));
+    ga.appendChild(g2);
+  }
+  s.appendChild(gb); s.appendChild(ga);
+  el("layers").innerHTML = ""; el("layers").appendChild(s);
+  var names = { "--el-c": "carbon", "--el-o": "oxygen", "--el-n": "nitrogen", "--el-x": "halogen", "--el-p": "P, S, Si, B", "--el-m": "metal", "--el-s": "film below" }, vars = {}, html = "";
+  Object.keys(used).forEach(function (sy) { vars[elVar(sy)] = 1; });
+  Object.keys(names).forEach(function (v) { if (vars[v]) html += '<span><i class="dot" style="background:var(' + v + ')"></i>' + names[v] + "</span>"; });
+  el("ellegend").innerHTML = html + "<span>thick line: double or triple bond</span><span>dashed line: aromatic bond</span><span>short dashed line: a bond to an atom of another row</span><span>dashed ring: the atom leaves the film in a later dose</span>";
+}
+
+/* ---------------------------------------------------------------- charts */
+function niceMax(v) { var p = Math.pow(10, Math.floor(Math.log10(v || 1))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function lineChart(box, series, ylab, fmt) {
+  var W = 520, H = 250, m = { l: 52, r: 44, t: 12, b: 34 }, n = D.cycles, ymax = 0;
+  series.forEach(function (sr) { sr.y.forEach(function (v) { if (v > ymax) ymax = v; }); });
+  ymax = niceMax(ymax * 1.02);
+  function X(c) { return m.l + (W - m.l - m.r) * (c - 1) / (n - 1); }
+  function Yv(v) { return H - m.b - (H - m.t - m.b) * v / ymax; }
+  var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, role: "img", "aria-label": ylab + " against the cycle number" }), i;
+  for (i = 0; i <= 4; i++) {
+    var v = ymax * i / 4;
+    s.appendChild(svg("line", { class: i ? "gridl" : "ax", x1: m.l, x2: W - m.r, y1: Yv(v), y2: Yv(v) }));
+    s.appendChild(svg("text", { class: "tick", x: m.l - 6, y: Yv(v) + 3.5, "text-anchor": "end" }, sig(v, 3)));
+  }
+  for (i = 1; i <= n; i++) s.appendChild(svg("text", { class: "tick", x: X(i), y: H - m.b + 14, "text-anchor": "middle" }, String(i)));
+  s.appendChild(svg("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, "cycle"));
+  var mark = Math.max(1, cycleOf(st.dose));
+  s.appendChild(svg("line", { class: "gridl", x1: X(mark), x2: X(mark), y1: m.t, y2: H - m.b }));
+  series.forEach(function (sr) {
+    var on = sr.w === st.w;
+    s.appendChild(svg("path", { d: sr.y.map(function (v, k) { return (k ? "L" : "M") + X(k + 1).toFixed(1) + " " + Yv(v).toFixed(1); }).join(""),
+      fill: "none", stroke: "var(--w" + sr.i + ")", "stroke-width": on ? 3 : 2, "stroke-linejoin": "round", opacity: on ? 1 : 0.85 }));
+  });
+  series.forEach(function (sr) {
+    var on = sr.w === st.w;
+    sr.y.forEach(function (v, k) {
+      var c = svg("circle", { cx: X(k + 1), cy: Yv(v), r: on ? 4 : 3, fill: "var(--w" + sr.i + ")", stroke: "var(--panel)", "stroke-width": on ? 2 : 1.5 });
+      s.appendChild(tip(c, "W = " + sr.w + ", cycle " + (k + 1) + ": " + fmt(v)));
+      var hit = svg("circle", { cx: X(k + 1), cy: Yv(v), r: 9, fill: "transparent" });
+      s.appendChild(tip(hit, "W = " + sr.w + ", cycle " + (k + 1) + ": " + fmt(v)));
+    });
+    if (on) s.appendChild(svg("text", { x: W - m.r + 6, y: Yv(sr.y[n - 1]) + 4, style: "font-weight:600;fill:var(--ink)" }, "W=" + sr.w));
+  });
+  box.innerHTML = ""; box.appendChild(s);
+}
+function drawCurves() {
+  var mass = [], sites = [], head = "<tr><th>Cycle</th>", rows = [];
+  WS.forEach(function (w, i) {
+    var x = P.W[w]; if (!x) return;
+    var cum = [], t = 0; x.gain.forEach(function (g) { t += g; cum.push(t); });
+    mass.push({ w: w, i: i, y: cum }); sites.push({ w: w, i: i, y: x.sites });
+    head += "<th>Mass, W = " + w + "</th><th>Starting groups, W = " + w + "</th>";
+  });
+  lineChart(el("massplot"), mass, "Mass on one place", function (v) { return sig(v, 4) + " u"; });
+  lineChart(el("siteplot"), sites, "Starting groups on one place", function (v) { return sig(v, 3); });
+  for (var c = 0; c < D.cycles; c++) rows.push("<tr><td>" + (c + 1) + "</td>" + mass.map(function (sr, k) { return "<td>" + sig(sr.y[c], 5) + "</td><td>" + sig(sites[k].y[c], 3) + "</td>"; }).join("") + "</tr>");
+  el("curvetable").innerHTML = "<table>" + head + "</tr>" + rows.join("") + "</table>";
+}
+
+/* ---------------------------------------------------------------- composition */
+function drawComp() {
+  var sim = P.W[st.w].comp, unit = formula(P.repeat_unit), els = {}, order;
+  Object.keys(sim).forEach(function (e) { els[e] = 1; }); Object.keys(unit).forEach(function (e) { els[e] = 1; });
+  P.xps.forEach(function (x) { Object.keys(x.v).forEach(function (e) { if (e !== "H") els[e] = 1; }); });
+  order = Object.keys(els).sort();
+  var up = percent(unit, order);
+  var h = "<table><tr><th>Element</th><th>Simulated, W = " + st.w + "</th><th>Repeat unit " + esc(P.repeat_unit) + "</th>" +
+    P.xps.map(function (x) { return "<th>Measured " + esc(x.m) + (x.T != null ? ", " + x.T + " &deg;C" : "") + (x.method !== "XPS" ? ", " + esc(x.method) : "") + "</th>"; }).join("") + "</tr>";
+  order.forEach(function (e) {
+    h += "<tr><td>" + e + "</td><td>" + (sim[e] != null ? sim[e].toFixed(1) : "0.0") + "</td><td>" + (up[e] != null ? up[e].toFixed(1) : "") + "</td>" +
+      P.xps.map(function (x) { return "<td>" + (x.v[e] != null ? (+x.v[e]).toFixed(1) : "") + "</td>"; }).join("") + "</tr>";
+  });
+  el("comp").innerHTML = h + "</table>" + (P.xps.length ? "" : '<p class="note" style="margin-top:6px">The papers give no XPS composition of this film as deposited.</p>') +
+    (P.xps.length ? '<p class="note" style="margin-top:6px">A measured column lists only the elements that the paper gives, as printed. It need not add up to 100 %.</p>' : "");
+  var r = "";
+  if (P.mass_ratios.length) {
+    r = '<h2 style="margin-top:14px">Measured mass ratios of this process</h2><div class="scroll"><table><tr><th>Ratio (quartz crystal microbalance)</th><th>Measured</th>' +
+      WS.filter(function (w) { return P.W[w]; }).map(function (w) { return "<th>Simulated, W = " + w + "</th>"; }).join("") + "</tr>";
+    P.mass_ratios.forEach(function (m) {
+      r += "<tr><td style='white-space:normal;max-width:46ch'>" + esc(m.name) + "</td><td>" + sig(m.measured, 3) + "</td>" +
+        WS.filter(function (w) { return P.W[w]; }).map(function (w) { return "<td>" + (m.sim[w] != null ? sig(m.sim[w], 3) : "") + "</td>"; }).join("") + "</tr>";
+    });
+    r += "</table></div>";
+  }
+  el("ratios").innerHTML = r;
+}
+
+/* ---------------------------------------------------------------- groups of the film against bands */
+var IN_GRAPH = 0.5;
+function bandResult(x, w) {
+  var v = x.sim[w];
+  if (v == null) return null;
+  var want = x.present > 0;
+  return ((v > IN_GRAPH) === want) ? "agrees" : (want ? "the group is not in the graph" : "the group is in the graph");
+}
+function drawBands() {
+  if (!P.bands.length) { el("bands").innerHTML = '<p class="note">The papers give no assigned infrared or Raman band of this film as deposited.</p>'; return; }
+  var h = "<table class='steps'><tr><th>Method</th><th>Group</th><th>Paper</th><th>Band positions, cm<sup>-1</sup></th><th>Simulated, W = " + st.w + "</th><th>Result</th></tr>";
+  P.bands.forEach(function (x) {
+    var r = bandResult(x, st.w), v = x.sim[st.w];
+    h += "<tr><td>" + x.method + "</td><td>" + esc(x.group) + "</td><td style='text-align:left'>" +
+      (x.present ? "present (" + x.present + (x.present === 1 ? " band)" : " bands)") : "") + (x.present && x.absent ? ", " : "") +
+      (x.absent ? "absent (" + x.absent + (x.absent === 1 ? " statement)" : " statements)") : "") + "</td><td style='text-align:left'>" + esc(x.at) + "</td><td>" +
+      (v != null ? v.toFixed(1) : "") + "</td><td style='white-space:normal;min-width:16ch'>" +
+      (r ? (r === "agrees" ? "agrees" : "<b>" + r + "</b>") : (Object.keys(x.sim).length ? "this W was not run" : "no counterpart in a graph of bonds")) + "</td></tr>";
+  });
+  el("bands").innerHTML = h + "</table>";
+}
+function drawBandsAll() {
+  var rows = {}, order = ["infrared", "Raman"];
+  shown().forEach(function (p) {
+    p.bands.forEach(function (x) {
+      var r = bandResult(x, "0"), c = rows[x.method] = rows[x.method] || { proc: {}, pp: 0, pa: 0, ap: 0, aa: 0, none: 0 };
+      c.proc[p.id] = 1;
+      if (!r) { c.none++; return; }
+      if (x.present > 0) { c.pp++; if (r === "agrees") c.pa++; } else { c.ap++; if (r === "agrees") c.aa++; }
+    });
+  });
+  var h = "<table><tr><th>Method</th><th>Processes</th><th>Pairs with a band stated as present</th><th>Group in the graph</th><th>Pairs with a band stated as absent only</th><th>Group not in the graph</th><th>Pairs without a counterpart in a graph</th></tr>";
+  order.forEach(function (m) {
+    var c = rows[m]; if (!c) return;
+    h += "<tr><td>" + m + "</td><td>" + Object.keys(c.proc).length + "</td><td>" + c.pp + "</td><td>" + c.pa + (c.pp ? " (" + Math.round(100 * c.pa / c.pp) + " %)" : "") +
+      "</td><td>" + c.ap + "</td><td>" + c.aa + (c.ap ? " (" + Math.round(100 * c.aa / c.ap) + " %)" : "") + "</td><td>" + c.none + "</td></tr>";
+  });
+  el("bandsall").innerHTML = h + "</table>";
+}
+
+/* ---------------------------------------------------------------- X-ray diffraction */
+var WHAT = { film: "the film itself", layers: "inorganic layers of a nanolaminate or superlattice that holds the film",
+  other: "another phase, not the film (a metal from a reduction, or a product of the substrate)",
+  "not read": "not read from the papers" };
+function drawXrd() {
+  var x = P.xrd;
+  if (!x) { el("xrd").innerHTML = '<p class="note">The papers give no X-ray diffraction statement about this film as deposited.</p>'; return; }
+  var reg = x.regular[st.w], h = '<div class="facts" style="margin:6px 0 10px">' +
+    "<span>The papers state: <b>" + esc(x.statements) + "</b></span>" +
+    (x.what ? "<span>What is crystalline: <b>" + WHAT[x.what] + "</b></span>" : "") +
+    "<span>Carbon atoms in 100 heavy atoms of the film graph: <b>" + (x.carbon != null ? x.carbon.toFixed(1) : "") + "</b></span>" +
+    "<span>Regular share at W = " + st.w + ": <b>" + (reg != null ? reg.toFixed(3) : "this W was not run") + "</b></span></div>";
+  if (x.phases.length) {
+    var sim = (P.W["0"] || P.W[st.w]).comp;
+    x.phases.forEach(function (ph) {
+      var els = {}, order, tot = 0, diff = 0;
+      Object.keys(ph.comp).forEach(function (e) { els[e] = 1; }); Object.keys(sim).forEach(function (e) { els[e] = 1; });
+      order = Object.keys(els).sort();
+      h += '<div class="scroll"><table><tr><th>Element</th><th>Phase of the paper: ' + esc(ph.name) + "</th><th>Simulated film, W = 0</th></tr>";
+      order.forEach(function (e) {
+        var a = ph.comp[e] || 0, b = sim[e] || 0; diff += Math.abs(a - b); tot++;
+        h += "<tr><td>" + e + "</td><td>" + a.toFixed(1) + "</td><td>" + b.toFixed(1) + "</td></tr>";
+      });
+      h += "</table></div><p class='note' style='margin:4px 0 8px'>Atomic percent without hydrogen. Mean difference: " + (diff / tot).toFixed(1) + " percentage points" +
+        (x.what === "film" || x.what === "not read" ? "." : ". The phase is not the simulated film, so a difference is expected.") + "</p>";
+    });
+  }
+  el("xrd").innerHTML = h;
+}
+function drawXrdAll() {
+  var rank = { amorphous: 0, "partly crystalline": 1, crystalline: 2 }, list = shown().filter(function (p) { return p.xrd; });
+  list.sort(function (a, b) { return rank[a.xrd.best] - rank[b.xrd.best] || (a.xrd.what < b.xrd.what ? -1 : a.xrd.what > b.xrd.what ? 1 : 0); });
+  var h = "<table class='steps'><tr><th>Process</th><th>The papers state</th><th>What is crystalline</th><th>Carbon in 100 heavy atoms</th><th>Regular share</th></tr>";
+  list.forEach(function (p) {
+    var x = p.xrd, short = { film: "the film itself", layers: "layers of a laminate", other: "another phase", "not read": "not read" };
+    h += '<tr class="pick" tabindex="0" data-id="' + esc(p.id) + '"><td style="white-space:normal;max-width:44ch">' + esc(p.film) + " (" + esc(p.code) + ", " + esc(p.reference) + ")</td><td>" + esc(x.statements) +
+      "</td><td>" + (x.what ? short[x.what] : "") + "</td><td>" + (x.carbon != null ? x.carbon.toFixed(1) : "") + "</td><td>" + (x.regular["0"] != null ? x.regular["0"].toFixed(2) : "") + "</td></tr>";
+  });
+  var box = el("xrdall"); box.innerHTML = h + "</table>";
+  function open(e) { var tr = e.target.closest && e.target.closest("tr.pick"); if (tr) { choose(tr.getAttribute("data-id")); window.scrollTo({ top: 0, behavior: "smooth" }); } }
+  box.onclick = open;
+  box.onkeydown = function (e) { if (e.key === "Enter") open(e); };
+}
+
+/* ---------------------------------------------------------------- groups gained and lost in each step */
+var THR = 0.03;
+function stepChange(p, w, steps, group) {
+  var gi = D.groups.indexOf(group), ch = p.W[w].change, t = 0;
+  if (gi < 0 || !steps.length) return null;
+  steps.forEach(function (k) { t += ch[k][gi]; });
+  return t / steps.length;
+}
+function verdict(v, stated) {
+  if (stated === "both" || v == null) return null;
+  if (Math.abs(v) <= THR) return "no change";
+  return (v > 0) === (stated === "gained") ? "agrees" : "opposite";
+}
+function drawSteps() {
+  var ch = P.W[st.w].change, n = ch.length, max = 0, rows = [], said = {};
+  P.insitu.forEach(function (x) { x.steps.forEach(function (k) { (said[k + "/" + x.group] = said[k + "/" + x.group] || []).push(x); }); });
+  D.groups.forEach(function (g, gi) {
+    var any = false, k;
+    for (k = 0; k < n; k++) { if (Math.abs(ch[k][gi]) > THR || said[k + "/" + g]) any = true; if (Math.abs(ch[k][gi]) > max) max = Math.abs(ch[k][gi]); }
+    if (any) rows.push(gi);
+  });
+  var h = '<table class="steps"><tr><th>Group</th>' + P.steps.slice(0, n).map(function (s, k) { return "<th>Step " + (k + 1) + ": " + esc(s.reactant) + "</th>"; }).join("") + "</tr>";
+  rows.forEach(function (gi) {
+    var g = D.groups[gi];
+    h += "<tr><td>" + esc(g) + "</td>";
+    for (var k = 0; k < n; k++) {
+      var v = ch[k][gi], w = max ? Math.min(50, 50 * Math.abs(v) / max) : 0, list = said[k + "/" + g] || [];
+      h += '<td class="num">' + (v > 0 ? "+" : "") + v.toFixed(2) +
+        '<div class="barbox" title="' + esc(g) + ", step " + (k + 1) + ": " + (v > 0 ? "+" : "") + v.toFixed(2) + ' groups for one place"><i class="' + (v >= 0 ? "g" : "l") + '" style="width:' + (Math.abs(v) > THR ? w.toFixed(1) : 0) + '%"></i></div>' +
+        list.map(function (x) {
+          var r = verdict(stepChange(P, st.w, x.steps, x.group), x.stated);
+          return '<div class="paper">Paper: <b>' + (x.stated === "both" ? "gained and lost" : x.stated) + "</b> after " + esc(x.after) +
+            " (" + (x.gained + x.lost) + (x.gained + x.lost === 1 ? " band" : " bands") + ")" + (r ? ". Simulation: <b>" + r + "</b>" : ". Not compared") + "</div>";
+        }).join("") + "</td>";
+    }
+    h += "</tr>";
+  });
+  el("steps").innerHTML = h + "</table>" + (P.insitu.length ? "" : '<p class="note" style="margin-top:6px">The papers give no in situ infrared spectra of this process.</p>');
+}
+function drawInsituAll() {
+  var tot = [0, 0, 0, 0], h = "<table><tr><th>Process</th><th>Statements</th><th>Agree</th><th>No change in the simulation</th><th>Opposite direction</th></tr>";
+  shown().forEach(function (p) {
+    if (!p.insitu.length || !p.W["0"]) return;   /* this table uses the result at W = 0 */
+    var c = [0, 0, 0, 0];
+    p.insitu.forEach(function (x) {
+      var r = verdict(stepChange(p, "0", x.steps, x.group), x.stated);
+      if (!r) return;
+      c[0]++; c[r === "agrees" ? 1 : r === "no change" ? 2 : 3]++;
+    });
+    c.forEach(function (v, i) { tot[i] += v; });
+    h += '<tr class="pick" tabindex="0" data-id="' + esc(p.id) + '"><td>' + esc(p.film) + " (" + esc(p.code) + ", " + esc(p.reference) + ")</td><td>" + c.join("</td><td>") + "</td></tr>";
+  });
+  h += "<tr><th>All</th><th>" + tot.join("</th><th>") + "</th></tr></table>";
+  var box = el("insituall"); box.innerHTML = h;
+  function open(e) { var tr = e.target.closest && e.target.closest("tr.pick"); if (tr) { choose(tr.getAttribute("data-id")); window.scrollTo({ top: 0, behavior: "smooth" }); } }
+  box.onclick = open;
+  box.onkeydown = function (e) { if (e.key === "Enter") open(e); };
+}
+
+/* ---------------------------------------------------------------- all processes */
+function scatter(box, pts, range, xlab, ylab) {
+  var W = 520, H = 330, m = { l: 52, r: 14, t: 12, b: 40 };
+  var lo = range[0], hi = range[1], step = range[2];
+  function X(v) { return m.l + (W - m.l - m.r) * (v - lo) / (hi - lo); }
+  function Y(v) { return H - m.b - (H - m.t - m.b) * (v - lo) / (hi - lo); }
+  var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, role: "img", "aria-label": ylab + " against " + xlab }), ticks = [], i;
+  for (i = Math.ceil(lo / step) * step; i <= hi + 1e-9; i += step) ticks.push(i);
+  ticks.forEach(function (v) {
+    s.appendChild(svg("line", { class: "gridl", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }));
+    s.appendChild(svg("line", { class: "gridl", x1: X(v), x2: X(v), y1: m.t, y2: H - m.b }));
+    s.appendChild(svg("text", { class: "tick", x: m.l - 6, y: Y(v) + 3.5, "text-anchor": "end" }, sig(v, 2)));
+    s.appendChild(svg("text", { class: "tick", x: X(v), y: H - m.b + 14, "text-anchor": "middle" }, sig(v, 2)));
+  });
+  s.appendChild(svg("rect", { class: "ax", x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }));
+  s.appendChild(svg("line", { x1: m.l, y1: H - m.b, x2: W - m.r, y2: m.t, stroke: "var(--mute)", "stroke-width": 1 }));
+  s.appendChild(svg("text", { x: W - m.r - 6, y: m.t + 14, "text-anchor": "end" }, "line of equal values"));
+  s.appendChild(svg("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }, xlab));
+  s.appendChild(svg("text", { x: 12, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: "rotate(-90 12 " + (m.t + H - m.b) / 2 + ")" }, ylab));
+  pts.forEach(function (p) {
+    var cl = function (v) { return Math.min(hi, Math.max(lo, v)); };
+    var c = svg("circle", { cx: X(cl(p.x)), cy: Y(cl(p.y)), r: 4.5, fill: "var(--point)", "fill-opacity": 0.75, stroke: "var(--panel)", "stroke-width": 1.2, tabindex: 0, style: "cursor:pointer" });
+    tip(c, p.text);
+    c.addEventListener("click", function () { choose(p.id); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter") { choose(p.id); window.scrollTo({ top: 0 }); } });
+    s.appendChild(c);
+  });
+  box.innerHTML = ""; box.appendChild(s);
+}
+function drawAll() {
+  var xp = [], rp = [];
+  shown().forEach(function (p) {
+    var sim = p.W["0"] ? p.W["0"].comp : {};   /* no result at W = 0: the process gives no point */
+    p.xps.forEach(function (x) {
+      var els = Object.keys(x.v).filter(function (e) { return e !== "H"; });
+      if (els.length < 2) return;
+      var mp = percent(x.v, els), sp = percent(sim, els);
+      els.forEach(function (e) {
+        if (sp[e] == null || mp[e] == null) return;
+        xp.push({ x: mp[e], y: sp[e], id: p.id, text: e + " in " + p.film + " (" + p.code + "): measured " + mp[e].toFixed(1) + " %, simulated " + sp[e].toFixed(1) + " %" });
+      });
+    });
+    p.mass_ratios.forEach(function (m) {
+      if (m.sim["0"] == null) return;
+      rp.push({ x: m.measured, y: m.sim["0"], id: p.id, text: p.film + " (" + p.code + "): " + m.name + ". Measured " + sig(m.measured, 3) + ", simulated " + sig(m.sim["0"], 3) });
+    });
+  });
+  scatter(el("xpsplot"), xp, [0, 100, 25], "measured, atomic percent", "simulated, atomic percent");
+  scatter(el("ratioplot"), rp, [-1, 8, 1], "measured ratio", "simulated ratio");
+}
+
+/* ---------------------------------------------------------------- start */
+fetch("growth_data.json").then(function (r) { if (!r.ok) throw new Error("growth_data.json: " + r.status); return r.json(); }).then(function (d) {
+  D = d;
+  /* the class may be given in the address of the page: ?class=mld, hybrid, ald or all */
+  var asked = null;
+  try { asked = new URLSearchParams(location.search).get("class"); } catch (e) { }
+  classCounts();
+  setClass(asked ? asked.toLowerCase() : "all");
+  el("fclass").addEventListener("change", function () { setClass(el("fclass").value); });
+  el("find").addEventListener("input", function () { fillList(); });
+  el("tosummary").addEventListener("click", function () { el("summary").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  el("proc").addEventListener("change", function () { choose(el("proc").value); });
+  el("cyc").addEventListener("input", function () {
+    st.dose = +el("cyc").value; st.end = st.dose === +el("cyc").max; el("cyclab").textContent = doseLabel(st.dose);
+    if (G) { drawMap(); drawLayers(); } drawCurves();
+  });
+  function fromHash() {
+    var code = (location.hash || "").slice(1), id = null;
+    d.processes.forEach(function (p) { if (!id && p.code === code) id = p.id; });
+    if (!id) d.processes.forEach(function (p) { if (!id && p.code === "TMA01") id = p.id; });
+    choose(id || d.processes[0].id);
+  }
+  window.addEventListener("hashchange", function () { var code = location.hash.slice(1); if (!P || P.code !== code) fromHash(); });
+  /* At the start the class of the address decides: the process named after "#" is shown if it is
+     in the class, otherwise TMA01 if it is in the class, otherwise the first process of the list. */
+  (function () {
+    var list = shown(), code = (location.hash || "").slice(1), id = null;
+    if (st.cls === "all" || !list.length) return fromHash();
+    list.forEach(function (p) { if (!id && p.code === code) id = p.id; });
+    if (!id) list.forEach(function (p) { if (!id && p.code === "TMA01") id = p.id; });
+    choose(id || list[0].id);
+  })();
+  fetch("growth_films_3d.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (codes) {
+    codes.forEach(function (c) { FILMS_3D[c] = 1; });
+    if (P) facts();
+  }).catch(function () { });
+  fetch("reactors.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+    if (x) { REACTOR = x.processes || {}; REACTOR_NOTE = x.note || ""; }
+    if (P) facts();
+  }).catch(function () { });
+  fetch("bulk_analogues.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
+    if (b) { BULK = b.processes || {}; BULK_REL = b.relations || []; }
+    if (P) facts();
+  }).catch(function () { });
+}).catch(function (err) {
+  document.querySelector(".wrap").insertAdjacentHTML("beforeend", '<section class="panel"><div class="loading">The data (growth_data.json) could not be loaded (' + esc(err.message) + "). Open the page from the published artifact, where the data files sit beside it.</div></section>");
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

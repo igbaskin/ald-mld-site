@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ALD and MLD Application Areas</title>
+<meta name="description" content="Application areas of atomic layer deposition and molecular layer deposition papers: what the deposited films are used for. Choose a paper to see the uses that it names for its films (batteries, gas barriers, microelectronics, patterning, catalysis, solar cells, optics, sensors, membranes and others), the role of the film, whether the use was tested or only proposed, and the words of the paper. Tables list all uses and all deposition processes with a use. Also called fields of application or end uses of ALD and MLD films.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the application sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the XRD, Raman, FTIR, XPS, reaction-scheme and recipe sheets: cool neutrals,
+   one teal accent, Plex Sans and Mono. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+td .bar{height:8px;max-width:none;margin-top:6px}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* the analysis of all papers */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+.an td .bar{max-width:220px;min-width:90px;margin-top:3px}
+.an table{max-width:900px}
+/* applications */
+.ev{display:inline-block;border-radius:4px;padding:0 7px;font-size:12px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.ev.te{background:var(--okbg);color:var(--ok)}
+.ev.pr{background:var(--soft);color:var(--accent)}
+.ev.re{border:1px dashed var(--line);color:var(--mute);font-weight:400}
+.y-te{background:var(--ok)} .y-pr{background:var(--accent)} .y-re{background:var(--e-x)}
+.kd{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap;border:1px solid var(--line);color:var(--ink2)}
+.area{display:inline-block;border-radius:4px;padding:0 7px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--warnbg);color:var(--warn)}
+blockquote.cq{margin:8px 0 2px;max-width:90ch;font-size:13px}
+td blockquote{font-size:12.5px;min-width:200px}
+.chips .count{margin-right:8px}
+td .bar i{background:var(--accent)}
+td .stack{height:8px;max-width:none;min-width:120px;margin-top:6px}
+td.bw{width:30%}
+table.mx td.n,table.mx th.n{padding-right:10px}
+table.mx td.z{color:var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD Application Areas</h1>
+    <p class="scope" id="scope">What the films of ALD and MLD papers are used for, each use with the words of the paper.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, use, film, reactant or process code</label>
+        <input id="q" type="search" placeholder="for example sulfur cathode, OLED, resist, alucone" autocomplete="off">
+        <div class="row">
+          <select id="farea" aria-label="Papers with a use in this area"><option value="">Any application area</option></select>
+          <select id="fev" aria-label="Papers by the evidence for the use">
+            <option value="">Tested or proposed</option>
+            <option value="tested">The paper tested the use</option>
+            <option value="proposed">The paper only proposed the use</option>
+            <option value="reviewed">A review treats the area</option>
+          </select>
+        </div>
+        <div class="row">
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">Names a use</option>
+            <option value="">All papers read</option>
+            <option value="none">Names no use</option>
+            <option value="process study">Process studies</option>
+            <option value="application study">Application studies</option>
+            <option value="review">Reviews</option>
+            <option value="simulation">Simulations</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the application data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-23 from database/application_reading in the ald-mld project.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, ALLR=null, ALLP=null;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var XPS="xps.html", FTIR="ftir.html", RAMAN="raman.html", XRD="xrd.html", SUBSTRATES="substrates.html";
+/* the application areas of the brief, each with its explanation */
+var AREAS=[["batteries","Lithium-ion, lithium metal, lithium-sulfur, sodium and solid-state batteries: electrodes, artificial interphases, solid electrolytes, separators"],
+  ["other energy storage","Supercapacitors, capacitors for energy storage, hydrogen storage"],
+  ["solar cells","Silicon, perovskite, organic and dye-sensitised solar cells; passivation and transport layers in them"],
+  ["catalysis","Thermal catalysis, electrocatalysis, photocatalysis, water splitting, photoelectrodes, fuel-cell catalysts"],
+  ["gas barriers and encapsulation","Barriers against water vapour and oxygen, encapsulation of OLEDs, solar cells or flexible devices, packaging"],
+  ["microelectronics","Transistors, gate and low-k dielectrics, memory, interconnects, semiconducting or conducting layers, flexible electronics"],
+  ["patterning","Resists for lithography, hard masks, area-selective deposition, inhibitor layers, sacrificial layers and air gaps"],
+  ["optics and light emission","Luminescent films, optical coatings, LEDs, waveguides, light-responsive films"],
+  ["sensors","Gas, chemical, humidity, strain and biosensors"],
+  ["membranes and separation","Gas separation, filtration, desalination, pore-size tuning, sorbents for capture of a gas"],
+  ["thermoelectrics and heat","Thermoelectric films, thermal barriers, control of heat transport"],
+  ["biomedical","Biocompatible or antibacterial coatings, drug delivery, coatings of drug powders, implants"],
+  ["protective coatings","Protection against corrosion, wear, oxidation or chemical attack, outside the other areas"],
+  ["porous and framework materials","The aim is the material itself: a metal-organic framework film, a porous oxide or a carbon made from a hybrid film"],
+  ["surface modification","Wetting, adhesion, functional groups on a surface, treatment of textiles, fibres or polymers"],
+  ["other","A use that fits no other area"]];
+var AN=AREAS.map(function(a){return a[0];}), AT={};AREAS.forEach(function(a){AT[a[0]]=a[1];});
+var ROLES=[["protective coating","Keeps a material from reacting, dissolving, corroding or wearing"],["barrier","Stops the passage of a gas, of moisture or of ions"],
+  ["active layer","The film does the main function itself: electrode material, absorber, emitter, transistor channel, conductor, catalyst, sensing layer"],
+  ["ion conductor","A solid electrolyte or an ion-conducting interlayer"],["dielectric","An insulator, a gate or low-k dielectric, a capacitor layer"],
+  ["patterning layer","A resist, a mask, an inhibitor, a sacrificial layer"],["interface layer","Passivation of an interface, charge transport or buffer layer, adhesion or seed layer, a flexible interlayer"],
+  ["membrane layer","A selective layer, a layer that narrows pores"],["precursor film","A film that is converted afterwards into a porous oxide, a carbon or another material"],["other","Another role"]];
+var RN=ROLES.map(function(a){return a[0];}), RT={};ROLES.forEach(function(a){RT[a[0]]=a[1];});
+var EVS=["tested","proposed","reviewed"], EC={tested:"te",proposed:"pr",reviewed:"re"};
+var ET={tested:"The paper measures the film in the use",proposed:"The paper names the use as its aim or as a possible use and does not test it",reviewed:"A review treats this area"};
+var KINDS=["process study","application study","review","simulation","other"];
+var KT={"process study":"The main subject is the deposition process or the film itself","application study":"The main subject is how the film works in a use",
+  "review":"A review, a perspective or a book chapter","simulation":"Calculations only","other":"Another kind of text"};
+var PERIODS=[[0,2009,"to 2009"],[2010,2014,"2010-2014"],[2015,2019,"2015-2019"],[2020,2022,"2020-2022"],[2023,9999,"from 2023"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function pct(n,t){return t?Math.round(100*n/t)+' %':'';}
+function evTag(c){return '<span class="ev '+(EC[c]||"re")+'" title="'+esc(ET[c]||"")+'">'+esc(c||"")+'</span>';}
+function areaTag(a){return '<span class="area" title="'+esc(AT[a]||"")+'">'+esc(a||"")+'</span>';}
+function roleTag(r){return '<span class="kd" title="'+esc(RT[r]||"")+'">'+esc(r||"")+'</span>';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+function plink(p){return '<a href="#p-'+esc(p.k)+'">'+esc(p.sn)+'</a>';}
+function film(p,codes){var c=codes&&codes[0], x=c?p.pr.filter(function(y){return y.c===c;})[0]:null;return x?(x.fi||""):((p.pr[0]&&p.pr[0].fi)||"");}
+/* the strongest evidence of a list of records: tested, then proposed, then reviewed */
+function best(list){var b=null;list.forEach(function(e){if(b==null||EVS.indexOf(e)<EVS.indexOf(b))b=e;});return b;}
+function areasOf(recs){var m={};recs.forEach(function(a){(m[a.a]=m[a.a]||[]).push(a.ev);});
+  return AN.filter(function(a){return m[a];}).map(function(a){return [a,best(m[a])];});}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no,p.kd];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.re.forEach(function(s){t.push(s);});});
+  p.ap.forEach(function(a){t.push(a.a,a.sp,a.ro,a.ev,a.q);});
+  return t.join(" ").toLowerCase();
+}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   An application record belongs to the classes of its own processes; a record without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function recOK(p,codes){
+  var own=p.pr.filter(function(x){return (codes||[]).indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+/* the right panel follows the selector too: a table draws itself again, and so does the overview */
+function classChanged(){
+  renderList();markProcs();
+  var s=el("tq");
+  if(s)s.dispatchEvent(new Event("input"));
+  else if(!CUR)renderOverview();
+}
+var VIEWS=[["overview","Overview"],["records","All uses"],["processes","All processes with a use"]];
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fa=el("farea").value, fe=el("fev").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ap.length)return false;
+    if(fh==="none"&&p.ap.length)return false;
+    if(fh&&fh!=="data"&&fh!=="none"&&p.kd!==fh)return false;
+    if(fa||fe){if(!p.ap.some(function(a){return (!fa||a.a===fa)&&(!fe||a.ev===fe);}))return false;}
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var hash=location.hash.replace(/^#/,"").split("?")[0];
+  var isView=VIEWS.some(function(v){return v[0]===hash;});
+  var h=VIEWS.map(function(v){
+    var cur=(v[0]===hash)||(v[0]==="overview"&&!CUR&&!isView);
+    return '<a class="rec ov" href="#'+v[0]+'"'+(cur?' aria-current="true"':'')+'><span class="nm">'+v[1]+'</span></a>';}).join("");
+  h+=rows.map(function(p){
+    var ar=areasOf(p.ap).map(function(x){return x[0]+" ("+x[1]+")";}).join("; ");
+    return '<a class="rec'+(p.ap.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+esc(p.kd||"")+'</div><div class="sub">'+esc(ar||"no use named")+'</div></a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+function codeChips(codes){return (codes||[]).map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("");}
+function record(a,p){
+  return '<article class="meas" id="'+esc(p.k+"-"+a.id)+'"><div class="hd"><span class="id">'+esc(a.id)+'</span>'+areaTag(a.a)+evTag(a.ev)+roleTag(a.ro)+codeChips(a.pc)+'</div>'+
+    '<div class="desc">'+esc(a.sp||"")+'</div>'+(a.q?'<blockquote class="cq">'+esc(a.q)+'</blockquote>':'')+'</article>';
+}
+function procLinks(x){
+  return (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+    (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+    (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c);
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes
+   of a paper. A process holds its elements in el; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of processes; the HIER_MAX with most processes are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.re.map(function(s,i){return '<span class="step"><b>'+(i+1)+'</b>'+esc(s)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    var ar=areasOf(p.ap.filter(function(a){return a.pc.indexOf(x.c)>=0;})).map(function(y){return areaTag(y[0])+evTag(y[1]);}).join(" ");
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      procLinks(x)+(ar?'<span>'+ar+'</span>':'')+'</div>';
+  }).join("");
+  var link=function(on,url,name){return on?'<a class="chip" href="'+url+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">'+name+' sheet of this paper</a>':'';};
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips"><span class="chip" title="'+esc(KT[p.kd]||"")+'">'+esc(p.kd||"kind not given")+'</span>'+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    link(p.sub,SUBSTRATES,"Substrate")+link(p.ftir,FTIR,"FTIR")+link(p.raman,RAMAN,"Raman")+link(p.xps,XPS,"XPS")+link(p.xrd,XRD,"XRD")+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ap.length?p.ap.length+' use'+(p.ap.length>1?'s':'')+' named for the films of this paper.':(p.kd==="review"?'The reader found no area that this review treats.':'The paper names no use for its films.'))+'</p></header>'+
+    (p.ap.length?'<section><h3>'+(p.kd==="review"?'Areas that the review treats':'Uses of the films')+'</h3>'+p.ap.map(function(a){return record(a,p);}).join("")+'</section>':'')+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+
+    (p.mp?'<p class="note">'+p.mp+' more processes are stored for this paper and are not listed here.</p>':'')+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>Notes of the reader</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+'</div>';
+}
+
+/* the tables over all papers */
+function build(){
+  ALLR=[];ALLP=[];
+  var byProc={};
+  D.papers.forEach(function(p){
+    p.ap.forEach(function(a){
+      ALLR.push({p:p,a:a,t:(p.sn+" "+p.kd+" "+film(p,a.pc)+" "+[a.a,a.sp,a.ro,a.ev,a.q].join(" ")+" "+a.pc.join(" ")).toLowerCase()});
+      a.pc.forEach(function(c){
+        var x=p.pr.filter(function(y){return y.c===c;})[0];
+        if(!x)return;
+        var e=byProc[c]=byProc[c]||{x:x,recs:[],papers:[]};
+        e.recs.push(a);if(e.papers.indexOf(p)<0)e.papers.push(p);
+      });
+    });
+  });
+  Object.keys(byProc).sort().forEach(function(c){var e=byProc[c];e.ar=areasOf(e.recs);
+    e.t=(c+" "+(e.x.fi||"")+" "+(e.x.cl||"")+" "+e.x.re.join(" ")+" "+e.recs.map(function(a){return a.a+" "+a.sp+" "+a.ro+" "+a.ev;}).join(" ")+" "+e.papers.map(function(p){return p.sn;}).join(" ")).toLowerCase();
+    ALLP.push(e);});
+}
+function opts(list,sel){return list.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>';}).join("");}
+function hashArg(name){var m=new RegExp("[?&]"+name+"=([^&]*)").exec(location.hash);return m?decodeURIComponent(m[1]):"";}
+function tools(label,ph,selects){
+  return '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="tq" class="count">'+label+'</label>'+
+    '<input id="tq" type="search" placeholder="'+ph+'" autocomplete="off"><div class="row">'+selects+'</div></div><div id="tbody" style="margin-top:12px"></div></section></div>';
+}
+function head(title,lede){return '<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><h2>'+title+'</h2><p class="lede">'+lede+'</p></header>';}
+function more(n,shown,what,all){return '<p class="count" aria-live="polite">'+n+' of '+all+' '+what+(n>shown?'; the table shows the first '+shown+', narrow the filter to see the others':'')+'</p>';}
+function renderRecordsBody(){
+  var q=el("tq").value.trim().toLowerCase(), fa=el("tarea").value, fr=el("trole").value, fe=el("tev").value;
+  var rows=ALLR.filter(function(r){
+    if(!recOK(r.p,r.a.pc))return false;
+    if(fa&&r.a.a!==fa)return false;if(fr&&r.a.ro!==fr)return false;if(fe&&r.a.ev!==fe)return false;
+    return !q||r.t.indexOf(q)>=0;});
+  var shown=rows.slice(0,400), by={};
+  rows.forEach(function(r){by[r.a.ev]=(by[r.a.ev]||0)+1;});
+  var tr=shown.map(function(r){var a=r.a;
+    return '<tr><td>'+plink(r.p)+' <span class="src">'+esc(a.id)+'</span>'+(r.p.yr?'<div class="src">'+r.p.yr+'</div>':'')+'</td><td>'+areaTag(a.a)+'</td><td>'+evTag(a.ev)+'</td><td>'+roleTag(a.ro)+'</td><td class="as">'+esc(a.sp||"")+'</td>'+
+      '<td class="as">'+esc(film(r.p,a.pc))+(a.pc.length?' <span class="src" style="white-space:normal">'+esc(a.pc.join(", "))+'</span>':'')+'</td>'+
+      '<td class="as">'+(a.q?'<blockquote>'+esc(a.q)+'</blockquote>':'')+'</td></tr>';}).join("");
+  el("tbody").innerHTML=more(rows.length,shown.length,"uses",ALLR.length)+
+    '<div class="chips" style="margin:0 0 10px">'+EVS.map(function(c){return by[c]?evTag(c)+'<span class="count">'+by[c]+'</span>':'';}).join("")+'</div>'+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Application area</th><th>Evidence</th><th>Role of the film</th><th>Specific use</th><th>Film and process</th><th>Words of the paper</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderRecords(){
+  el("sheet").innerHTML=head("All uses","One row for each area of use that a paper names for its own films: the area, whether the paper tested the use, the role of the film, the use in a few words, and the words of the paper. A paper with uses in two areas has two rows.")+
+    tools("Filter by paper, use, film or process code","for example lithium-sulfur, OLED, EUV, zincone",
+      '<select id="tarea" aria-label="Application area"><option value="">Any application area</option>'+opts(AN,hashArg("area"))+'</select>'+
+      '<select id="trole" aria-label="Role of the film"><option value="">Any role of the film</option>'+opts(RN,hashArg("role"))+'</select>'+
+      '<select id="tev" aria-label="Evidence"><option value="">Any evidence</option>'+opts(EVS,hashArg("evidence"))+'</select>');
+  ["tq","tarea","trole","tev"].forEach(function(id){el(id).addEventListener("input",renderRecordsBody);});
+  renderRecordsBody();
+}
+function renderProcsBody(){
+  var q=el("tq").value.trim().toLowerCase(), fa=el("tarea").value, fe=el("tev").value, c=CLASSES[el("fclass").value];
+  var rows=ALLP.filter(function(e){
+    if(c&&e.x.cl!==c)return false;
+    if(fa||fe){if(!e.ar.some(function(y){return (!fa||y[0]===fa)&&(!fe||y[1]===fe);}))return false;}
+    return !q||e.t.indexOf(q)>=0;});
+  var shown=rows.slice(0,400);
+  var tr=shown.map(function(e){var x=e.x;
+    return '<tr><td class="mono">'+esc(x.c)+'</td><td class="as">'+esc(x.fi||"")+'</td><td>'+esc(x.cl||"")+'</td><td class="as">'+esc(x.re.join(" + "))+'</td>'+
+      '<td>'+e.ar.map(function(y){return '<div>'+areaTag(y[0])+' '+evTag(y[1])+'</div>';}).join("")+'</td>'+
+      '<td class="as">'+e.papers.map(plink).join(", ")+'</td><td class="as">'+procLinks(x).replace(/<\/a><a/g,'</a>, <a')+'</td></tr>';}).join("");
+  el("tbody").innerHTML=more(rows.length,shown.length,"processes",ALLP.length)+
+    '<div class="tw"><table><thead><tr><th>Process</th><th>Film</th><th>Class</th><th>Reactants</th><th>Application areas</th><th>Papers</th><th>Other pages</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderProcs(){
+  el("sheet").innerHTML=head("All processes with a use","One row for each stored deposition process whose film a paper connects with a use. An area carries the strongest evidence of its papers: tested, or only proposed. Reviews give no row, because a review is not linked to single processes.")+
+    tools("Filter by process code, film, reactant, use or paper","for example trimethylaluminium, alucone, cathode",
+      '<select id="tarea" aria-label="Application area"><option value="">Any application area</option>'+opts(AN,hashArg("area"))+'</select>'+
+      '<select id="tev" aria-label="Evidence"><option value="">Tested or proposed</option>'+opts(["tested","proposed"],hashArg("evidence"))+'</select>');
+  ["tq","tarea","tev"].forEach(function(id){el(id).addEventListener("input",renderProcsBody);});
+  renderProcsBody();
+}
+function renderOverview(){
+  var enc=encodeURIComponent, c=CLASSES[el("fclass").value];
+  var papers=D.papers.filter(classOK), own=papers.filter(function(p){return p.kd!=="review";});
+  var named=papers.filter(function(p){return p.ap.some(function(a){return recOK(p,a.pc);});});
+  var recs=ALLR.filter(function(r){return recOK(r.p,r.a.pc);});
+  var procs=ALLP.filter(function(e){return !c||e.x.cl===c;});
+  /* per area: papers by their strongest evidence, and processes */
+  var st={};AN.forEach(function(a){st[a]={tested:0,proposed:0,reviewed:0,procs:0,roles:{},per:PERIODS.map(function(){return 0;}),cl:{MLD:0,"ALD/MLD":0,ALD:0}};});
+  named.forEach(function(p){
+    areasOf(p.ap.filter(function(a){return recOK(p,a.pc);})).forEach(function(y){if(!st[y[0]])return;st[y[0]][y[1]]++;
+      if(y[1]!=="reviewed"&&p.yr)PERIODS.forEach(function(pe,i){if(p.yr>=pe[0]&&p.yr<=pe[1])st[y[0]].per[i]++;});});});
+  recs.forEach(function(r){if(st[r.a.a]&&r.a.ev!=="reviewed")st[r.a.a].roles[r.a.ro]=(st[r.a.a].roles[r.a.ro]||0)+1;});
+  procs.forEach(function(e){e.ar.forEach(function(y){if(st[y[0]]){st[y[0]].procs++;if(st[y[0]].cl[e.x.cl]!=null)st[y[0]].cl[e.x.cl]++;}});});
+  var tot=function(a){return st[a].tested+st[a].proposed+st[a].reviewed;};
+  var order=AN.filter(tot).sort(function(a,b){return tot(b)-tot(a);}), mx=Math.max.apply(null,order.map(tot).concat([1]));
+  var arow=order.map(function(a){var s=st[a];
+    return '<tr><td><a href="#records?area='+enc(a)+'" title="'+esc(AT[a])+'">'+esc(a)+'</a></td><td class="n">'+tot(a)+'</td><td class="n">'+s.tested+'</td><td class="n">'+s.proposed+'</td><td class="n">'+s.reviewed+'</td>'+
+      '<td class="bw"><div class="stack" style="width:'+(100*tot(a)/mx)+'%;min-width:0" role="img" aria-label="tested '+s.tested+', proposed '+s.proposed+', reviewed '+s.reviewed+'">'+
+      EVS.map(function(e){return s[e]?'<i class="y-'+EC[e]+'" style="width:'+(100*s[e]/tot(a))+'%"></i>':'';}).join("")+'</div></td><td class="n">'+s.procs+'</td></tr>';}).join("");
+  var kn={};papers.forEach(function(p){kn[p.kd]=(kn[p.kd]||0)+1;});
+  var knamed={};named.forEach(function(p){knamed[p.kd]=(knamed[p.kd]||0)+1;});
+  var krow=KINDS.filter(function(k){return kn[k];}).map(function(k){
+    return '<tr><td title="'+esc(KT[k])+'">'+esc(k)+'</td><td class="n">'+kn[k]+'</td><td class="n">'+(knamed[k]||0)+'</td><td class="n">'+pct(knamed[k]||0,kn[k])+'</td><td class="bw"><div class="bar"><i style="width:'+(100*(knamed[k]||0)/kn[k])+'%"></i></div></td></tr>';}).join("");
+  var cell=function(v){return '<td class="n'+(v?'':' z')+'">'+v+'</td>';};
+  var roles=RN.filter(function(r){return order.some(function(a){return st[a].roles[r];});});
+  var rrow=order.map(function(a){return '<tr><td>'+esc(a)+'</td>'+roles.map(function(r){return cell(st[a].roles[r]||0);}).join("")+'</tr>';}).join("");
+  var prow=order.map(function(a){return '<tr><td>'+esc(a)+'</td>'+st[a].per.map(cell).join("")+'</tr>';}).join("");
+  var ptot=PERIODS.map(function(pe){return own.filter(function(p){return p.yr>=pe[0]&&p.yr<=pe[1];}).length;});
+  var crow=order.map(function(a){var s=st[a].cl;return '<tr><td><a href="#processes?area='+enc(a)+'">'+esc(a)+'</a></td>'+cell(s.MLD)+cell(s["ALD/MLD"])+cell(s.ALD)+'</tr>';}).join("");
+  var nn=named.filter(function(p){return p.kd!=="review";}).length, tested=own.filter(function(p){return p.ap.some(function(a){return a.ev==="tested"&&recOK(p,a.pc);});}).length;
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">Many papers on atomic layer deposition (ALD) and molecular layer deposition (MLD) say what their film is for: a coating on a battery electrode, a barrier against moisture, a gate dielectric, a resist. '+
+    'Reader agents read the abstract, the introduction and the conclusion of each paper and stored the uses that the paper names for its own films: the area of use from a fixed list, the role of the film, and whether the paper tested the use or only proposed it. '+
+    'Every use carries the words of the paper, and a script checked that these words stand in the paper. Choose a paper at the left, or a view below.'+(c?' The numbers are for the process class '+esc(c)+'.':'')+'</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers that name a use</div><div class="v">'+nn+'</div><div class="s">of '+own.length+' papers with films of their own</div></div>'+
+    '<div class="tile"><div class="k">Papers that tested a use</div><div class="v">'+tested+'</div><div class="s">'+pct(tested,own.length)+' of these papers</div></div>'+
+    '<div class="tile"><div class="k">Uses</div><div class="v">'+recs.length+'</div><div class="s"><a href="#records">one row for each area of a paper</a></div></div>'+
+    '<div class="tile"><div class="k">Processes with a use</div><div class="v">'+procs.length+'</div><div class="s"><a href="#processes">stored processes linked to a use</a></div></div>'+
+    '<div class="tile"><div class="k">Reviews</div><div class="v">'+(kn.review||0)+'</div><div class="s">stored with the areas that they treat</div></div></div></header>'+
+    '<section><h3>Application areas, by number of papers</h3><p class="note" style="margin:0 0 8px">A paper counts once in each of its areas, with its strongest evidence. The name of an area opens the table of its uses.</p>'+
+    '<div class="tw"><table><thead><tr><th>Application area</th><th class="n">Papers</th><th class="n">Tested</th><th class="n">Only proposed</th><th class="n">Reviews</th><th></th><th class="n">Processes</th></tr></thead><tbody>'+arow+'</tbody></table></div>'+
+    '<div class="legend"><span><i class="y-te"></i>the paper tested the use</span><span><i class="y-pr"></i>the paper only proposed the use</span><span><i class="y-re"></i>a review treats the area</span></div></section>'+
+    '<section><h3>Kinds of papers</h3><div class="tw" style="max-width:760px"><table><thead><tr><th>Kind of paper</th><th class="n">Papers</th><th class="n">Name a use</th><th class="n">Share</th><th></th></tr></thead><tbody>'+krow+'</tbody></table></div>'+
+    '<p class="note">A process study has the deposition or the film as its main subject; an application study has the work of the film in a use as its main subject. For a review, &ldquo;name a use&rdquo; means that the reader found at least one area that the review treats.</p></section>'+
+    '<section><h3>Role of the film in each area</h3><p class="note" style="margin:0 0 8px">Number of uses with each role. Reviews are left out.</p>'+
+    '<div class="tw"><table class="mx"><thead><tr><th>Application area</th>'+roles.map(function(r){return '<th class="n" title="'+esc(RT[r])+'">'+esc(r)+'</th>';}).join("")+'</tr></thead><tbody>'+rrow+'</tbody></table></div></section>'+
+    '<section><h3>Application areas by the year of the paper</h3><p class="note" style="margin:0 0 8px">Number of papers that tested or proposed a use in the area. Reviews are left out. The last row is the number of all papers with films of their own in the period.</p>'+
+    '<div class="tw" style="max-width:860px"><table class="mx"><thead><tr><th>Application area</th>'+PERIODS.map(function(pe){return '<th class="n">'+pe[2]+'</th>';}).join("")+'</tr></thead><tbody>'+prow+
+    '<tr><td><i>all papers</i></td>'+ptot.map(cell).join("")+'</tr></tbody></table></div></section>'+
+    '<section><h3>Application areas by process class</h3><p class="note" style="margin:0 0 8px">Number of stored processes that a paper connects with a use in the area. MLD is a purely organic film, ALD/MLD a hybrid film, ALD an inorganic film. The name of an area opens the table of its processes.</p>'+
+    '<div class="tw" style="max-width:640px"><table class="mx"><thead><tr><th>Application area</th><th class="n">MLD</th><th class="n">ALD/MLD</th><th class="n">ALD</th></tr></thead><tbody>'+crow+'</tbody></table></div></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Use</dt><dd>One record for each area of use that the paper names for its own films. A general sentence of an introduction about the fields of ALD or MLD is not a use.</dd>'+
+    '<dt>Evidence</dt><dd>'+evTag("tested")+' the paper measures the film in the use: a cell is cycled, a permeation rate is measured, a pattern is made. '+evTag("proposed")+' the paper names the use as its aim or as a possible use. '+evTag("reviewed")+' a review treats the area.</dd>'+
+    '<dt>Role of the film</dt><dd>'+ROLES.map(function(r){return roleTag(r[0]);}).join(" ")+'. Hold the pointer over a role or an area to see its meaning.</dd>'+
+    '<dt>Process codes</dt><dd>The stored processes whose films the paper connects with the use. A use of a review carries no process.</dd>'+
+    '<dt>No use named</dt><dd>A normal result for a study of a deposition process. It means that the abstract, the introduction and the conclusion name no use for the films of the paper.</dd>'+
+    '<dt>Limits</dt><dd>The readers saw the start of each paper, its conclusion and up to 12 lines with a word about a use, not the full text. A use that the paper names only in its results can be missing, and a use marked as proposed can be tested in a part that the reader did not see.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,"").split("?")[0], layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(h==="records"){CUR=null;renderRecords();layout.classList.add("has-sheet");p=true;}
+  else if(h==="processes"){CUR=null;renderProcs();layout.classList.add("has-sheet");p=true;}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","farea","fev","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("applications_data.json").then(function(r){if(!r.ok)throw new Error("applications_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);});
+  build();
+  var have={};ALLR.forEach(function(r){have[r.a.a]=1;});
+  AN.filter(function(a){return have[a];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el("farea").appendChild(o);});
+  el("scope").textContent=D.stats.records+" uses of the films of "+D.stats.with_use+" ALD and MLD papers, in "+D.stats.areas+" application areas, each with the words of the paper.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The application data (applications_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>

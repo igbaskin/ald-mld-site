@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD Raman Data</title>
+<meta name="description" content="Raman data of ALD and MLD films read from the literature: bands with their assignments, each with its quotation. One sheet per paper, with the processes of the paper, their bulk analogues and links to the other data pages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the Raman sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the FTIR, XPS, reaction-scheme and recipe sheets: cool neutrals, one teal
+   accent, Plex Sans and Mono. The bands of a sample are drawn as lines on a Raman-shift axis that runs
+   from 0 to 3600 cm-1, as Raman spectra are printed. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+/* analysis */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+td .bar{height:8px;max-width:120px;margin-top:3px}
+td .bar i{background:var(--accent)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart text.lb{font:12px var(--sans);fill:var(--ink)}
+svg.chart .ax{stroke:var(--line);stroke-width:1}
+svg.chart .ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+svg.chart .wh{stroke:var(--mute);stroke-width:1}
+svg.chart .box{stroke:var(--accent);stroke-width:7;stroke-linecap:butt}
+svg.chart .med{stroke:var(--ink);stroke-width:2}
+svg.chart .pt{fill:var(--accent)}
+svg.chart .l-air{stroke:var(--warn);fill:var(--warn)}
+svg.chart .l-vac{stroke:var(--accent);fill:var(--accent)}
+svg.chart .l-oth{stroke:var(--mute);fill:var(--mute)}
+svg.chart .ln{stroke-width:1.5;fill:none;opacity:.85}
+.k-air{background:var(--warn)} .k-vac{background:var(--accent)} .k-oth{background:var(--mute)}
+svg.chart .q0{fill:var(--accent);stroke:var(--accent)} svg.chart .q1{fill:var(--warn);stroke:var(--warn)} svg.chart .q2{fill:var(--mute);stroke:var(--mute)}
+svg.chart circle{stroke:none} svg.chart polyline.ln{fill:none}
+svg.chart .xm line{stroke:var(--mute);stroke-width:1.5}
+.lgs{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lg i.q0{background:var(--accent)} .lg i.q1{background:var(--warn)} .lg i.q2{background:var(--mute)}
+.lg .xk{font-weight:400;font-size:14px;line-height:1}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* a stick spectrum on a Raman-shift axis, and the band state */
+svg.spec{display:block;width:100%;height:auto;max-width:760px;margin:6px 0 2px}
+svg.spec .ax{stroke:var(--line);stroke-width:1}
+svg.spec .zero{stroke:var(--line2);stroke-width:1}
+svg.spec text{font:10px var(--mono);fill:var(--mute)}
+svg.spec .b{stroke-width:2}
+svg.spec .b.axis{stroke-dasharray:3 2}
+svg.spec .rg{opacity:.22;stroke:none}
+.s-present{stroke:var(--accent);fill:var(--accent)} .s-gained{stroke:var(--ok);fill:var(--ok)} .s-lost{stroke:var(--bad);fill:var(--bad)}
+.s-absent{stroke:var(--mute);fill:var(--mute)} .s-shifted{stroke:var(--warn);fill:var(--warn)}
+svg.spec .b.s-absent{stroke-dasharray:1 3}
+.ch{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap;border:1px solid var(--line);color:var(--ink2)}
+.ch.gained{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.ch.lost{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.ch.shifted{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.ch.absent{border-style:dashed;color:var(--mute)}
+.k-present{background:var(--accent)} .k-gained{background:var(--ok)} .k-lost{background:var(--bad)} .k-absent{background:var(--mute)} .k-shifted{background:var(--warn)}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD Raman Data</h1>
+    <p class="scope" id="scope">Raman data read from ALD and MLD papers: bands with the name that each paper gives, each with its quotation.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, reactant, film or band name</label>
+        <input id="q" type="search" placeholder="for example alucone, G band, anatase" autocomplete="off">
+        <div class="row">
+          <select id="fstate" aria-label="Papers with a sample in this state"><option value="">Any state</option></select>
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">With data</option>
+            <option value="">All papers read</option>
+            <option value="dg">Names the D or G band of carbon</option>
+            <option value="ov">Has derived values</option>
+            <option value="absent">States a band as absent</option>
+            <option value="ref">Has a spectrum of a substrate or reference</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the Raman data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-24 from database/raman_reading in the ald-mld project. Raman-shift axes run from 0 to 3600 cm<sup>-1</sup>, as spectra are printed.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, REG=null, AX=3600;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var XPS="xps.html", FTIR="ftir.html", XRD="xrd.html";
+/* the page "ALD and MLD Substrate Data": substrates and their preparation, one sheet per paper */
+var SUBSTRATES="substrates.html"; var APPLICATIONS="applications.html";
+var SRC={"text":["text","c-text","stands in a sentence"],"table":["table","c-table","stands in a table"],
+  "figure label":["figure label","c-label","printed inside a figure"],"read from axis":["read from axis","c-axis","read from the axis of a figure, approximate"]};
+var CH=["present","gained","lost","absent","shifted"];
+var CHT={present:"The band is in the spectrum",gained:"The paper states that the band appears or grows in this state",
+  lost:"The paper states that the band disappears or becomes weaker in this state",
+  absent:"The paper states that the band is not there",shifted:"The paper states that the band moved"};
+/* regions of the Raman shift, with the bands that most often lie there in these papers */
+var REGIONS=[["below 400","lattice modes of oxides and sulfides, metal-sulfur and metal-oxygen modes",0,400],
+  ["400 to 1000","lattice modes of oxides, the silicon line at 520, ring deformations",400,1000],
+  ["1000 to 1250","C-C and C-O stretching, ring breathing, C-H bending",1000,1250],
+  ["1250 to 1450","D band of carbon, C-H bending, C-N stretching",1250,1450],
+  ["1450 to 1700","G band of carbon, C=C and ring stretching",1450,1700],
+  ["1700 to 2400","C=O, triple and cumulated bonds",1700,2400],
+  ["above 2400","2D band of carbon and other overtones, C-H and O-H stretching",2400,9000]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function fmt(x,d){if(x==null||x==="")return "";var v=+x;if(isNaN(v))return String(x);return (d==null?String(+v.toFixed(2)):v.toFixed(d));}
+function srcTag(s){var x=SRC[s];return '<span class="src'+(s==="read from axis"?' axis':'')+'" title="'+esc(x?x[2]:"")+'">'+esc(x?x[0]:(s||""))+'</span>';}
+function chTag(c){return '<span class="ch '+esc(c||"")+'" title="'+esc(CHT[c]||"")+'">'+esc(c||"")+'</span>';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+function wn(b){return b.w==null?'<span class="src" title="The paper names this band without printing its position">no number</span>':(b.lo!=null?fmt(b.lo)+'&ndash;'+fmt(b.hi):fmt(b.w));}
+function isDG(a){return /(^|[^a-z0-9])(d|g)[ -]?(band|peak|mode)|^[dg]$|\bd and g\b/i.test(a||"");}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no,p.ins.model];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.ms.forEach(function(m){t.push(m.s,m.st,m.tr,m.subs,m.te);m.bd.forEach(function(x){t.push(x.as);});m.ov.forEach(function(x){t.push(x.n);});});
+  return t.join(" ").toLowerCase();
+}
+function counts(p){var n={bd:0,ov:0,dg:0,absent:0,ref:0};p.ms.forEach(function(m){n.bd+=m.bd.length;n.ov+=m.ov.length;if(m.st==="reference material"||m.st==="bare substrate")n.ref++;
+  m.bd.forEach(function(b){if(isDG(b.as))n.dg++;if(b.ch==="absent")n.absent++;});});return n;}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   A measurement belongs to the classes of its own processes; a measurement without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function measOK(p,m){
+  var own=p.pr.filter(function(x){return m.pc.indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+/* in the open paper, grey the processes that are not of the chosen class */
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+/* take the choice from the URL parameter "class" */
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+/* write behind each choice the number of papers that it holds under the search and the other filters */
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+/* the tables of the right panel follow the selector too: their own search field draws them again */
+function classChanged(){
+  renderList();markProcs();
+  var s=el("lq")||el("sq");
+  if(s)s.dispatchEvent(new Event("input"));
+}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fs=el("fstate").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ms.length)return false;
+    if(fh&&fh!=="data"&&!p._n[fh])return false;
+    if(fs&&!p.ms.some(function(m){return m.st===fs;}))return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var hash=location.hash.replace(/^#/,"");
+  var h='<a class="rec ov" href="#overview"'+((CUR||hash==="analysis")?'':' aria-current="true"')+'><span class="nm">Overview and regions</span></a>';
+  if(D.analysis)h+='<a class="rec ov" href="#analysis"'+(hash==="analysis"?' aria-current="true"':'')+'><span class="nm">Analysis of all papers</span></a>';
+  h+=rows.map(function(p){
+    var n=p._n, sub=p.ms.length?(p.ms.length+' measurement'+(p.ms.length>1?'s':'')+' &middot; '+n.bd+' bands'+(n.ov?' &middot; '+n.ov+' derived values':''))
+      :(p.rev?'review, no measurement of its own':'no Raman band of its own');
+    return '<a class="rec'+(p.ms.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+sub+'</div></a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+/* a stick spectrum: one line for each band, on a Raman-shift axis from 0 to 3600 cm-1 */
+function spectrum(bands){
+  var v=bands.filter(function(b){return b.w!=null;});
+  if(!v.length)return '';
+  var W=760,H=92,L=10,R=10,zero=46,top=12,bot=70, x=function(w){w=Math.max(0,Math.min(AX,w));return L+w/AX*(W-L-R);};
+  var h='<line class="zero" x1="'+L+'" x2="'+(W-R)+'" y1="'+zero+'" y2="'+zero+'"/><line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="76" y2="76"/>';
+  for(var t=0;t<=AX;t+=400){h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="76" y2="80"/><text x="'+x(t)+'" y="90" text-anchor="'+(t===0?'start':t===AX?'end':'middle')+'">'+t+'</text>';}
+  var label=[];
+  v.forEach(function(b){
+    var down=b.ch==="lost", y2=down?bot:top, cls='s-'+(b.ch||"present");
+    var tip=esc((b.lo!=null?fmt(b.lo)+" to "+fmt(b.hi):fmt(b.w))+" cm-1"+(b.as?", "+b.as:"")+", "+(b.ch||""));
+    if(b.lo!=null){var x0=x(b.lo), x1=x(b.hi);h+='<rect class="rg '+cls+'" x="'+x0.toFixed(1)+'" y="'+Math.min(zero,y2)+'" width="'+Math.max(2,x1-x0).toFixed(1)+'" height="'+Math.abs(y2-zero)+'"><title>'+tip+'</title></rect>';}
+    h+='<line class="b '+cls+(b.src==="read from axis"?' axis':'')+'" x1="'+x(b.w).toFixed(1)+'" x2="'+x(b.w).toFixed(1)+'" y1="'+zero+'" y2="'+y2+'"><title>'+tip+'</title></line>';
+    label.push(fmt(b.w)+" "+(b.ch||""));
+  });
+  return '<svg class="spec" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("Bands in cm-1: "+label.join("; "))+'">'+h+'</svg>';
+}
+function quoteList(rows,name){
+  var seen={}, h="";
+  rows.forEach(function(r){if(!r.q)return;var k=r.q;if(seen[k]){seen[k].push(name(r));return;}seen[k]=[name(r)];seen[k].src=r.src;});
+  Object.keys(seen).forEach(function(k){h+='<li><b>'+esc(seen[k].join(", "))+'</b> '+srcTag(seen[k].src)+'<blockquote>'+esc(k)+'</blockquote></li>';});
+  return h?'<details><summary>Quotations</summary><ul class="q">'+h+'</ul></details>':'';
+}
+function also(r){return r.af&&r.af.length?' <span class="src" title="The paper prints this value once for several samples">also '+esc(r.af.join(", "))+'</span>':'';}
+function bandTable(m){
+  var fw=m.bd.some(function(b){return b.fw!=null;});
+  var rows=m.bd.slice().sort(function(a,c){return (a.w==null?1e9:a.w)-(c.w==null?1e9:c.w);}).map(function(b){
+    return '<tr><td class="n">'+wn(b)+'</td>'+(fw?'<td class="n">'+(b.fw!=null?fmt(b.fw):'')+'</td>':'')+'<td class="as">'+esc(b.as||"")+also(b)+'</td><td>'+chTag(b.ch)+'</td><td>'+srcTag(b.src)+'</td></tr>';
+  }).join("");
+  return '<div class="tw"><table><thead><tr><th class="n">Raman shift, cm<sup>-1</sup></th>'+(fw?'<th class="n">Width, cm<sup>-1</sup></th>':'')+'<th>Band name as the paper gives it</th><th>Band is</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function others(m){
+  if(!m.ov.length)return '';
+  var r=m.ov.map(function(x){return '<tr><td class="as">'+esc(x.n||"")+also(x)+'</td><td class="n">'+esc(typeof x.v==="number"?fmt(x.v):(x.v||""))+'</td><td>'+esc(x.u||"")+'</td><td>'+srcTag(x.src)+'</td></tr>';}).join("");
+  return '<h4>Values derived from the spectrum <span>('+m.ov.length+')</span></h4><div class="tw"><table><thead><tr><th>Quantity</th><th class="n">Value</th><th>Unit</th><th>Source</th></tr></thead><tbody>'+r+'</tbody></table></div>'+quoteList(m.ov,function(x){return x.n;});
+}
+function measurement(m,p){
+  var cond=[];
+  if(m.T!=null)cond.push(fmt(m.T)+' &deg;C');
+  if(m.cy!=null)cond.push(fmt(m.cy)+' cycles');
+  if(m.th!=null)cond.push(fmt(m.th)+' nm');
+  var h='<article class="meas" id="'+esc(p.k+"-"+m.id)+'"><div class="hd"><span class="id">'+esc(m.id)+'</span>'+
+    '<span class="chip state">'+esc(m.st||"state not given")+'</span>'+
+    (m.ex!=null?'<span class="chip" title="Laser wavelength">laser '+fmt(m.ex)+' nm</span>':'')+
+    (m.te&&m.te!=="Raman"?'<span class="chip" title="The signal is enhanced by a metal nanostructure or a tip">'+esc(m.te)+'</span>':'')+
+    (m.is?'<span class="chip state" title="Measured during a treatment, without taking the sample out">in situ</span>':'')+
+    cond.map(function(c){return '<span class="chip k">'+c+'</span>';}).join("")+m.pc.map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("")+'</div>'+
+    '<div class="desc">'+esc(m.s||"")+'</div>';
+  var sub=[];
+  if(m.tr)sub.push(esc(m.tr));
+  if(m.subs)sub.push('on '+esc(m.subs));
+  if(m.loc)sub.push(esc(m.loc));
+  if(sub.length)h+='<div class="sub">'+sub.join(' &middot; ')+'</div>';
+  if(m.bd.length)h+='<h4>Bands <span>('+m.bd.length+')</span></h4>'+spectrum(m.bd)+bandTable(m)+quoteList(m.bd,function(x){return x.w!=null?fmt(x.w):(x.as||"band");});
+  h+=others(m);
+  if(!m.bd.length&&!m.ov.length)h+='<p class="note">The bands of this sample are stored with another measurement of the paper (see &ldquo;also&rdquo; there).</p>';
+  return h+'</article>';
+}
+function instrument(p){
+  var i=p.ins, kv='';
+  [["model","Spectrometer"],["ex","Laser wavelength, nm"],["power","Laser power"],["obj","Objective"],["grating","Grating"],["spot","Laser spot"],["cal","Calibration"]]
+    .forEach(function(x){if(i[x[0]])kv+='<dt>'+x[1]+'</dt><dd>'+esc(i[x[0]])+'</dd>';});
+  if(!kv)return '<section><h3>Instrument</h3><p class="note" style="margin:0">The paper does not describe the Raman instrument.</p></section>';
+  if(!i.ex&&!p.ms.some(function(m){return m.ex!=null;}))kv+='<dt>Laser wavelength</dt><dd><span class="chip warn">not stated</span></dd>';
+  return '<section><h3>Instrument</h3><dl class="kv" style="margin:0">'+kv+'</dl>'+(i.q?'<details><summary>Quotation</summary><blockquote style="margin-top:6px">'+esc(i.q)+'</blockquote></details>':'')+'</section>';
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes
+   of a paper. A process holds its elements in el; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of processes; the HIER_MAX with most processes are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var n=p._n;
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips">'+(p.rev?'<span class="chip">review</span>':'')+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    (p.ftir?'<a class="chip" href="'+FTIR+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">FTIR sheet of this paper</a>':'')+
+    (p.xps?'<a class="chip" href="'+XPS+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">XPS sheet of this paper</a>':'')+
+    (p.xrd?'<a class="chip" href="'+XRD+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">XRD sheet of this paper</a>':'')+
+    (p.app?'<a class="chip" href="'+APPLICATIONS+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Application sheet of this paper</a>':'')+
+    (p.ell?'<a class="chip" href="ellipsometry.html#p-'+esc(p.k)+'" target="_blank" rel="noopener">Ellipsometry sheet of this paper</a>':'')+
+    (p.xrr?'<a class="chip" href="xrr.html#p-'+esc(p.k)+'" target="_blank" rel="noopener">XRR sheet of this paper</a>':'')+
+    (p.sub?'<a class="chip" href="'+SUBSTRATES+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Substrate sheet of this paper</a>':'')+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ms.length?p.ms.length+' measurement'+(p.ms.length>1?'s':'')+': '+n.bd+' bands'+(n.ov?', '+n.ov+' derived values':'')+'.':'No Raman band of its own is stored for this paper.')+'</p></header>'+
+    (p.ms.length?instrument(p):'')+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>What the paper offers, and what was left out</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    (p.ms.length?'<section><h3>Measurements</h3><div class="legend" style="margin:0 0 10px">'+CH.map(function(c){return '<span><i class="k-'+c+'"></i>'+c+'</span>';}).join("")+
+      '<span>lines that point down: lost</span><span>dashed line: read from a figure axis</span></div>'+p.ms.map(function(m){return measurement(m,p);}).join("")+'</section>':'')+'</div>';
+}
+
+/* all bands of one region of the Raman shift, over all papers */
+function buildRegions(){
+  var all=[];
+  D.papers.forEach(function(p){p.ms.forEach(function(m){m.bd.forEach(function(b){if(b.w!=null)all.push({w:b.w,lo:b.lo,hi:b.hi,fw:b.fw,as:b.as,ch:b.ch,src:b.src,p:p,m:m});});});});
+  all.sort(function(a,c){return a.w-c.w;});
+  REG=REGIONS.map(function(r,i){
+    var rows=all.filter(function(x){return x.w>=r[2]&&x.w<r[3];}), papers={};
+    rows.forEach(function(x){papers[x.p.k]=1;});
+    return {name:r[0],groups:r[1],lo:r[2],hi:Math.min(AX,r[3]),slug:"r"+i,rows:rows,papers:Object.keys(papers).length};
+  });
+  REG.all=all;
+}
+function tickStep(span){return span<=250?25:span<=600?50:span<=1300?100:span<=2500?200:400;}
+function hist(lo,hi,rows,bw,label){
+  var W=900,H=190,Lp=34,Rp=10,base=160, nb=Math.round((hi-lo)/bw), bins=[];
+  for(var i=0;i<nb;i++)bins.push(0);
+  rows.forEach(function(r){var k=Math.floor((r.w-lo)/bw);if(k>=nb)k=nb-1;if(k<0)k=0;bins[k]++;});
+  var mx=Math.max.apply(null,bins)||1, x=function(e){return Lp+(e-lo)/(hi-lo)*(W-Lp-Rp);}, h="";
+  bins.forEach(function(c,k){if(!c)return;var w=(W-Lp-Rp)/nb, x0=Lp+k*w, hh=c/mx*(base-14);
+    h+='<rect x="'+(x0+.5).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+Math.max(1,w-1).toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+esc(fmt(lo+k*bw)+" to "+fmt(lo+(k+1)*bw)+" cm-1: "+c+" band"+(c>1?"s":""))+'</title></rect>';});
+  h+='<line class="ax" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+base+'" y2="'+base+'"/>';
+  var st=tickStep(hi-lo);
+  for(var t=Math.ceil(lo/st)*st;t<=hi;t+=st)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+4)+'"/><text x="'+x(t)+'" y="'+(base+17)+'" text-anchor="middle">'+t+'</text>';
+  h+='<text x="'+(Lp-6)+'" y="18" text-anchor="end">'+mx+'</text><text x="'+(Lp-6)+'" y="'+base+'" text-anchor="end">0</text>';
+  h+='<text x="'+(W-Rp)+'" y="'+(H-2)+'" text-anchor="end">Raman shift, cm-1 (bin '+bw+' cm-1)</text>';
+  return '<div class="tw"><svg class="hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+h+'</svg></div>';
+}
+function mini(L){
+  var span=L.hi-L.lo, h="";
+  L.rows.forEach(function(r){var x=2+(Math.max(L.lo,Math.min(L.hi,r.w))-L.lo)/span*216;h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="2" y2="14"/>';});
+  return '<svg class="mini" viewBox="0 0 220 16" role="img" aria-label="'+esc("Positions between "+L.lo+" and "+L.hi+" cm-1")+'">'+h+'</svg>';
+}
+function renderRegionBody(L){
+  var q=el("lq").value.trim().toLowerCase(), exact=el("lexact").checked, fc=el("lch").value;
+  var rows=L.rows.filter(function(r){
+    if(!measOK(r.p,r.m))return false;
+    if(exact&&r.src==="read from axis")return false;
+    if(fc&&r.ch!==fc)return false;
+    return !q||((r.as||"")+" "+r.p.sn+" "+(r.m.st||"")+" "+(r.m.tr||"")+" "+(r.p.pr[0]&&r.p.pr[0].fi||"")).toLowerCase().indexOf(q)>=0;
+  });
+  var shown=rows.slice(0,600);
+  var tr=shown.map(function(r){
+    return '<tr><td class="n">'+wn(r)+'</td><td class="as">'+esc(r.as||"")+'</td><td>'+chTag(r.ch)+'</td><td><a href="#p-'+esc(r.p.k)+'">'+esc(r.p.sn)+'</a> <span class="src">'+esc(r.m.id)+'</span></td><td>'+
+      esc(r.m.st||"")+'</td><td class="n">'+(r.m.ex!=null?fmt(r.m.ex):'')+'</td><td>'+srcTag(r.src)+'</td></tr>';
+  }).join("");
+  var span=L.hi-L.lo;
+  el("lbody").innerHTML='<p class="count" aria-live="polite">'+rows.length+' of '+L.rows.length+' bands'+(rows.length>shown.length?'; the table shows the first '+shown.length+', narrow the filter to see the others':'')+'</p>'+
+    (rows.length?hist(L.lo,L.hi,rows,span<=300?5:span<=1000?10:20,"Number of bands by Raman shift"):'')+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th class="n">Raman shift, cm<sup>-1</sup></th><th>Band name as the paper gives it</th><th>Band is</th><th>Paper</th><th>State of the sample</th><th class="n">Laser, nm</th><th>Source</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderRegion(L){
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><div class="chips"><a class="chip" href="#overview">all regions</a></div>'+
+    '<h2>Bands '+esc(L.name)+' cm<sup>-1</sup> of all papers</h2><p class="lede">'+L.rows.length+' bands with a position, from '+L.papers+' papers. Bands that most often lie in this region in these papers: '+esc(L.groups)+'. '+
+    'The band name in the table is the wording of each paper. The position of some bands, above all the D band of carbon, depends on the laser wavelength.</p></header>'+
+    '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="lq" class="count">Filter by band name, paper, film, state or treatment</label>'+
+    '<input id="lq" type="search" placeholder="for example G band, anatase, annealed, 600" autocomplete="off">'+
+    '<div class="row"><select id="lch" aria-label="Bands with this state"><option value="">Any band state</option>'+CH.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select></div>'+
+    '<label style="font-size:13px"><input id="lexact" type="checkbox"> Printed values only (leave out values read from a figure axis)</label></div>'+
+    '<div id="lbody" style="margin-top:12px"></div></section></div>';
+  ["lq","lch","lexact"].forEach(function(id){el(id).addEventListener("input",function(){renderRegionBody(L);});});
+  renderRegionBody(L);
+}
+function chipsOf(o,order,unit){return (order||Object.keys(o).sort(function(a,b){return o[b]-o[a];})).map(function(k){return '<span class="chip">'+esc(k)+(unit||"")+': '+(o[k]||0)+'</span>';}).join("");}
+function renderOverview(){
+  var st=D.stats, src=st.source, tot=st.bands;
+  var parts=["text","table","figure label","read from axis"];
+  var stack=parts.map(function(k){var n=src[k]||0;return n?'<i class="'+SRC[k][1]+'" style="width:'+(100*n/tot)+'%" title="'+esc(SRC[k][0]+": "+n)+'"></i>':'';}).join("");
+  var leg=parts.map(function(k){return '<span><i class="'+SRC[k][1]+'"></i>'+esc(SRC[k][0])+' '+(src[k]||0)+' ('+Math.round(100*(src[k]||0)/tot)+' %)</span>';}).join("");
+  var cstack=CH.map(function(k){var n=st.change[k]||0;return n?'<i class="k-'+k+'" style="width:'+(100*n/tot)+'%" title="'+esc(k+": "+n)+'"></i>':'';}).join("");
+  var cleg=CH.map(function(k){return '<span><i class="k-'+k+'"></i>'+k+' '+(st.change[k]||0)+'</span>';}).join("");
+  var rg=REG.map(function(L){
+    return '<tr><td class="mono"><a href="#region-'+L.slug+'">'+esc(L.name)+'</a></td><td class="as">'+esc(L.groups)+'</td><td class="n">'+L.rows.length+'</td><td class="n">'+L.papers+'</td><td>'+mini(L)+'</td></tr>';
+  }).join("");
+  var big=st.largest;
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">Reader agents read what each paper reports from its own Raman measurements: the instrument settings, each spectrum (one sample in one state), the bands with the name that the paper gives, whether a band is present, absent, gained or lost, and values that the paper derives from the spectra. Every band carries the words of the paper that hold it, and a script checked that these words stand in the paper. Choose a paper at the left, or a region below to see its bands from all papers.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers with data</div><div class="v">'+st.with_data+'</div><div class="s">of '+st.papers+' read; '+st.reviews+' are reviews</div></div>'+
+    '<div class="tile"><div class="k">Measurements</div><div class="v">'+st.measurements+'</div><div class="s">one sample in one state</div></div>'+
+    '<div class="tile"><div class="k">Bands</div><div class="v">'+tot+'</div><div class="s">'+st.no_wn+' named without a position</div></div>'+
+    '<div class="tile"><div class="k">Derived values</div><div class="v">'+st.other+'</div><div class="s">band ratios, widths, crystallite sizes</div></div></div>'+
+    (big&&big.ms>0.15*st.measurements?'<p class="note">One paper, <a href="#p-'+esc(big.k)+'">'+esc(big.sn)+'</a>, gives '+big.ms+' of the '+st.measurements+' measurements and '+big.ov+' of the '+st.other+' derived values. Count papers, not rows, when the data are summed.</p>':'')+'</header>'+
+    '<section><h3>Where the bands lie</h3>'+hist(0,AX,REG.all,20,"Number of bands of all papers by Raman shift")+
+    '<p class="note">All bands with a position, from all papers. The two highest groups are the D band (near 1350 cm<sup>-1</sup>) and the G band (near 1590 cm<sup>-1</sup>) of carbon, which appear when a hybrid film is heated without oxygen.</p></section>'+
+    '<section><h3>Regions</h3><p class="note" style="margin:0 0 8px">The regions are cut by the Raman shift only. The bands named beside a region are those that most often lie there in these papers; the name of each band is the one of its paper.</p>'+
+    '<div class="tw"><table><thead><tr><th>Region, cm<sup>-1</sup></th><th>Bands that most often lie there</th><th class="n">Bands</th><th class="n">Papers</th><th>Positions</th></tr></thead><tbody>'+rg+'</tbody></table></div></section>'+
+    '<section><h3>What the papers say about a band</h3><div class="stack" role="img" aria-label="Share of bands by state">'+cstack+'</div><div class="legend">'+cleg+'</div>'+
+    '<p class="note">Present: the band is in the spectrum. Absent: the paper states that the band is not there, for example no D or G band before heating, or no band of a crystalline oxide. Gained and lost: the band appears or disappears in a treatment. Shifted: the paper states that the band moved.</p></section>'+
+    '<section><h3>Where the band positions stand</h3><div class="stack" role="img" aria-label="Share of bands by source">'+stack+'</div><div class="legend">'+leg+'</div>'+
+    '<p class="note">Text, table and figure label are numbers that the paper prints. A position read from the axis of a figure is approximate (5 to 20 cm<sup>-1</sup>). It is marked in every table and drawn as a dashed line.</p></section>'+
+    '<section><h3>Laser wavelength, by number of papers</h3><div class="chips">'+chipsOf(st.laser,null," nm")+'<span class="chip warn">not stated: '+(st.with_data-st.laser_papers)+'</span></div>'+
+    '<p class="note">'+st.laser_papers+' of the '+st.with_data+' papers with data state the laser wavelength. The position of the D band of carbon and the ratio of the D and G bands depend on it, so compare these values only between measurements with the same laser.</p>'+
+    '<h3 style="margin-top:16px">State of the samples</h3><div class="chips">'+chipsOf(st.state)+'</div></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Stick spectrum</dt><dd>One line for each band, on a Raman-shift axis from 0 to 3600 cm<sup>-1</sup>. A line that points down is a band that is lost in this state. A shaded bar is a range that the paper prints; the line stands in its middle. The lines show positions only, not intensities.</dd>'+
+    '<dt>no number</dt><dd>The paper names the band without printing its position.</dd>'+
+    '<dt>also M2, M3</dt><dd>The paper prints the band once for several samples; it is stored with the first of them.</dd>'+
+    '<dt>Derived values</dt><dd>Numbers that the paper takes from the spectrum, most often the intensity ratio of the D band to the G band of carbon. They stand under the bands of the measurement.</dd>'+
+    '<dt>Not stored</dt><dd>Infrared bands, photoluminescence bands, computed spectra, values quoted from other papers, spectra reprinted in reviews, and spectra that a paper shows without any position or band name.</dd></dl></section></div>';
+}
+/* the analysis of all papers (database/analysis/raman_analysis.py) */
+function laserClass(ex){return ex===514||ex===532?"q0":ex===633?"q1":"q2";}
+function plink(k,sn){return '<a href="#p-'+esc(k)+'">'+esc(sn)+'</a>';}
+function cross(x,y,t){return '<g class="xm"><line x1="'+(x-4)+'" y1="'+(y-4)+'" x2="'+(x+4)+'" y2="'+(y+4)+'"/><line x1="'+(x-4)+'" y1="'+(y+4)+'" x2="'+(x+4)+'" y2="'+(y-4)+'"/><title>'+esc(t)+'</title></g>';}
+function posChart(rows,points){
+  var W=680,L=170,R=14,top=8,rh=78,H=top+rows.length*rh+44,span=40,x=function(d){d=Math.max(-span,Math.min(span,d));return L+(d+span)/(2*span)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  for(var t=-40;t<=40;t+=10)h+='<line class="'+(t===0?'ref':'ax')+'" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+(t>0?"+":"")+t+'</text>';
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2, seen={};
+    h+='<text class="lb" x="0" y="'+(y-1)+'">'+esc(r.band)+' band</text><text x="0" y="'+(y+12)+'">median '+fmt(r.median,0)+' cm-1, '+r.papers+' papers</text>';
+    points.filter(function(p){return p.b===r.band;}).sort(function(p,q){return laserClass(p.ex)<laserClass(q.ex)?-1:1;}).forEach(function(p){
+      var key=Math.round(p.v/2), k=seen[key]||0; seen[key]=k+1;
+      var off=Math.max(-34,Math.min(34,(k%2?1:-1)*Math.ceil(k/2)*4.5));
+      h+='<circle class="'+laserClass(p.ex)+'" cx="'+x(p.v-r.median).toFixed(1)+'" cy="'+(y+off)+'" r="3" opacity=".85"><title>'+esc(p.sn+": "+fmt(p.v,0)+" cm-1, "+(p.ex?p.ex+" nm laser":"laser not stated"))+'</title></circle>';
+    });
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">distance from the median of the band, cm-1; one point per paper</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:520px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Position of the D band and of the G band in each paper, as the distance from the median of the band">'+h+'</svg></div>'+
+    '<p class="lgs"><span class="lg"><i class="q0"></i>green laser (514 or 532 nm)</span><span class="lg"><i class="q1"></i>red laser (633 nm)</span><span class="lg"><i class="q2"></i>another laser, or not stated</span></p>';
+}
+function onsetChart(rows){
+  var W=680,L=170,R=14,top=8,rh=20,H=top+rows.length*rh+44,lo=0,hi=1200,x=function(v){return L+(v-lo)/(hi-lo)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  for(var t=0;t<=1200;t+=200)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+t+'</text>';
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2;
+    h+='<text class="lb" x="0" y="'+(y+4)+'">'+esc(r.sn)+'</text>';
+    if(r.asdep==="absent")h+=cross(x(25),y,r.sn+": no D or G band in the as-deposited film");
+    r.abs.forEach(function(t){if(t<r.T)h+=cross(x(t),y,r.sn+": no D or G band after "+t+" C");});
+    h+='<circle class="q0" cx="'+x(r.T).toFixed(1)+'" cy="'+y+'" r="4"><title>'+esc(r.sn+": D or G band after "+r.T+" C")+'</title></circle>';
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">temperature, C; the as-deposited film is drawn at 25</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:480px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Lowest heating temperature at which each paper reports the D or G band, heating without oxygen">'+h+'</svg></div>'+
+    '<p class="lgs"><span class="lg"><i class="q0"></i>lowest heating temperature with the D or G band</span><span class="lg"><b class="xk">&times;</b>the paper states that the bands are absent</span></p>';
+}
+function ratioChart(series){
+  var W=680,H=290,L=44,R=14,top=10,bot=44,x0=250,x1=850,y0=0.5,y1=1.1,x=function(v){return L+(v-x0)/(x1-x0)*(W-L-R);},y=function(v){return top+(y1-v)/(y1-y0)*(H-top-bot);},h="",t;
+  for(t=300;t<=800;t+=100)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+(H-bot)+'"/><text x="'+x(t)+'" y="'+(H-bot+14)+'" text-anchor="middle">'+t+'</text>';
+  for(t=5;t<=11;t++)h+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t/10).toFixed(1)+'" y2="'+y(t/10).toFixed(1)+'"/><text x="'+(L-6)+'" y="'+(y(t/10)+4).toFixed(1)+'" text-anchor="end">'+(t/10).toFixed(1)+'</text>';
+  series.forEach(function(s,i){
+    var c="q"+i;
+    h+='<polyline class="ln '+c+'" points="'+s.temperatures.map(function(T,j){return x(T).toFixed(1)+","+y(s.ratios[j]).toFixed(1);}).join(" ")+'"/>';
+    s.temperatures.forEach(function(T,j){h+='<circle class="'+c+'" cx="'+x(T).toFixed(1)+'" cy="'+y(s.ratios[j]).toFixed(1)+'" r="3.5"><title>'+esc(s.short_name+": "+s.ratios[j]+" after "+T+" C")+'</title></circle>';});
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">heating temperature, C (across); intensity ratio of the D band to the G band (up)</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:480px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Intensity ratio of the D band to the G band against the heating temperature, one line per paper">'+h+'</svg></div>'+
+    '<p class="lgs">'+series.map(function(s,i){return '<span class="lg"><i class="q'+i+'"></i>'+esc(s.short_name)+'</span>';}).join("")+'</p>';
+}
+function pv(p){return p==null?'':(p<0.0001?'&lt; 0.0001':p<0.01?fmt(p,4).replace(/0+$/,""):fmt(p,2));}
+function renderAnalysis(){
+  var A=D.analysis, r=A.res, a=r.A, n=a["papers with data"], b=r.B, c=r.C, d=r.D, e=r.E;
+  var rowsA=[["spectrometer named","the spectrometer"],["laser wavelength stated","the laser wavelength"],["laser power stated","the laser power"],["objective stated","the objective"],
+    ["calibration stated","how the Raman shift was calibrated"]].map(function(x){
+    var v=a[x[0]];return '<tr><td>'+x[1]+'</td><td class="n">'+v+' of '+n+'</td><td class="n">'+Math.round(100*v/n)+' %</td><td style="width:40%"><div class="bar" style="max-width:260px"><i style="width:'+(100*v/n)+'%"></i></div></td></tr>';}).join("");
+  var ls=a["laser wavelength by paper (nm)"], lasers=Object.keys(ls).sort(function(p,q){return ls[q]-ls[p];}).map(function(k){return '<span class="chip">'+esc(k)+' nm: '+ls[k]+(ls[k]>1?' papers':' paper')+'</span>';}).join("");
+  var nDG=a["papers that name the D or G band"], nDGl=a["of these, laser wavelength stated"];
+  var P=b.positions.filter(function(x){return x.values==="all values";}), Pp=b.positions.filter(function(x){return x.values==="printed values only";});
+  var bD=P.filter(function(x){return x.band==="D";})[0], bG=P.filter(function(x){return x.band==="G";})[0];
+  var rowsB=P.map(function(x){return '<tr><td>'+x.band+' band</td><td class="n">'+x.papers+'</td><td class="n">'+fmt(x.median,0)+'</td><td class="n">'+fmt(x.q1,0)+' to '+fmt(x.q3,0)+'</td><td class="n">'+fmt(x.min,0)+' to '+fmt(x.max,0)+'</td><td class="n">'+fmt(x.sd,0)+'</td></tr>';}).join("");
+  var rowsL=["D","G"].map(function(band){
+    var g=b["by laser"].filter(function(x){return x.band===band;}), cell=function(x){return x?fmt(x.median,0)+' cm<sup>-1</sup> ('+x.papers+' papers, '+fmt(x.min,0)+' to '+fmt(x.max,0)+')':'';};
+    return '<tr><td>'+band+' band</td><td>'+cell(g.filter(function(x){return x.laser==="514 or 532 nm";})[0])+'</td><td>'+cell(g.filter(function(x){return x.laser==="633 nm";})[0])+'</td><td class="n">'+pv(b[band+" band, green against red laser, Mann-Whitney p"])+'</td></tr>';}).join("");
+  var redD=b["by laser"].filter(function(x){return x.band==="D"&&x.laser==="633 nm";})[0];
+  var noox=c["by gas"].filter(function(x){return x.gas.indexOf("vacuum")===0;})[0], ci=noox.ci;
+  var heat=A.heating.filter(function(x){return x.gas.indexOf("vacuum")===0&&x.T!=null;}).sort(function(p,q){return p.T-q.T||(p.sn<q.sn?-1:1);});
+  var air=A.heating.filter(function(x){return x.gas.indexOf("air")===0;}), lowest=heat.filter(function(x){return x.T===noox.min;});
+  var ser=d.series, rf=d["ratio at the highest temperature against the lowest: rises / falls"], one=d["heated films, one value per paper"];
+  var rowsD=ser.map(function(s){return '<tr><td>'+plink(s.paper,s.short_name)+'</td><td>'+s.temperatures.map(function(t){return fmt(t,0);}).join(", ")+'</td><td>'+s.ratios.join(", ")+'</td></tr>';}).join("");
+  var ph=e.phases.filter(function(x){return x["lowest heating temperature with the phase"]!=null&&x.phase.indexOf("not named")<0;}).sort(function(p,q){return q.papers-p.papers;});
+  var names={"anatase":"Anatase (TiO2)","rutile":"Rutile (TiO2)"};
+  var rowsE=ph.map(function(x){return '<tr><td>'+esc(names[x.phase]||x.phase)+'</td><td class="n">'+x.papers+'</td><td class="n">'+x["present after heating (papers)"]+'</td><td class="n">'+x["stated as absent (papers)"]+'</td><td class="n">'+fmt(x["lowest heating temperature with the phase"],0)+'</td></tr>';}).join("");
+  var an=ph.filter(function(x){return x.phase==="anatase";})[0], ru=ph.filter(function(x){return x.phase==="rutile";})[0];
+  var nsup=e["as-deposited films without a carbon support: papers"];
+  el("sheet").innerHTML='<div class="doc an"><header><a class="back" href="#overview">&larr; All papers</a><h2>Analysis of all papers</h2>'+
+    '<p class="lede">Five questions put to the Raman data of '+n+' papers with data. In every part one paper counts once: its values are replaced by their median before a statistic is taken. The D band (near 1350 cm<sup>-1</sup>) and the G band (near 1590 cm<sup>-1</sup>) are the two Raman bands of carbon with sp2 bonds. They appear when a hybrid film is heated without oxygen and its organic part turns into carbon. '+nDG+' of the '+n+' papers name one of them, so most of the analysis is about these two bands. The script is database/analysis/raman_analysis.py; the full text is the section &ldquo;Analysis 11&rdquo; of database/analysis/README.md.</p></header>'+
+
+    '<section><h3>A. What the papers report about the measurement</h3><p class="find">A quarter of the papers do not state the laser wavelength, and only a quarter state the laser power.</p>'+
+    '<div class="tw"><table><thead><tr><th>The paper states</th><th class="n">Papers</th><th class="n">Share</th><th></th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
+    '<h4>Laser wavelength, where it is stated</h4><div class="chips">'+lasers+'</div>'+
+    '<p class="note">A paper can use more than one laser. Of the '+nDG+' papers that name the D or G band, only '+nDGl+' state the laser wavelength, although the position of the D band and the intensity ratio of the two bands depend on it. A strong laser can heat and change an organic film during the measurement, so the laser power matters too.</p></section>'+
+
+    '<section><h3>B. Positions of the D and G bands</h3><p class="find">The D band lies at '+fmt(bD.median,0)+' cm<sup>-1</sup> and the G band at '+fmt(bG.median,0)+' cm<sup>-1</sup>. From paper to paper the positions differ by '+fmt(bD.sd,0)+' and '+fmt(bG.sd,0)+' cm<sup>-1</sup> (standard deviation).</p>'+
+    posChart(P,A.dg_points)+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th>Band</th><th class="n">Papers</th><th class="n">Median, cm<sup>-1</sup></th><th class="n">Middle half of the papers</th><th class="n">Range, cm<sup>-1</sup></th><th class="n">Standard deviation between papers</th></tr></thead><tbody>'+rowsB+'</tbody></table></div>'+
+    '<p class="note">Bands that are present, with a single position (no printed range). Without the positions read from a figure axis ('+Pp[0].papers+' and '+Pp[1].papers+' papers) the medians are the same.</p>'+
+    '<h4>By laser</h4><div class="tw"><table><thead><tr><th>Band</th><th>Green laser (514 or 532 nm)</th><th>Red laser (633 nm)</th><th class="n">Mann-Whitney test p</th></tr></thead><tbody>'+rowsL+'</tbody></table></div>'+
+    '<p class="note">The D band is known to lie at a lower Raman shift with a red laser than with a green laser, and the G band is known not to move. The medians here have this direction ('+fmt(b["D band, green minus red laser, difference of medians"],0)+' cm<sup>-1</sup> lower for the D band), but with '+redD.papers+' papers for the red laser the difference is not resolved. '+b["D band, papers without a stated laser"]+' of the '+bD.papers+' papers with a D band position give no laser, so their positions cannot be compared at all.</p></section>'+
+
+    '<section><h3>C. The temperature at which the D and G bands appear</h3><p class="find">All '+noox["papers with the bands"]+' papers that heat a film without oxygen find the D and G bands. The lowest temperature at which a paper reports them has a median of '+fmt(noox["lowest temperature with the bands, median"],0)+' &deg;C. This is an upper limit of the temperature at which the bands appear.</p>'+
+    onsetChart(heat)+
+    '<p class="note">Heating in vacuum or in a gas without oxygen. The median is '+fmt(noox["lowest temperature with the bands, median"],0)+' &deg;C (95 % interval '+fmt(ci[0],0)+' to '+fmt(ci[1],0)+'), the range '+fmt(noox.min,0)+' to '+fmt(noox.max,0)+' &deg;C. The value is at 450 &deg;C or below in '+noox["papers at 450 C or below"]+' papers and at 600 &deg;C or below in '+noox["papers at 600 C or below"]+' papers. The lowest value, '+fmt(noox.min,0)+' &deg;C, is in '+lowest.map(function(x){return plink(x.k,x.sn);}).join(", ")+'.</p>'+
+    '<p class="note">Why this is an upper limit: no paper reports a heating temperature without the bands below its first temperature with them. In most papers the lowest value is simply the lowest temperature that was tried. The as-deposited film has no D or G band in the '+c["without oxygen: as-deposited film stated as without the bands"]+' papers that report it ('+c["without oxygen: as-deposited film with the bands"]+' paper reports a D band in the as-deposited film).</p>'+
+    '<p class="note">'+c["papers left out because the sample holds carbon before heating"]+' papers were left out, because the sample holds carbon before it is heated (graphene, carbon nanotubes, a carbon fibre support): its bands do not come from the film. The gas of each treatment was read from its description; &ldquo;calcined&rdquo; without a named gas was taken as air.'+(air.length?' Heating in air: '+air.map(function(x){return plink(x.k,x.sn);}).join(", ")+' states that the bands are absent.':'')+'</p></section>'+
+
+    '<section><h3>D. The intensity ratio of the D band to the G band</h3><p class="find">Only '+ser.length+' papers give the ratio at two or more heating temperatures. In all '+rf[0]+' it is higher at the highest temperature than at the lowest; this is an indication only.</p>'+
+    ratioChart(ser)+
+    '<div class="tw" style="margin-top:10px;max-width:640px"><table><thead><tr><th>Paper</th><th>Heating temperatures, &deg;C</th><th>Intensity ratio of the D band to the G band</th></tr></thead><tbody>'+rowsD+'</tbody></table></div>'+
+    '<p class="note">For carbon that forms from an organic film a rising ratio is the expected direction: the ratio rises while small sp2 clusters grow. Three papers are too few for a test (sign test p = '+pv(d["sign test p"])+'), and the values of Lee 2018 were read from a plot. '+d["papers with a D to G intensity ratio"]+' papers give the ratio at all, with '+d.values+' values; '+d["values of the largest paper"]+' of the values come from one paper (an electron-dose series on graphene, not a heated film). For heated films without a carbon support, '+one.papers+' papers give a ratio; one value per paper, the median is '+fmt(one.median,2)+' (from '+fmt(one.min,2)+' to '+fmt(one.max,2)+').</p></section>'+
+
+    '<section><h3>E. As-deposited films, and crystalline phases on heating</h3><p class="find">Anatase is the crystalline phase that is named most often ('+an.papers+' papers, from '+fmt(an["lowest heating temperature with the phase"],0)+' &deg;C on), then rutile ('+ru.papers+' papers, from '+fmt(ru["lowest heating temperature with the phase"],0)+' &deg;C on).</p>'+
+    '<div class="tw"><table><thead><tr><th>Phase</th><th class="n">Papers</th><th class="n">Present after heating</th><th class="n">Stated as absent</th><th class="n">Lowest heating temperature, &deg;C</th></tr></thead><tbody>'+rowsE+'</tbody></table></div>'+
+    '<p class="note">The columns count papers. The temperature is the lowest heating temperature after which a paper finds the phase. The phases other than anatase and rutile rest on one or two papers each.</p>'+
+    '<h4>As-deposited films</h4><p class="note" style="margin:0">'+e["papers with a Raman spectrum of an as-deposited film of a stored process"]+' papers give a Raman spectrum of an as-deposited film of a stored process. '+e["of these, papers that state a band as absent"]+' of them state that an expected band is absent. For the '+nsup+' papers whose sample holds no carbon support, '+e["of these, papers that state the D or G band as absent"]+' state that the D or G band is absent in the as-deposited film and '+e["of these, papers with the D or G band present"]+' report one of the bands.</p></section>'+
+
+    '<section><h3>Limits</h3><dl class="kv"><dt>Size</dt><dd>The data are small: '+n+' papers, and 3 to 20 papers for most questions. Parts C to E describe what the papers report; only part B has enough papers for a distribution.</dd>'+
+    '<dt>Band names</dt><dd>The names come from the wording of the papers. A paper that calls another band &ldquo;D band&rdquo; is counted as such.</dd>'+
+    '<dt>Treatments</dt><dd>The temperature and the gas of a treatment were taken from the reader&rsquo;s description of the treatment. The rows of part C were looked at one by one.</dd>'+
+    '<dt>Plots</dt><dd>Values that a paper shows only as a plot are not in the data. This leaves out most series of the intensity ratio against temperature.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null, lm=/^region-(.+)$/.exec(h), L=null;
+  if(lm)L=REG.filter(function(x){return x.slug===lm[1];})[0]||null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(L){CUR=null;renderRegion(L);layout.classList.add("has-sheet");}
+  else if(h==="analysis"&&D.analysis){CUR=null;renderAnalysis();layout.classList.add("has-sheet");p=true;}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p||L)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fstate","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("raman_data.json").then(function(r){if(!r.ok)throw new Error("raman_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);p._n=counts(p);});
+  buildRegions();
+  Object.keys(D.stats.state).sort(function(a,b){return D.stats.state[b]-D.stats.state[a];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el("fstate").appendChild(o);});
+  el("scope").textContent=D.stats.bands+" Raman bands from "+D.stats.with_data+" ALD and MLD papers, each with the name that the paper gives and its quotation.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The Raman data (raman_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

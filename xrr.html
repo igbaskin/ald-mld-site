@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD X-ray Reflectivity Data</title>
+<meta name="description" content="X-ray reflectivity (XRR) data of ALD and MLD films read from the literature: thickness, growth per cycle, density and roughness, each with its quotation. One sheet per paper, with the processes of the paper and links to the other data pages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the XRR sheet of the chosen paper at the right; on a phone
+   they take turns. Same family as the other data sheets (XPS, XRD, FTIR): cool neutrals, one teal accent,
+   Plex Sans and Mono. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+/* analysis */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+td .bar{height:8px;max-width:120px;margin-top:3px}
+td .bar i{background:var(--accent)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart text.lb{font:12px var(--sans);fill:var(--ink)}
+svg.chart .ax{stroke:var(--line);stroke-width:1}
+svg.chart .ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+svg.chart .wh{stroke:var(--mute);stroke-width:1}
+svg.chart .box{stroke:var(--accent);stroke-width:7;stroke-linecap:butt}
+svg.chart .med{stroke:var(--ink);stroke-width:2}
+svg.chart .pt{fill:var(--accent)}
+svg.chart .l-air{stroke:var(--warn);fill:var(--warn)}
+svg.chart .l-vac{stroke:var(--accent);fill:var(--accent)}
+svg.chart .l-oth{stroke:var(--mute);fill:var(--mute)}
+svg.chart .ln{stroke-width:1.5;fill:none;opacity:.85}
+.k-air{background:var(--warn)} .k-vac{background:var(--accent)} .k-oth{background:var(--mute)}
+svg.chart .q0{fill:var(--accent);stroke:var(--accent)} svg.chart .q1{fill:var(--warn);stroke:var(--warn)} svg.chart .q2{fill:var(--mute);stroke:var(--mute)}
+svg.chart circle{stroke:none} svg.chart polyline.ln{fill:none}
+svg.chart .xm line{stroke:var(--mute);stroke-width:1.5}
+.lgs{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lg i.q0{background:var(--accent)} .lg i.q1{background:var(--warn)} .lg i.q2{background:var(--mute)}
+.lg .xk{font-weight:400;font-size:14px;line-height:1}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* the way the reflectivity curve of a measurement was analysed */
+.chip.model{border-color:var(--e-si);color:var(--e-si)}
+td.q{white-space:nowrap}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD X-ray Reflectivity Data</h1>
+    <p class="scope" id="scope">X-ray reflectivity data read from ALD and MLD papers: thickness, growth per cycle, density and roughness, each with its quotation.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, reactant, film, instrument or quantity</label>
+        <input id="q" type="search" placeholder="for example alucone, density, Rigaku, superlattice" autocomplete="off">
+        <div class="row">
+          <select id="fstate" aria-label="Papers with a sample in this state"><option value="">Any state</option></select>
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">With data</option>
+            <option value="">All papers read</option>
+            <option value="dens">Has a density</option>
+            <option value="gpc">Has a growth per cycle</option>
+            <option value="rough">Has a roughness</option>
+            <option value="insitu">Has an in situ measurement</option>
+            <option value="model">Says how the curve was analysed</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the X-ray reflectivity data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-24 from database/xrr_reading in the ald-mld project. Only values that a paper prints are stored; no value was read from the axis of a figure.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, QV=null;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database). Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py). */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var ELLI="ellipsometry.html";
+var XPS="xps.html", FTIR="ftir.html", XRD="xrd.html", RAMAN="raman.html";
+var SUBSTRATES="substrates.html"; var APPLICATIONS="applications.html";
+var SRC={"text":["text","c-text","stands in a sentence"],"table":["table","c-table","stands in a table"],
+  "figure label":["figure label","c-label","printed inside a figure or in its caption"]};
+/* the quantities, in the order of the overview: name, what it is, slug, [histogram from, to, bin, unit].
+   A histogram uses the values in the standard unit of the quantity. */
+var QUANT=[["thickness","Thickness of the film, or of one layer of the fitted model","thickness",[0,200,5,"nm"]],
+  ["growth per cycle","Thickness divided by the number of cycles, or the slope of thickness against cycles","gpc",[0,0.6,0.01,"nm/cycle"]],
+  ["density","Mass density of the film or of one layer","dens",[0,12,0.25,"g/cm3"]],
+  ["electron density","Number of electrons per volume","edens",null],
+  ["scattering length density","Scattering length density of the film or of one layer","sld",null],
+  ["roughness","Roughness of the surface or of an interface","rough",[0,5,0.1,"nm"]],
+  ["critical angle","Critical angle of total reflection, as printed","angle",null],
+  ["period","Repeat distance of a multilayer or superlattice, or a layer distance from a Bragg peak of the curve","period",null],
+  ["thickness change","Change of the thickness in a treatment","change",null],
+  ["density change","Change of the density in a treatment","dchange",null],
+  ["nucleation delay","Number of cycles before the growth starts","delay",null],
+  ["other","Any other printed number from X-ray reflectivity","other",null]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function fmt(x,d){if(x==null||x==="")return "";var v=+x;if(isNaN(v))return String(x);return (d==null?String(+v.toFixed(4)):v.toFixed(d));}
+function srcTag(s){var x=SRC[s];return '<span class="src" title="'+esc(x?x[2]:"")+'">'+esc(x?x[0]:(s||""))+'</span>';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+function val(r){return r.v==null?'':(r.hi!=null?fmt(r.v)+'&ndash;'+fmt(r.hi):fmt(r.v));}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no,p.ins.model,p.ins.software];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.ms.forEach(function(m){t.push(m.s,m.st,m.tr,m.subs,m.te,m.mo,m.md);m.vs.forEach(function(x){t.push(x.qn,x.n,x.ly);});});
+  return t.join(" ").toLowerCase();
+}
+function counts(p){var n={vs:0,dens:0,gpc:0,rough:0,insitu:0,model:0};p.ms.forEach(function(m){n.vs+=m.vs.length;if(m.is)n.insitu++;
+  if(m.mo&&m.mo!=="not stated")n.model++;
+  m.vs.forEach(function(r){if(r.qn==="density")n.dens++;if(r.qn==="growth per cycle")n.gpc++;if(r.qn==="roughness")n.rough++;});});return n;}
+function std(r){return r.sv==null?'':(r.shi!=null?fmt(r.sv)+'&ndash;'+fmt(r.shi):fmt(r.sv))+' '+esc(r.su||"");}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   A measurement belongs to the classes of its own processes; a measurement without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function measOK(p,m){
+  var own=p.pr.filter(function(x){return m.pc.indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+function classChanged(){
+  renderList();markProcs();
+  var s=el("lq");
+  if(s)s.dispatchEvent(new Event("input"));
+}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fs=el("fstate").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ms.length)return false;
+    if(fh&&fh!=="data"&&!p._n[fh])return false;
+    if(fs&&!p.ms.some(function(m){return m.st===fs;}))return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var h='<a class="rec ov" href="#overview"'+(CUR?'':' aria-current="true"')+'><span class="nm">Overview and quantities</span></a>';
+  h+=rows.map(function(p){
+    var n=p._n, sub=p.ms.length?(p.ms.length+' measurement'+(p.ms.length>1?'s':'')+' &middot; '+n.vs+' value'+(n.vs>1?'s':''))
+      :(p.rev?'review, no measurement of its own':(p.ins.model?'instrument only, no printed value':'no XRR value of its own'));
+    return '<a class="rec'+(p.ms.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+sub+'</div></a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+function quoteList(rows,name){
+  var seen={}, h="";
+  rows.forEach(function(r){if(!r.q)return;var k=r.q;if(seen[k]){seen[k].push(name(r));return;}seen[k]=[name(r)];seen[k].src=r.src;});
+  Object.keys(seen).forEach(function(k){h+='<li><b>'+esc(seen[k].join(", "))+'</b> '+srcTag(seen[k].src)+'<blockquote>'+esc(k)+'</blockquote></li>';});
+  return h?'<details><summary>Quotations</summary><ul class="q">'+h+'</ul></details>':'';
+}
+function also(r){return r.af&&r.af.length?' <span class="src" title="The paper prints this value once for several samples">also '+esc(r.af.join(", "))+'</span>':'';}
+function valueTable(m){
+  var ly=m.vs.some(function(r){return r.ly;}), sv=m.vs.some(function(r){return r.sv!=null&&r.su!==r.u;});
+  var rows=m.vs.map(function(r){
+    return '<tr><td class="q">'+esc(r.qn||"")+'</td>'+(ly?'<td class="as">'+esc(r.ly||"")+'</td>':'')+'<td class="as">'+esc(r.n||"")+also(r)+'</td><td class="n">'+val(r)+'</td><td>'+esc(r.u||"")+'</td>'+
+      (sv?'<td class="n">'+(r.su!==r.u?std(r):'')+'</td>':'')+'<td>'+srcTag(r.src)+'</td></tr>';
+  }).join("");
+  return '<div class="tw"><table><thead><tr><th>Quantity</th>'+(ly?'<th>Layer or interface</th>':'')+'<th>In the words of the reading</th><th class="n">Value</th><th>Unit</th>'+(sv?'<th class="n">In the standard unit</th>':'')+'<th>Source</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function measurement(m,p){
+  var cond=[];
+  if(m.T!=null)cond.push(fmt(m.T)+' &deg;C');
+  if(m.cy!=null)cond.push(fmt(m.cy)+' cycles');
+  var h='<article class="meas" id="'+esc(p.k+"-"+m.id)+'"><div class="hd"><span class="id">'+esc(m.id)+'</span>'+
+    '<span class="chip state">'+esc(m.st||"state not given")+'</span>'+
+    (m.te&&m.te!=="X-ray reflectivity"?'<span class="chip" title="Source of the X-rays">'+esc(m.te)+'</span>':'')+
+    (m.is?'<span class="chip state" title="Measured inside the reactor during the deposition or a treatment">in situ</span>':'')+
+    (m.mo&&m.mo!=="not stated"?'<span class="chip model" title="How the values come from the reflectivity curve">'+esc(m.mo)+'</span>':'<span class="chip warn" title="The paper does not say how the values were taken from the reflectivity curve">analysis not stated</span>')+
+    cond.map(function(c){return '<span class="chip k">'+c+'</span>';}).join("")+m.pc.map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("")+'</div>'+
+    '<div class="desc">'+esc(m.s||"")+'</div>';
+  var sub=[];
+  if(m.md)sub.push('Model: '+esc(m.md));
+  if(m.tr)sub.push(esc(m.tr));
+  if(m.subs)sub.push('on '+esc(m.subs));
+  if(m.loc)sub.push(esc(m.loc));
+  if(sub.length)h+='<div class="sub">'+sub.join(' &middot; ')+'</div>';
+  if(m.vs.length)h+='<h4>Values <span>('+m.vs.length+')</span></h4>'+valueTable(m)+quoteList(m.vs,function(x){return (x.n||x.qn||"value")+" "+(x.hi!=null?fmt(x.v)+" to "+fmt(x.hi):fmt(x.v));});
+  else h+='<p class="note">The values of this sample are stored with another measurement of the paper (see &ldquo;also&rdquo; there).</p>';
+  return h+'</article>';
+}
+function instrument(p){
+  var i=p.ins, kv='';
+  [["model","Instrument"],["radiation","Radiation"],["wavelength","Wavelength, angstrom"],["software","Fit program"]]
+    .forEach(function(x){if(i[x[0]])kv+='<dt>'+x[1]+'</dt><dd>'+esc(i[x[0]])+'</dd>';});
+  if(!kv)return '<section><h3>Instrument</h3><p class="note" style="margin:0">The paper does not describe the instrument.</p></section>';
+  return '<section><h3>Instrument</h3><dl class="kv" style="margin:0">'+kv+'</dl>'+(i.q?'<details><summary>Quotation</summary><blockquote style="margin-top:6px">'+esc(i.q)+'</blockquote></details>':'')+'</section>';
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function sheetLink(on,url,k,name){return on&&url.indexOf("http")===0?'<a class="chip" href="'+url+'#p-'+esc(k)+'" target="_blank" rel="noopener">'+name+' sheet of this paper</a>':'';}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var n=p._n;
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips">'+(p.rev?'<span class="chip">review</span>':'')+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    sheetLink(p.xps,XPS,p.k,"XPS")+sheetLink(p.xrd,XRD,p.k,"XRD")+sheetLink(p.elli,ELLI,p.k,"Ellipsometry")+sheetLink(p.ftir,FTIR,p.k,"FTIR")+sheetLink(p.raman,RAMAN,p.k,"Raman")+
+    sheetLink(p.app,APPLICATIONS,p.k,"Application")+sheetLink(p.sub,SUBSTRATES,p.k,"Substrate")+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ms.length?p.ms.length+' measurement'+(p.ms.length>1?'s':'')+': '+n.vs+' value'+(n.vs>1?'s':'')+'.':'No XRR value of its own is stored for this paper.')+'</p></header>'+
+    ((p.ms.length||p.ins.model)?instrument(p):'')+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>What the paper offers, and what was left out</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    (p.ms.length?'<section><h3>Measurements</h3>'+p.ms.map(function(m){return measurement(m,p);}).join("")+'</section>':'')+'</div>';
+}
+
+/* all values of one quantity, over all papers */
+function buildQuantities(){
+  var by={};
+  D.papers.forEach(function(p){p.ms.forEach(function(m){m.vs.forEach(function(r){(by[r.qn]=by[r.qn]||[]).push({r:r,p:p,m:m});});});});
+  QV=QUANT.map(function(q){
+    var rows=by[q[0]]||[], papers={};
+    rows.forEach(function(x){papers[x.p.k]=1;});
+    var key=function(x){return x.r.sv!=null?x.r.sv:(x.r.v==null?1e99:x.r.v);};rows.sort(function(a,c){return key(a)-key(c);});
+    return {name:q[0],what:q[1],slug:q[2],hist:q[3],rows:rows,papers:Object.keys(papers).length};
+  });
+}
+function hist(H4,rows,label){
+  var lo=H4[0],hi=H4[1],bw=H4[2],unit=H4[3];
+  var W=900,H=190,Lp=34,Rp=10,base=160, nb=Math.round((hi-lo)/bw), bins=[], out=0;
+  for(var i=0;i<nb;i++)bins.push(0);
+  rows.forEach(function(x){var v=x.r.shi!=null?(x.r.sv+x.r.shi)/2:x.r.sv;if(v==null)return;if(v<lo||v>hi){out++;return;}
+    var k=Math.floor((v-lo)/bw);if(k>=nb)k=nb-1;bins[k]++;});
+  var mx=Math.max.apply(null,bins)||1, x=function(e){return Lp+(e-lo)/(hi-lo)*(W-Lp-Rp);}, h="";
+  bins.forEach(function(c,k){if(!c)return;var w=(W-Lp-Rp)/nb, x0=Lp+k*w, hh=c/mx*(base-14);
+    h+='<rect x="'+(x0+.5).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+Math.max(1,w-1).toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+esc(fmt(lo+k*bw)+" to "+fmt(lo+(k+1)*bw)+(unit?" "+unit:"")+": "+c+" value"+(c>1?"s":""))+'</title></rect>';});
+  h+='<line class="ax" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+base+'" y2="'+base+'"/>';
+  var st=(hi-lo)/10;
+  for(var t=lo;t<=hi+1e-9;t+=st)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+4)+'"/><text x="'+x(t)+'" y="'+(base+17)+'" text-anchor="middle">'+fmt(t)+'</text>';
+  h+='<text x="'+(Lp-6)+'" y="18" text-anchor="end">'+mx+'</text><text x="'+(Lp-6)+'" y="'+base+'" text-anchor="end">0</text>';
+  h+='<text x="'+(W-Rp)+'" y="'+(H-2)+'" text-anchor="end">'+esc(label)+(unit?", "+unit:"")+' (bin '+bw+')</text>';
+  return '<div class="tw"><svg class="hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("Number of values by "+label)+'">'+h+'</svg></div>'+
+    (out?'<p class="note">'+out+' value'+(out>1?'s lie':' lies')+' outside the axis and '+(out>1?'are':'is')+' not drawn.</p>':'');
+}
+function renderQuantityBody(L){
+  var q=el("lq").value.trim().toLowerCase(), fm=el("lmodel").value, fst=el("lstate").value, own=el("lown").checked;
+  var rows=L.rows.filter(function(x){
+    if(!measOK(x.p,x.m))return false;
+    if(fm&&x.m.mo!==fm)return false;
+    if(fst&&x.m.st!==fst)return false;
+    if(own&&!x.m.pc.length)return false;
+    return !q||((x.r.n||"")+" "+(x.r.ly||"")+" "+x.p.sn+" "+(x.m.s||"")+" "+(x.m.st||"")+" "+(x.m.tr||"")+" "+(x.r.u||"")+" "+x.m.pc.join(" ")+" "+(x.p.pr[0]&&x.p.pr[0].fi||"")).toLowerCase().indexOf(q)>=0;
+  });
+  var shown=rows.slice(0,600), ly=L.rows.some(function(x){return x.r.ly;}), sv=L.rows.some(function(x){return x.r.sv!=null;});
+  var nostd=rows.filter(function(x){return x.r.sv==null;}).length;
+  var tr=shown.map(function(x){
+    return '<tr>'+(sv?'<td class="n">'+std(x.r)+'</td>':'')+'<td class="n">'+val(x.r)+'</td><td>'+esc(x.r.u||"")+'</td>'+(ly?'<td class="as">'+esc(x.r.ly||"")+'</td>':'')+
+      '<td class="as">'+esc(x.m.s||"")+'</td><td>'+esc(x.m.st||"")+'</td><td class="n">'+(x.m.T!=null?fmt(x.m.T):'')+'</td><td class="n">'+(x.m.cy!=null?fmt(x.m.cy):'')+'</td><td>'+esc(x.m.mo&&x.m.mo!=="not stated"?x.m.mo:"")+'</td>'+
+      '<td><a href="#p-'+esc(x.p.k)+'">'+esc(x.p.sn)+'</a> <span class="src">'+esc(x.m.id)+'</span></td><td>'+srcTag(x.r.src)+'</td></tr>';
+  }).join("");
+  el("lbody").innerHTML='<p class="count" aria-live="polite">'+rows.length+' of '+L.rows.length+' values'+(rows.length>shown.length?'; the table shows the first '+shown.length+', narrow the filter to see the others':'')+'</p>'+
+    (L.hist&&rows.length?hist(L.hist,rows,L.name)+(nostd?'<p class="note">'+nostd+' value'+(nostd>1?'s have':' has')+' a unit that was not recognised and '+(nostd>1?'are':'is')+' not drawn.</p>':''):'')+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr>'+(sv?'<th class="n">In the standard unit</th>':'')+'<th class="n">Value as printed</th><th>Unit</th>'+(ly?'<th>Layer or interface</th>':'')+
+    '<th>Sample</th><th>State</th><th class="n">Deposition temperature, &deg;C</th><th class="n">Cycles</th><th>Analysis</th><th>Paper</th><th>Source</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function options(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a];}).map(function(k){return '<option>'+esc(k)+'</option>';}).join("");}
+function renderQuantity(L){
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><div class="chips"><a class="chip" href="#overview">all quantities</a></div>'+
+    '<h2>'+esc(L.name.charAt(0).toUpperCase()+L.name.slice(1))+': values of all papers</h2><p class="lede">'+L.rows.length+' values from '+L.papers+' papers. '+esc(L.what)+'. '+
+    'Where the printed unit was recognised, the first column holds the value in the standard unit of the quantity (nm, nm per cycle or g/cm3); the printed value and unit stand beside it. A value can hold for one layer of a fitted model: see the column &ldquo;Layer or interface&rdquo;. A sample without a stored process can be a bare substrate or a reference material.</p></header>'+
+    '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="lq" class="count">Filter by sample, film, paper, process code, state, treatment or unit</label>'+
+    '<input id="lq" type="search" placeholder="for example alucone, annealed, surface, interfacial" autocomplete="off">'+
+    '<div class="row"><select id="lmodel" aria-label="Values with this analysis of the curve"><option value="">Any analysis</option>'+options(D.stats.model)+'</select>'+
+    '<select id="lstate" aria-label="Values of samples in this state"><option value="">Any state</option>'+options(D.stats.state)+'</select></div>'+
+    '<label style="font-size:13px"><input id="lown" type="checkbox"> Only films of a stored process</label></div>'+
+    '<div id="lbody" style="margin-top:12px"></div></section></div>';
+  ["lq","lmodel","lstate","lown"].forEach(function(id){el(id).addEventListener("input",function(){renderQuantityBody(L);});});
+  renderQuantityBody(L);
+}
+function chipsOf(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a];}).map(function(k){return '<span class="chip">'+esc(k)+': '+(o[k]||0)+'</span>';}).join("");}
+function renderOverview(){
+  var st=D.stats, src=st.source, tot=st.values||1;
+  var parts=["text","table","figure label"];
+  var stack=parts.map(function(k){var n=src[k]||0;return n?'<i class="'+SRC[k][1]+'" style="width:'+(100*n/tot)+'%" title="'+esc(SRC[k][0]+": "+n)+'"></i>':'';}).join("");
+  var leg=parts.map(function(k){return '<span><i class="'+SRC[k][1]+'"></i>'+esc(SRC[k][0])+' '+(src[k]||0)+' ('+Math.round(100*(src[k]||0)/tot)+' %)</span>';}).join("");
+  var qt=QV.filter(function(L){return L.rows.length;}).map(function(L){
+    return '<tr><td><a href="#q-'+L.slug+'">'+esc(L.name)+'</a></td><td class="as">'+esc(L.what)+'</td><td class="n">'+L.rows.length+'</td><td class="n">'+L.papers+'</td></tr>';
+  }).join("");
+  var nL=QV.filter(function(L){return L.slug==="dens";})[0];
+  var big=st.largest;
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">X-ray reflectivity (XRR) measures the X-rays that a flat sample reflects at very small angles. The critical angle of total reflection gives the density of the film. The period of the oscillations of the curve (Kiessig fringes) gives the thickness. The fall of the intensity gives the roughness of the surface and of the interfaces. Most papers fit a model of layers to the measured curve. Reader agents read what each paper reports from its own XRR measurements: the instrument, each measured sample (one sample in one state) with the way the curve was analysed, and the values that the paper prints. Every value carries the words of the paper that hold it, and a script checked that these words stand in the paper. Choose a paper at the left, or a quantity below to see its values from all papers.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers with data</div><div class="v">'+st.with_data+'</div><div class="s">of '+st.papers+' read; '+st.reviews+' are reviews</div></div>'+
+    '<div class="tile"><div class="k">Measurements</div><div class="v">'+st.measurements+'</div><div class="s">one sample in one state; '+st.in_situ+' in situ</div></div>'+
+    '<div class="tile"><div class="k">Values</div><div class="v">'+st.values+'</div><div class="s">printed in a text, a table or a figure</div></div>'+
+    '<div class="tile"><div class="k">Papers that name the instrument</div><div class="v">'+st.instrument_papers+'</div><div class="s">'+st.model_papers+' papers say how the curve was analysed</div></div></div>'+
+    (big&&big.vs>0.15*st.values?'<p class="note">One paper, <a href="#p-'+esc(big.k)+'">'+esc(big.sn)+'</a>, gives '+big.vs+' of the '+st.values+' values. Count papers, not rows, when the data are summed.</p>':'')+'</header>'+
+    '<section><h3>Quantities</h3><p class="note" style="margin:0 0 8px">Open a quantity to see its values from all papers, with a filter.</p>'+
+    '<div class="tw"><table><thead><tr><th>Quantity</th><th>What it is</th><th class="n">Values</th><th class="n">Papers</th></tr></thead><tbody>'+qt+'</tbody></table></div></section>'+
+    (nL&&nL.rows.length?'<section><h3>Density of all samples</h3>'+hist(nL.hist,nL.rows,"density")+
+      '<p class="note">All printed mass densities in g/cm3. A printed range is drawn at its middle. Films, single layers of a fitted model, bare substrates and reference materials are together here; open the quantity to filter them. Organic and hybrid (MLD) films lie mostly below 2.5 g/cm3, oxides and nitrides above.</p></section>':'')+
+    '<section><h3>How the values come from the curve, by number of measurements</h3><div class="chips">'+chipsOf(st.model)+'</div>'+
+    '<p class="note">Fitted layer model: a computed curve of a model of layers was fitted to the measured curve; this gives thickness, density and roughness of each layer. Fringe period: the thickness comes from the distance between the fringes alone. Critical angle: the density comes from this angle alone. Bragg peaks: the period of a multilayer comes from the positions of its peaks. The density and the roughness of a thin film depend on the model, so compare values only with the analysis in view.</p>'+
+    '<h3 style="margin-top:16px">Source of the X-rays, by number of measurements</h3><div class="chips">'+chipsOf(st.technique)+'</div>'+
+    '<h3 style="margin-top:16px">State of the samples</h3><div class="chips">'+chipsOf(st.state)+'</div></section>'+
+    '<section><h3>Where the values stand</h3><div class="stack" role="img" aria-label="Share of values by source">'+stack+'</div><div class="legend">'+leg+'</div>'+
+    '<p class="note">All values are numbers that a paper prints. No value was read from the axis of a figure, so a series that a paper shows only as a plot (for example the density against the deposition temperature) is not here. The notes of a sheet name such plots.</p></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Measurement</dt><dd>One sample in one state: a film as deposited, the same film after annealing or after storage in air, a bare substrate. A multilayer is one measurement.</dd>'+
+    '<dt>Value</dt><dd>The number as printed, with its unit. A printed range is shown with its two ends. The value in the standard unit (nm, nm per cycle, g/cm3) stands beside it when the printed unit differs.</dd>'+
+    '<dt>Layer or interface</dt><dd>Empty when the value holds for the whole film. Otherwise the layer of the fitted model (for example an interfacial oxide), or the boundary that a roughness belongs to.</dd>'+
+    '<dt>also M2, M3</dt><dd>The paper prints the value once for several samples; it is stored with the first of them.</dd>'+
+    '<dt>Instrument only</dt><dd>The paper used X-ray reflectivity, most often for the film thickness, but prints no number from it. The sheet then holds the instrument and a note.</dd>'+
+    '<dt>Not stored</dt><dd>Values from other methods (ellipsometry, quartz crystal microbalance, electron microscopy, atomic force microscopy), values for which a paper with two thickness methods does not name the method, results of X-ray diffraction and of neutron reflectivity, the density of a bulk material given for comparison, values quoted from other papers, computed values, and values shown only as points of a plot.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null, lm=/^q-(.+)$/.exec(h), L=null;
+  if(lm)L=QV.filter(function(x){return x.slug===lm[1];})[0]||null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(L){CUR=null;renderQuantity(L);layout.classList.add("has-sheet");}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p||L)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fstate","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("xrr_data.json").then(function(r){if(!r.ok)throw new Error("xrr_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);p._n=counts(p);});
+  buildQuantities();
+  Object.keys(D.stats.state).sort(function(a,b){return D.stats.state[b]-D.stats.state[a];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el("fstate").appendChild(o);});
+  el("scope").textContent=D.stats.values+" printed X-ray reflectivity values from "+D.stats.with_data+" ALD and MLD papers: thickness, growth per cycle, density and roughness, each with its quotation.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The X-ray reflectivity data (xrr_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

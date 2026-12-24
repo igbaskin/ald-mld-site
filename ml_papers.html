@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Machine Learning in ALD and MLD Papers</title>
+<meta name="description" content="Machine learning in atomic layer deposition and molecular layer deposition papers: which papers use it, for what task, with which model, data and error, each answer with a quotation from the paper.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* One list of papers with filters. Same family as the application, XRD and XPS sheets: cool neutrals, one teal accent. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);margin:0;
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0;max-width:90ch}
+.tools{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:8px;margin:0 0 14px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 180px}
+.count{font-size:12px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 12px;min-width:0}
+.card h2{font-size:17px;line-height:1.3;font-weight:600;margin:0 0 2px}
+.card .ti{color:var(--ink2);font-size:13px;margin:0 0 8px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.use-main{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.chip.use-supporting{background:var(--soft);border-color:transparent;color:var(--accent)}
+.chip.use-mention_only,.chip.use-none{color:var(--mute)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+dl.f{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:13px}
+dl.f dt{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+dl.f dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:600px){dl.f{grid-template-columns:minmax(0,1fr)}dl.f dt{margin-top:6px}}
+.q{border-left:3px solid var(--line);margin:4px 0;padding:0 0 0 10px;color:var(--ink2);font-size:13px}
+.q b{font:500 11px var(--mono);color:var(--mute);margin-right:6px;text-transform:uppercase}
+.note{font-size:13px;color:var(--ink2);max-width:90ch;margin:8px 0 0}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>Machine Learning in ALD and MLD Papers</h1>
+    <p class="scope" id="scope">Which papers of the database use machine learning, for what task, with which model, data and error. Each answer has a quotation from the paper. In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.</p>
+  </div>
+  <div class="tools">
+    <label for="q" class="count">Search by paper, task, model or any word of an answer</label>
+    <input id="q" type="search" placeholder="for example neural network, potential, precursor, GPC" autocomplete="off">
+    <div class="row">
+      <select id="fuse" aria-label="Use of machine learning in the paper">
+        <option value="ms">Main or supporting use</option>
+        <option value="main">Main topic of the paper</option>
+        <option value="supporting">A smaller part of the paper</option>
+        <option value="mention_only">Only mentioned</option>
+        <option value="none">Term has another meaning</option>
+        <option value="all">All papers read</option>
+      </select>
+      <select id="ftask" aria-label="Task of the model"><option value="">Any task</option></select>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="list"><div class="loading">Loading the readings&hellip;</div></div>
+  <p class="note">The readings come from the text of each paper only. Readers did not check them against the PDF. A paper with
+  &ldquo;Only mentioned&rdquo; names machine learning in the introduction, an outlook or a reference. A paper with &ldquo;Term has another
+  meaning&rdquo; matched the keyword by chance (for example a copyright notice, a funding line or brain networks). Many papers with a
+  main or supporting use are about devices, steel or lubricants, where ALD or MLD only made the device or film.</p>
+  <p class="foot" id="foot">Built 2026-12-24 from database/ml_reading in the ald-mld project.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null;
+var USE={main:"Main topic",supporting:"Smaller part",mention_only:"Only mentioned","none":"Other meaning"};
+var TASK={predict_growth:"Predict growth",predict_film_property:"Predict a film property",optimise_process:"Optimise a process",
+  select_reactant:"Select a reactant",process_monitoring:"Process monitoring",interatomic_potential:"Interatomic potential",
+  image_or_spectrum_analysis:"Image or spectrum analysis",literature_mining:"Literature mining",review_of_ml:"Review of ML",other:"Other"};
+var FIELDS=[["tt","Task"],["mo","Model"],["in","Input"],["tg","Target"],["n","Data size"],["src","Data source"],["er","Reported error"],
+  ["va","Test of the model"],["ne","New experiment confirms"],["cs","Code or data shared"]];
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function haystack(p){var s=[p.sn,p.ti,p.task,p.mo,p.tt,p.in,p.tg,p.no,p.er,p.va];for(var k in p.q)s.push(p.q[k]);return s.join(" ").toLowerCase();}
+function card(p){
+  var h='<article class="card"><h2>'+(p.doi?'<a href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">'+esc(p.sn)+'</a>':esc(p.sn))+'</h2>';
+  if(p.ti)h+='<p class="ti">'+esc(p.ti)+'</p>';
+  h+='<div class="chips"><span class="chip use-'+esc(p.use)+'">'+esc(USE[p.use]||p.use)+'</span>';
+  if(p.task)h+='<span class="chip">'+esc(TASK[p.task]||p.task)+'</span>';
+  if(p.kd)h+='<span class="chip">'+esc(p.kd)+'</span>';
+  if(p.ne==="no")h+='<span class="chip warn">No new experiment confirms the model</span>';
+  h+='</div>';
+  var rows="";
+  FIELDS.forEach(function(f){if(p[f[0]])rows+='<dt>'+f[1]+'</dt><dd>'+esc(p[f[0]])+'</dd>';});
+  if(rows)h+='<dl class="f">'+rows+'</dl>';
+  var qs="";
+  for(var t in p.q)qs+='<div class="q"><b>'+esc(t)+'</b>&ldquo;'+esc(p.q[t])+'&rdquo;</div>';
+  if(qs)h+='<div style="margin-top:8px">'+qs+'</div>';
+  if(p.no)h+='<p class="note">'+esc(p.no)+'</p>';
+  return h+'</article>';
+}
+function render(){
+  var q=el("q").value.trim().toLowerCase(), u=el("fuse").value, t=el("ftask").value, out=[], n=0;
+  D.papers.forEach(function(p){
+    if(u==="ms"?(p.use!=="main"&&p.use!=="supporting"):(u!=="all"&&p.use!==u))return;
+    if(t&&p.task!==t)return;
+    if(q&&q.split(/\s+/).some(function(w){return haystack(p).indexOf(w)<0;}))return;
+    n++;out.push(card(p));
+  });
+  el("list").innerHTML=out.join("")||'<div class="loading">No paper matches.</div>';
+  el("count").textContent=n+" of "+D.papers.length+" papers shown";
+}
+function start(d){
+  D=d;
+  var S=d.stats, chips="";
+  ["main","supporting","mention_only","none"].forEach(function(k){if(S.uses[k])chips+='<span class="chip use-'+k+'">'+USE[k]+': '+S.uses[k]+'</span>';});
+  el("stats").innerHTML=chips;
+  var sel=el("ftask"), ks=Object.keys(S.tasks).sort(function(a,b){return S.tasks[b]-S.tasks[a];});
+  ks.forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=(TASK[k]||k)+" ("+S.tasks[k]+")";sel.appendChild(o);});
+  ["q","fuse","ftask"].forEach(function(i){el(i).addEventListener(i==="q"?"input":"change",render);});
+  render();
+}
+fetch("ml_data.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(start)
+  .catch(function(e){el("list").innerHTML='<div class="loading">The data file ml_data.json could not be loaded ('+esc(e.message)+').</div>';});
+})();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>

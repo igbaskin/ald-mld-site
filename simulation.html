@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Simulation of ALD and MLD in the Literature</title>
+<meta name="description" content="What the papers on atomic and molecular layer deposition calculate: method, system, numbers, and whether the result is compared with a measurement. 210 papers read, each value with its quotation.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* One long page: summary, method map, comparison with measurements, the models of this database,
+   then a filterable list of all studies. Same family as the Raman, FTIR and XPS pages. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --b1:#0b6a83; --b2:#5aa7ba; --b3:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --b1:#4cc3de; --b2:#2f7f92; --b3:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --b1:#4cc3de; --b2:#2f7f92; --b3:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);margin:0;
+  padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+h2{font-size:18px;font-weight:600;margin:0 0 6px}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px}
+p{margin:0 0 8px;max-width:85ch;overflow-wrap:anywhere}   /* a long file path must not widen the page */
+.lede{color:var(--ink2);max-width:85ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 16px;min-width:0}
+@media (max-width:700px){.panel{padding:14px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+.tile{border:1px solid var(--line2);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font:600 22px var(--mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--ink2)}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;margin:10px 0 0;max-width:85ch}
+.warnbox b{font-weight:600}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:13px}
+th,td{padding:5px 10px 5px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:12px}
+table.map th.col{writing-mode:vertical-rl;transform:rotate(180deg);height:215px;white-space:nowrap;padding:4px 2px;text-align:left;vertical-align:bottom}
+table.map td.n{text-align:center;padding:0;min-width:34px}
+table.map td.n button{width:100%;height:30px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:12.5px var(--mono);cursor:pointer}
+table.map td.n button:hover{outline:2px solid var(--accent)}
+table.map td.n button.on{outline:2px solid var(--accent)}
+table.map td.tot,table.map th.tot{font-weight:600;font-family:var(--mono);text-align:right;padding-left:12px}
+table.map tr.rowlabel td:first-child,table.map td.rl{white-space:nowrap;padding-right:14px}
+/* bars */
+.bars{display:grid;gap:5px;max-width:760px}
+.brow{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px}
+.brow .bar{height:14px;background:var(--line2);border-radius:4px;overflow:hidden}
+.brow .bar i{display:block;height:100%;background:var(--b1)}
+.brow .nn{font:12.5px var(--mono);text-align:right}
+.brow button{all:unset;cursor:pointer;color:var(--accent);text-align:left;overflow-wrap:anywhere}
+.brow button:hover{text-decoration:underline}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media (max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+/* filters and cards */
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{flex:1 1 240px}
+select{flex:0 1 210px}
+button.reset{font:inherit;font-size:13px;color:var(--accent);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.count{font-size:12.5px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 10px;min-width:0}
+.card .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.card .who{font-weight:600}
+.card .q{margin:6px 0 2px;max-width:90ch}
+.card .sy{font-size:13px;color:var(--ink2);max-width:90ch}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.m{border-color:var(--accent);color:var(--accent)}
+.chip.ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.chip.bad{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+details{margin:8px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:2px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere;font-size:12.5px}
+td.v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.more{display:block;margin:10px auto 0;font:inherit;font-size:13px;color:var(--accent);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 16px;cursor:pointer}
+ul.plain{margin:6px 0;padding-left:20px;max-width:85ch}
+ul.plain li{margin:3px 0}
+.loading{padding:20px;color:var(--mute)}
+.foot{font-size:12px;color:var(--mute);margin-top:16px}
+</style>
+<div class="wrap">
+<p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+<p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+<h1>Computer Simulation of ALD and MLD in the Literature</h1>
+<p class="lede">What the papers on atomic layer deposition (ALD) and molecular layer deposition (MLD) calculate: the method, the system, the numbers they print, and whether they compare the result with a measurement. Every value has its quotation from the paper. In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.</p>
+<div id="app"><div class="loading">Loading simulation_data.json ...</div></div>
+<p class="foot">Built 2026-12-23. Source: the readings in database/sim_reading (rules in BRIEF.md). A paper was read if its main text names a computational method at least 3 times; papers with fewer mentions were not read. The papers stored up to 20 December 2026 were counted (1,859 main texts); papers added later are not read yet. Data file: simulation_data.json.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+"use strict";
+var D=null, F={m:"",t:"",c:"",q:"",s:"",shown:40};
+var TOPICS=["electronic structure or spectrum","surface reaction pathway","reaction barrier or rate","film structure","precursor adsorption","mechanical properties or stress","ion or electron transport","interface or battery chemistry","thermodynamics of a reaction","selectivity or inhibitor","growth per cycle or steric limit","reactor transport or dose","other"];
+var QG={growth:"growth per cycle or thickness",spectrum:"a spectrum or band gap",transport:"conduction, diffusion or a barrier",mechanical:"stress or mechanical property",other:"something else"};
+var KIND={"same paper, own measurement":"own measurement of the same paper","literature value":"value from the literature","none, only stated as expected":"only stated as expected"};
+var AG={agrees:"agrees",partly:"partly agrees",disagrees:"disagrees","not stated":"agreement not stated"};
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(v){if(v==null)return "";var a=Math.abs(v);if(a!==0&&(a<0.001||a>=100000))return v.toExponential(2);return String(Math.round(v*10000)/10000);}
+function all(){var o=[];D.papers.forEach(function(p){p.st.forEach(function(s){o.push({p:p,s:s});});});return o;}
+function count(list,f){var c={};list.forEach(function(x){var k=f(x);c[k]=(c[k]||0)+1;});return c;}
+function sorted(c){return Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1);});}
+function bars(c,keys,label,key){
+  var mx=Math.max.apply(null,keys.map(function(k){return c[k];}));
+  return '<div class="bars">'+keys.map(function(k){
+    return '<div class="brow"><span>'+(key?'<button type="button" data-f="'+key+'" data-v="'+esc(k)+'">'+esc(label(k))+'</button>':esc(label(k)))+'</span><span class="bar"><i style="width:'+(100*c[k]/mx).toFixed(1)+'%"></i></span><span class="nn">'+c[k]+'</span></div>';}).join("")+'</div>';
+}
+function summary(){
+  var L=all(), np=D.papers.length, rev=D.papers.filter(function(p){return p.rev;}).length;
+  var own=D.papers.filter(function(p){return p.st.length;}).length, nres=0, link=0, sw=0, own2=0;
+  L.forEach(function(x){nres+=x.s.res.length; if(x.s.pc.length)link++; if(x.s.sw)sw++;});
+  var cmp=L.filter(function(x){return x.s.cmp;}), agr=cmp.filter(function(x){return x.s.cmp.ag==="agrees";}).length;
+  var stated=cmp.filter(function(x){return x.s.cmp.ag!=="not stated";}).length;
+  var atoms=L.filter(function(x){return x.s.sc==="atoms";}).length;
+  var gp=L.filter(function(x){return x.s.tp==="growth per cycle or steric limit";}).length;
+  var h='<div class="panel"><h2>Summary</h2><p>'+np+' papers were read. '+own+' of them report calculations of their own ('+L.length+' studies, '+nres+' numerical results). The other '+(np-own)+' name a method only in passing or quote it from other papers; '+rev+' of these are reviews.</p>';
+  h+='<div class="tiles"><div class="tile"><b>'+atoms+' of '+L.length+'</b><span>studies work at the scale of atoms</span></div>';
+  h+='<div class="tile"><b>'+gp+'</b><span>studies are about growth per cycle or a steric limit</span></div>';
+  h+='<div class="tile"><b>'+cmp.length+' of '+L.length+'</b><span>studies state a comparison with a measurement or a literature value</span></div>';
+  h+='<div class="tile"><b>'+agr+' of '+stated+'</b><span>of these comparisons end with "agrees", as the authors say</span></div></div>';
+  h+='<div class="warnbox"><b>How to read the agreement.</b> The authors compare their own calculation with their own measurement, and then report agreement in most cases. The comparison is often about a trend or a spectrum, not about a number. This is not a measure of how reliable a method is.</div></div>';
+  return h;
+}
+function methodMap(){
+  var L=all(), mc=count(L,function(x){return x.s.mc;}), ms=sorted(mc);
+  var cell={}; L.forEach(function(x){var k=x.s.mc+"|"+x.s.tp;cell[k]=(cell[k]||0)+1;});
+  var tc=count(L,function(x){return x.s.tp;});
+  var h='<div class="panel"><h2>Method map</h2><p>Each cell counts studies of one method (row) on one topic (column). Click a cell to list them below. Periodic DFT and DFT of a molecule or cluster are the usual methods. DFT means density functional theory, a quantum-chemical calculation of energies and structures.</p><div class="tw"><table class="map"><thead><tr><th></th>';
+  TOPICS.forEach(function(t){h+='<th class="col">'+esc(t)+'</th>';});
+  h+='<th class="tot">all</th></tr></thead><tbody>';
+  ms.forEach(function(m){
+    h+='<tr><td class="rl">'+esc(m)+'</td>';
+    TOPICS.forEach(function(t){var n=cell[m+"|"+t]||0;
+      var a=n?Math.min(.85,.12+.7*n/30):0;
+      h+='<td class="n">'+(n?'<button type="button" data-m="'+esc(m)+'" data-t="'+esc(t)+'" style="background:rgba(11,106,131,'+a.toFixed(2)+');color:'+(a>.45?'#fff':'inherit')+'">'+n+'</button>':'')+'</td>';});
+    h+='<td class="tot">'+mc[m]+'</td></tr>';});
+  h+='<tr><td class="rl"><b>all</b></td>';
+  TOPICS.forEach(function(t){h+='<td class="tot">'+(tc[t]||0)+'</td>';});
+  h+='<td class="tot">'+L.length+'</td></tr></tbody></table></div>';
+  var sc=count(L,function(x){return x.s.sc;});
+  h+='<h3>Scale</h3><p>'+sorted(sc).map(function(k){return esc(k)+': '+sc[k];}).join("; ")+'. "atoms" means that the model holds atoms of a surface, a molecule or a small cell; "film or feature" means a continuum model of a film or a structure; "reactor" means a gas flow model.</p></div>';
+  return h;
+}
+function compare(){
+  var L=all(), cmp=L.filter(function(x){return x.s.cmp;}), none=L.length-cmp.length;
+  var kc=count(cmp,function(x){return x.s.cmp.kind;}), ac=count(cmp,function(x){return x.s.cmp.ag;});
+  var qc=count(cmp.filter(function(x){return x.s.cmp.kind==="same paper, own measurement";}),function(x){return x.s.cmp.qg;});
+  var kk=sorted(kc), kl=function(k){return KIND[k]||k;}; kc["no comparison"]=none; kk.push("no comparison");
+  var h='<div class="panel"><h2>Comparison with a measurement</h2><div class="two"><div><h3>What the study is compared with</h3>'+bars(kc,kk,kl)+'</div><div><h3>What the authors conclude</h3>'+bars(ac,sorted(ac),function(k){return AG[k]||k;})+'</div></div>';
+  h+='<h3>The measured quantity, for the studies that use their own measurement ('+cmp.filter(function(x){return x.s.cmp.kind==="same paper, own measurement";}).length+')</h3>'+bars(qc,sorted(qc),function(k){return QG[k]||k;});
+  h+='<p style="margin-top:8px">The groups are a rough sort of the reader\'s words by key words. The reader\'s own wording is shown on each study below.</p></div>';
+  return h;
+}
+function ownModels(){
+  var gp=all().filter(function(x){return x.s.tp==="growth per cycle or steric limit";});
+  var h='<div class="panel"><h2>Where the simulations of this database stand</h2>';
+  h+='<p>The growth simulations of this database (page <a href="growth.html">growth.html</a>) work at another level than most of the papers above. They start from the stored reaction schemes and build the film as a graph of bonded atoms, one cycle after another. The first level has no distances, angles or rates. A second level adds three-dimensional coordinates, with and without relaxation.</p>';
+  h+='<ul class="plain"><li>The chemistry of each step is supported by spectra. In situ infrared spectra agree with the simulated groups gained and lost in 96 of 109 statements (88 %), and none is in the opposite direction.</li>';
+  h+='<li>The amounts are not supported. The rank order of growth per cycle has a correlation of +0.03 for 248 processes at the first level, and +0.27 for 245 processes with coordinates and without relaxation.</li>';
+  h+='<li>Of the '+all().length+' studies here, only '+gp.length+' are about growth per cycle or a steric limit. Most papers calculate the energy of a reaction step on a small model, not the growth of a film.</li></ul>';
+  h+='<p><button type="button" class="reset" data-f="t" data-v="growth per cycle or steric limit">List the '+gp.length+' studies on growth per cycle or a steric limit</button></p>';
+  h+='<p class="lede">Numbers of the database simulations are from database/scheme_reading/GROWTH_SIM_REPORT.md (5 December 2026).</p></div>';
+  return h;
+}
+function filtersHtml(){
+  var L=all(), mc=sorted(count(L,function(x){return x.s.mc;}));
+  var h='<div class="panel"><h2>All studies</h2><div class="tools"><input type="search" id="fq" placeholder="Search paper, system, software, question" aria-label="Search">';
+  h+='<select id="fm" aria-label="Method"><option value="">All methods</option>'+mc.map(function(k){return '<option>'+esc(k)+'</option>';}).join("")+'</select>';
+  h+='<select id="ft" aria-label="Topic"><option value="">All topics</option>'+TOPICS.map(function(k){return '<option>'+esc(k)+'</option>';}).join("")+'</select>';
+  h+='<select id="fc" aria-label="Comparison"><option value="">Any comparison</option><option value="own">own measurement</option><option value="lit">literature value</option><option value="none">no comparison</option><option value="agrees">agrees</option><option value="partly">partly agrees</option><option value="disagrees">disagrees</option></select>';
+  h+='<select id="fs" aria-label="Software"><option value="">Any software state</option><option value="yes">software named</option><option value="no">software not named</option></select>';
+  h+='<button type="button" class="reset" id="fr">Reset</button><span class="count" id="fn"></span></div><div id="list"></div></div>';
+  return h;
+}
+function match(x){
+  var s=x.s,p=x.p,c=s.cmp;
+  if(F.m&&s.mc!==F.m)return false;
+  if(F.t&&s.tp!==F.t)return false;
+  if(F.c){
+    if(F.c==="own"&&!(c&&c.kind==="same paper, own measurement"))return false;
+    if(F.c==="lit"&&!(c&&c.kind==="literature value"))return false;
+    if(F.c==="none"&&c)return false;
+    if((F.c==="agrees"||F.c==="partly"||F.c==="disagrees")&&!(c&&c.ag===F.c))return false;}
+  if(F.s==="yes"&&!s.sw)return false;
+  if(F.s==="no"&&s.sw)return false;
+  if(F.q){var h=(p.sn+" "+(p.ti||"")+" "+(s.q||"")+" "+(s.sy||"")+" "+(s.sw||"")+" "+(s.md||"")+" "+s.res.map(function(r){return r.n;}).join(" ")).toLowerCase();
+    return F.q.toLowerCase().split(/\s+/).every(function(w){return h.indexOf(w)>=0;});}
+  return true;
+}
+function card(x){
+  var s=x.s,p=x.p,c=s.cmp;
+  var h='<div class="card"><div class="hd"><span class="who">'+(p.doi?'<a href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">'+esc(p.sn)+'</a>':esc(p.sn))+'</span><span class="chip k">'+esc(p.k)+' '+esc(s.id)+'</span><span class="chip m">'+esc(s.mc)+'</span><span class="chip">'+esc(s.tp)+'</span>';
+  if(c){var cl=c.ag==="agrees"?"ok":c.ag==="disagrees"?"bad":"warn";h+='<span class="chip '+cl+'">'+esc(AG[c.ag]||c.ag)+' ('+esc(KIND[c.kind]||c.kind)+')</span>';}
+  else h+='<span class="chip">no comparison</span>';
+  h+='</div>';
+  if(s.q)h+='<div class="q">'+esc(s.q)+'</div>';
+  if(s.sy)h+='<div class="sy">'+esc(s.sy)+'</div>';
+  h+='<details><summary>Details, '+s.res.length+' result'+(s.res.length===1?'':'s')+'</summary><dl class="kv">';
+  h+='<dt>Paper</dt><dd>'+esc(p.ti||"")+'</dd><dt>Software</dt><dd>'+esc(s.sw||"not named")+'</dd><dt>Settings</dt><dd>'+esc(s.md||"not printed")+'</dd>';
+  if(s.T!=null)h+='<dt>Temperature</dt><dd>'+fmt(s.T)+' K</dd>';
+  if(s.pc.length)h+='<dt>Stored process</dt><dd>'+esc(s.pc.join(", "))+'</dd>';
+  var hl=hierLinks([s.el],D.hier,"processes");
+  if(hl)h+='<dt>Hierarchies of the database</dt><dd>For the precursors of the stored process: '+hl+'</dd>';
+  if(c)h+='<dt>Compared with</dt><dd>'+esc(c.mq||"")+'<br>'+esc(c.st||"")+(c.q?'<blockquote>'+esc(c.q)+'</blockquote>':'')+'</dd>';
+  if(s.lim)h+='<dt>Limits stated</dt><dd>'+esc(s.lim)+(s.lq?'<blockquote>'+esc(s.lq)+'</blockquote>':'')+'</dd>';
+  h+='</dl>';
+  if(s.res.length){
+    h+='<div class="tw"><table style="margin-top:10px"><thead><tr><th>Result</th><th>Value</th><th>System</th><th>Source</th></tr></thead><tbody>';
+    s.res.forEach(function(r){h+='<tr><td>'+esc(r.n)+(r.q?'<blockquote>'+esc(r.q)+'</blockquote>':'')+'</td><td class="v">'+(r.v==null?'-':fmt(r.v)+' '+esc(r.u||""))+'</td><td>'+esc(r.sy||"")+'</td><td><span class="src'+(r.src==="read from axis"?" axis":"")+'">'+esc(r.src||"")+'</span></td></tr>';});
+    h+='</tbody></table></div>';}
+  h+='</details></div>';
+  return h;
+}
+/* Links to the page of the hierarchies (hierarchies.html), opened at chemical elements.
+   lists: one array of element symbols for each process (or other record). hier: for an element,
+   [precursors with the element as the central atom, reaction schemes with the element in the
+   reaction centre]. The elements are ordered by the number of lists that hold them; the first
+   HIER_MAX are shown, and "what" names the records in the closing sentence. "" when no element
+   is known. hierNote wraps the links in a paragraph that starts with "lead". */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLinks(lists,hier,what){
+  var n={}; hier=hier||{};
+  (lists||[]).forEach(function(l){(l||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most '+what+', of '+els.length+'.':'');
+}
+function hierNote(lead,lists,hier,what){
+  var x=hierLinks(lists,hier,what);
+  return x?'<p class="note">'+lead+': '+x+'</p>':'';
+}
+function renderList(){
+  var L=all().filter(match);
+  el("fn").textContent=L.length+" of "+all().length+" studies";
+  var h=L.slice(0,F.shown).map(card).join("");
+  if(!L.length)h='<p>No study fits these filters.</p>';
+  if(L.length>F.shown)h+='<button type="button" class="more" id="more">Show '+Math.min(40,L.length-F.shown)+' more ('+(L.length-F.shown)+' left)</button>';
+  el("list").innerHTML=h;
+  var mb=el("more"); if(mb)mb.onclick=function(){F.shown+=40;renderList();};
+}
+function syncControls(){el("fq").value=F.q;el("fm").value=F.m;el("ft").value=F.t;el("fc").value=F.c;el("fs").value=F.s;}
+function noCalc(){
+  var L=D.papers.filter(function(p){return !p.st.length;});
+  var h='<div class="panel"><h2>Papers without a calculation of their own ('+L.length+')</h2><details><summary>Show the papers and the reason</summary><div class="tw"><table><thead><tr><th>Paper</th><th>Kind</th><th>Reader\'s note</th></tr></thead><tbody>';
+  L.forEach(function(p){h+='<tr><td>'+(p.doi?'<a href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">'+esc(p.sn)+'</a>':esc(p.sn))+'</td><td>'+(p.rev?"review":"research paper")+'</td><td>'+esc(p.no)+'</td></tr>';});
+  h+='</tbody></table></div></details></div>';
+  return h;
+}
+function go(){
+  el("app").innerHTML=summary()+methodMap()+compare()+ownModels()+filtersHtml()+noCalc();
+  syncControls();renderList();
+  el("fq").oninput=function(){F.q=this.value;F.shown=40;renderList();};
+  [["fm","m"],["ft","t"],["fc","c"],["fs","s"]].forEach(function(a){el(a[0]).onchange=function(){F[a[1]]=this.value;F.shown=40;renderList();};});
+  el("fr").onclick=function(){F={m:"",t:"",c:"",q:"",s:"",shown:40};syncControls();renderList();};
+  el("app").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-m],button[data-f]");if(!b)return;
+    if(b.dataset.m){F.m=b.dataset.m;F.t=b.dataset.t;}
+    else if(b.dataset.f==="t"){F.t=b.dataset.v;F.m="";}
+    else if(b.dataset.f==="m"){F.m=b.dataset.v;}
+    F.shown=40;syncControls();renderList();el("fq").scrollIntoView({behavior:"smooth",block:"center"});});
+}
+fetch("simulation_data.json").then(function(r){if(!r.ok)throw new Error("simulation_data.json: "+r.status);return r.json();}).then(function(d){D=d;go();}).catch(function(err){
+  el("app").innerHTML='<div class="panel loading">The data (simulation_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div>';});
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

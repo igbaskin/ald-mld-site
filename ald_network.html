@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ALD Co-author Network</title>
+<meta name="description" content="Interactive co-author network of the papers on inorganic thin films made by atomic layer deposition (ALD): the papers linked to a pure ALD process, most of them the original papers that the Atomic Limits database of ALD processes cites. Each circle is an author, a line joins two authors who wrote a paper together, and the colour shows the research group. Zoom and drag the graph, choose an author or a group to see its members and papers, search for a name, and filter by number of papers and by period. Also called a collaboration graph or a bibliometric network.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the graph at the left, the list of groups or the chosen author or group at the right; on a phone the
+   panel is below the graph. Same family as the other pages of the database: cool neutrals, one teal accent,
+   Plex Sans and Mono. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --edge:#9aa4ad; --other:#aab2b9; --halo:#ffffff;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --edge:#59626a; --other:#59626a; --halo:#171b1e;
+  }
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);margin:0;padding:16px 16px 32px}
+.wrap{max-width:1500px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+h2{font-size:16px;font-weight:600;margin:0 0 2px}
+h3{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:16px 0 6px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 12px}
+.scope{color:var(--ink2);margin:0;min-width:0;max-width:95ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;padding:10px 14px;margin:0 0 12px}
+.controls label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2);min-width:0}
+.controls input[type=search],.controls select{font:14px var(--sans);color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+.controls input[type=search]{width:230px;max-width:100%}
+.controls input[type=range]{width:150px;accent-color:var(--accent)}
+.controls output{font-family:var(--mono);color:var(--ink)}
+button{font:inherit;color:inherit}
+.btn{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:16px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.graph{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:72vh;min-height:420px;touch-action:none;cursor:grab}
+@media (max-width:900px){canvas{height:60vh;min-height:340px}}
+.status{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mute);background:var(--panel);
+  padding:2px 6px;border-radius:4px;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;padding:3px 7px;
+  border-radius:4px;white-space:nowrap;display:none;z-index:2}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom .btn{width:32px;height:32px;padding:0;font-size:18px;line-height:1;background:var(--panel)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;max-height:calc(72vh + 2px);
+  overflow:auto;min-width:0}
+@media (max-width:900px){.panel{max-height:none}}
+.sub{color:var(--ink2);margin:0 0 4px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{border-top:1px solid var(--line2)}
+.rows li:first-child{border-top:0}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;
+  background:none;border:0;padding:5px 2px;cursor:pointer}
+.row:hover{background:var(--soft)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.num{font-family:var(--mono);font-size:12px;color:var(--ink2);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip .num{margin-left:4px}
+.papers{list-style:none;margin:0;padding:0}
+.papers li{padding:5px 0;border-top:1px solid var(--line2);overflow-wrap:anywhere}
+.papers li:first-child{border-top:0}
+.papers .j{color:var(--ink2);font-size:13px}
+.back{margin:0 0 10px}
+.note{color:var(--mute);font-size:12px;margin:10px 0 0}
+.foot{color:var(--mute);font-size:12px;margin:14px 0 0}
+.loading{padding:30px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD Co-author Network</h1>
+    <p class="scope" id="scope">The authors of the papers on pure ALD processes in the ALD/MLD database. A circle is an author, and
+      its size shows the number of papers. A line joins two authors who wrote a paper together. The colour shows the research group.</p>
+  </div>
+  <form class="controls" id="controls" autocomplete="off">
+    <label>Find an author
+      <input type="search" id="q" list="names" placeholder="Family name, given name">
+      <datalist id="names"></datalist>
+    </label>
+    <label>Smallest number of papers per author: <output id="minOut">5</output>
+      <input type="range" id="min" min="2" max="20" step="1" value="5">
+    </label>
+    <label>Years of the papers
+      <select id="period"></select>
+    </label>
+    <label>Colour shows
+      <select id="colour">
+        <option value="gr">Research group (leading author)</option>
+        <option value="c">Community of the network</option>
+      </select>
+    </label>
+    <button type="button" class="btn" id="fit">Show the whole graph</button>
+  </form>
+  <div class="layout">
+    <div class="graph" id="graph">
+      <canvas id="cv" role="img" aria-label="Graph of the co-author network. The list at the side gives the same groups, authors and papers as text."></canvas>
+      <div class="zoom"><button type="button" class="btn" id="zin" aria-label="Zoom in">+</button><button type="button" class="btn" id="zout" aria-label="Zoom out">&minus;</button></div>
+      <div class="tip" id="tip"></div>
+      <div class="status" id="status">Loading the network data&hellip;</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"><div class="loading">Loading the network data&hellip;</div></aside>
+  </div>
+  <p class="foot">Built 2026-12-23 from database/analysis in the ald-mld project (analysis 8). The papers are those linked to a pure ALD process of the database. Most of them are the original papers that the Atomic Limits database of ALD processes cites, so the graph shows the database and not the whole field. An author with one paper is in the lists of this page but not in the graph. The authors of the papers on hybrid and organic films are on the page <a href="network.html">MLD and Hybrid ALD/MLD Co-author Network</a>.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script src="vendor/d3.min.js"></script>
+<script>
+(function(){
+"use strict";
+var PAL=["#1a8fb3","#e07a1f","#3f8f5b","#c2473b","#8259b8","#b98a12","#c2528f","#3a6fc4","#6b8e23","#a0522d","#2aa198","#d1495b"];
+/* CFG is written by network_page.py: the data file, the periods of the selector "Years of the papers", the
+   smallest number of papers per author at the start (min) and the lowest value that the page allows (lowest),
+   and the words for the papers of this page. */
+var CFG={"data": "ald_network_data.json", "periods": [["All years", 0, 9999], ["Up to 2000", 0, 2000], ["2001 to 2010", 2001, 2010], ["2011 to 2016", 2011, 2016], ["2017 to 2021", 2017, 2021], ["2022 and later", 2022, 9999]], "min": 5, "lowest": 2, "what": "pure ALD processes"};
+var PERIODS=CFG.periods;
+var D=null, A=null, P=null;
+var S={min:CFG.min,per:0,colour:"gr",sel:null};
+var nodes=[], links=[], nbr={}, vis={}, sim=null, tree=null, T=d3.zoomIdentity;
+var cv=document.getElementById("cv"), ctx=cv.getContext("2d"), W=0, H=0, DPR=1;
+var tip=document.getElementById("tip"), panel=document.getElementById("panel"), statusEl=document.getElementById("status");
+var hover=null, css={};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function nameOf(a){return a.f+(a.g?", "+a.g:"");}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+function readCss(){
+  var st=getComputedStyle(document.documentElement);
+  ["--ink","--edge","--other","--halo","--panel","--accent","--mute"].forEach(function(k){css[k]=st.getPropertyValue(k).trim();});
+}
+function colourOf(a){var k=a[S.colour];return k<PAL.length?PAL[k]:css["--other"];}
+function colourOfKey(k){return k<PAL.length?PAL[k]:css["--other"];}
+function radius(a){return 2.5+1.6*Math.sqrt(a.np);}
+
+/* ---- the visible part of the network: papers of the period, authors with enough papers in it ---- */
+function rebuild(keep){
+  var per=PERIODS[S.per], np={}, i, j, k, p, a;
+  var papers=P.filter(function(p){return p.y>=per[1]&&p.y<=per[2];});
+  papers.forEach(function(p){p.a.forEach(function(i){np[i]=(np[i]||0)+1;});});
+  vis={}; nodes=[];
+  A.forEach(function(a){a.np=np[a.i]||0; if(a.np>=S.min){vis[a.i]=true; nodes.push(a);}});
+  var w={};
+  papers.forEach(function(p){
+    var ids=p.a.filter(function(i){return vis[i];});
+    for(j=0;j<ids.length;j++)for(k=j+1;k<ids.length;k++){
+      var key=ids[j]<ids[k]?ids[j]+"-"+ids[k]:ids[k]+"-"+ids[j]; w[key]=(w[key]||0)+1;}
+  });
+  links=[]; nbr={};
+  Object.keys(w).forEach(function(key){
+    var s=key.split("-"), x=+s[0], y=+s[1];
+    links.push({source:A[x],target:A[y],w:w[key]});
+    (nbr[x]=nbr[x]||{})[y]=w[key]; (nbr[y]=nbr[y]||{})[x]=w[key];
+  });
+  nodes.forEach(function(a){
+    if(a.x==null){var t=a.i*2.399963, r=12*Math.sqrt(a.i+1); a.x=r*Math.cos(t); a.y=r*Math.sin(t);}
+    a.fx=null; a.fy=null;
+  });
+  if(sim)sim.stop();
+  sim=d3.forceSimulation(nodes)
+    .force("link",d3.forceLink(links).distance(28).strength(function(l){return Math.min(1,0.15+0.12*l.w);}))
+    .force("charge",d3.forceManyBody().strength(-45).distanceMax(400))
+    .force("x",d3.forceX().strength(0.05)).force("y",d3.forceY().strength(0.05))
+    .force("collide",d3.forceCollide().radius(function(a){return radius(a)+1.5;}))
+    .stop();
+  /* fewer steps for a large graph: each step takes longer */
+  var big=nodes.length>2000;
+  sim.alpha(keep?0.5:1); sim.tick(keep?(big?60:120):(big?140:260));
+  sim.on("tick",function(){index(); draw();});
+  index();
+  if(S.sel&&S.sel.t==="a"&&!vis[S.sel.id])S.sel=null;
+  statusEl.textContent=nodes.length.toLocaleString("en")+" of "+A.length.toLocaleString("en")+" authors and "+
+    links.length.toLocaleString("en")+" links are shown ("+papers.length+" papers)";
+}
+function index(){tree=d3.quadtree().x(function(a){return a.x;}).y(function(a){return a.y;}).addAll(nodes);}
+
+/* ---- drawing ---- */
+function resize(){
+  var r=cv.getBoundingClientRect(); DPR=window.devicePixelRatio||1; W=r.width; H=r.height;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); draw();
+}
+function marked(){
+  var s=S.sel, m=null, i;
+  if(!s)return null;
+  m={};
+  if(s.t==="a"){m[s.id]=true; if(nbr[s.id])for(i in nbr[s.id])m[i]=true;}
+  else nodes.forEach(function(a){if(a[s.t]===s.id)m[a.i]=true;});
+  return m;
+}
+function draw(){
+  if(!D)return;
+  var m=marked(), k=T.k, i, l, a;
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  ctx.translate(T.x,T.y); ctx.scale(k,k);
+  ctx.strokeStyle=css["--edge"];
+  for(i=0;i<links.length;i++){
+    l=links[i];
+    var on=!m||(S.sel.t==="a"?(l.source.i===S.sel.id||l.target.i===S.sel.id):(m[l.source.i]&&m[l.target.i]));
+    ctx.globalAlpha=m?(on?0.8:0.06):0.35;
+    ctx.lineWidth=Math.min(4,0.5+0.35*l.w)/Math.sqrt(k);
+    ctx.beginPath(); ctx.moveTo(l.source.x,l.source.y); ctx.lineTo(l.target.x,l.target.y); ctx.stroke();
+  }
+  for(i=0;i<nodes.length;i++){
+    a=nodes[i];
+    ctx.globalAlpha=m&&!m[a.i]?0.15:1;
+    ctx.fillStyle=colourOf(a);
+    ctx.beginPath(); ctx.arc(a.x,a.y,radius(a),0,6.2832); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  var ring=[]; if(S.sel&&S.sel.t==="a"&&vis[S.sel.id])ring.push(A[S.sel.id]); if(hover)ring.push(hover);
+  ring.forEach(function(a){ctx.strokeStyle=css["--ink"]; ctx.lineWidth=2/k; ctx.beginPath(); ctx.arc(a.x,a.y,radius(a)+1.5/k,0,6.2832); ctx.stroke();});
+  /* names: authors whose circle is large enough on the screen, and the marked authors when they are few */
+  var few=m?Object.keys(m).length<=40:false, fs=11/k;
+  ctx.font="500 "+fs+"px 'IBM Plex Sans',system-ui,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="bottom";
+  ctx.lineWidth=3/k; ctx.strokeStyle=css["--halo"]; ctx.fillStyle=css["--ink"]; ctx.lineJoin="round";
+  for(i=0;i<nodes.length;i++){
+    a=nodes[i];
+    if(m&&!m[a.i])continue;
+    if(radius(a)*k>=8.5||(few&&m&&m[a.i])){
+      var y=a.y-radius(a)-2/k;
+      ctx.strokeText(a.f,a.x,y); ctx.fillText(a.f,a.x,y);
+    }
+  }
+}
+function fit(animate){
+  if(!nodes.length)return;
+  var x0=d3.min(nodes,function(a){return a.x;}), x1=d3.max(nodes,function(a){return a.x;}),
+      y0=d3.min(nodes,function(a){return a.y;}), y1=d3.max(nodes,function(a){return a.y;});
+  var k=Math.min(4,0.92*Math.min(W/(x1-x0+40),H/(y1-y0+40)));
+  var t=d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k);
+  (animate?d3.select(cv).transition().duration(400):d3.select(cv)).call(zoom.transform,t);
+}
+function centreOn(a){
+  var k=Math.max(T.k,1.6);
+  d3.select(cv).transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*a.x,H/2-k*a.y).scale(k));
+}
+
+/* ---- pointer ---- */
+function at(ev){
+  var r=cv.getBoundingClientRect(), x=(ev.clientX-r.left-T.x)/T.k, y=(ev.clientY-r.top-T.y)/T.k;
+  var a=tree?tree.find(x,y,14/T.k+8):null;
+  if(a&&Math.hypot(a.x-x,a.y-y)>radius(a)+6/T.k)a=null;
+  return a;
+}
+var zoom=d3.zoom().scaleExtent([0.1,12]).on("zoom",function(ev){T=ev.transform; draw();});
+var drag=d3.drag()
+  .subject(function(ev){var a=at(ev.sourceEvent); return a?{x:a.x,y:a.y,a:a}:null;})
+  .on("start",function(ev){if(!ev.active)sim.alphaTarget(0.25).restart(); ev.subject.a.fx=ev.subject.a.x; ev.subject.a.fy=ev.subject.a.y;})
+  .on("drag",function(ev){var r=cv.getBoundingClientRect(), s=ev.sourceEvent, e=s.touches?s.touches[0]:s;
+    ev.subject.a.fx=(e.clientX-r.left-T.x)/T.k; ev.subject.a.fy=(e.clientY-r.top-T.y)/T.k;})
+  .on("end",function(ev){if(!ev.active)sim.alphaTarget(0); ev.subject.a.fx=null; ev.subject.a.fy=null;});
+d3.select(cv).call(drag).call(zoom).on("dblclick.zoom",null);
+cv.addEventListener("mousemove",function(ev){
+  var a=at(ev);
+  if(a!==hover){hover=a; draw();}
+  if(a){var r=cv.getBoundingClientRect(); tip.textContent=nameOf(a)+" \u00b7 "+plural(a.np,"paper");
+    tip.style.display="block"; tip.style.left=Math.min(W-160,ev.clientX-r.left+12)+"px"; tip.style.top=(ev.clientY-r.top+12)+"px"; cv.style.cursor="pointer";}
+  else{tip.style.display="none"; cv.style.cursor="grab";}
+});
+cv.addEventListener("mouseleave",function(){hover=null; tip.style.display="none"; draw();});
+cv.addEventListener("click",function(ev){var a=at(ev); select(a?{t:"a",id:a.i}:null);});
+
+/* ---- the panel ---- */
+function select(sel){S.sel=sel; render(); draw();}
+function authorChip(a,n){return '<button type="button" class="chip" data-a="'+a.i+'">'+esc(nameOf(a))+(n!=null?'<span class="num">'+n+'</span>':'')+'</button>';}
+function paperList(ps){
+  if(!ps.length)return '<p class="sub">No paper in the chosen years.</p>';
+  return '<ul class="papers">'+ps.slice().sort(function(a,b){return b.y-a.y||a.sn.localeCompare(b.sn);}).map(function(p){
+    var t=p.d?'<a href="https://doi.org/'+encodeURI(p.d)+'" target="_blank" rel="noopener">'+esc(p.sn)+'</a>':esc(p.sn);
+    return '<li>'+t+' <span class="j">'+esc(p.j||"")+' \u00b7 '+plural(p.a.length,"author")+'</span></li>';}).join("")+'</ul>';
+}
+function inPeriod(p){var per=PERIODS[S.per]; return p.y>=per[1]&&p.y<=per[2];}
+/* the page of the hierarchies, opened at the central elements of the precursors in a list of papers.
+   A paper holds its elements in e; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of papers; the HIER_MAX with most papers are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierList(ps){
+  var n={}, hier=D.hier||{};
+  ps.forEach(function(p){(p.e||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return "";
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<h3>Central elements of the precursors in these papers ('+els.length+')</h3><ul class="papers">'+
+    els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return '<li>'+e+' <span class="j">'+plural(n[e],"paper")+'</span> \u00b7 '+links.join(", ")+'</li>';}).join("")+'</ul>'+
+    '<p class="note">'+(els.length>HIER_MAX?'The '+HIER_MAX+' elements with most papers are listed. ':'')+'The links open the page of the hierarchies of the database. The numbers in the links count the whole database, not these papers.</p>';
+}
+function render(){
+  var s=S.sel, h="", list, key=S.colour;
+  if(!s){
+    list=key==="gr"?D.groups:D.communities;
+    h='<h2>'+(key==="gr"?"Research groups":"Communities of the network")+'</h2><p class="sub">'+
+      (key==="gr"?list.length+" groups. Each paper belongs to its leading author: the author of the paper who is the last author of the most papers."
+                 :list.length+" communities. A community is a set of authors with many links inside it and few links to the others.")+
+      ' Choose a row, or an author in the graph.</p><ul class="rows">'+
+      list.map(function(g,i){return '<li><button type="button" class="row" data-'+(key==="gr"?"g":"c")+'="'+i+'"><span class="dot" style="background:'+colourOfKey(i)+'"></span><span>'+
+        esc(g.name)+'</span><span class="num">'+(key==="gr"?plural(g.n,"paper"):plural(g.n,"author"))+'</span></button></li>';}).join("")+'</ul>'+
+      '<p class="note">The 12 largest have a colour of their own; the others are grey.</p>';
+  }else if(s.t==="a"){
+    var a=A[s.id], mine=P.filter(function(p){return p.a.indexOf(a.i)>=0;}), co=nbr[a.i]||{};
+    var cos=Object.keys(co).map(function(i){return [A[+i],co[i]];}).sort(function(x,y){return y[1]-x[1]||x[0].i-y[0].i;});
+    h='<p class="back"><button type="button" class="btn" data-home="1">&larr; All groups</button></p><h2>'+esc(nameOf(a))+'</h2>'+
+      '<p class="sub">'+plural(a.n,"paper")+" in the database"+(S.per?", "+a.np+" in the chosen years":"")+'</p>'+
+      '<h3>Research group</h3><div class="chips"><button type="button" class="chip" data-g="'+a.gr+'"><span class="dot" style="background:'+colourOfKey(a.gr)+'"></span> '+esc(D.groups[a.gr].name)+'<span class="num">'+plural(D.groups[a.gr].n,"paper")+'</span></button></div>'+
+      '<h3>Community of the network</h3><div class="chips"><button type="button" class="chip" data-c="'+a.c+'">'+esc(D.communities[a.c].name)+'<span class="num">'+plural(D.communities[a.c].n,"author")+'</span></button></div>'+
+      '<h3>Co-authors in the graph ('+cos.length+'; the number is the papers written together)</h3><div class="chips">'+
+      (cos.length?cos.slice(0,40).map(function(c){return authorChip(c[0],c[1]);}).join(""):'<span class="sub">'+
+        (vis[a.i]?"None with the present filters.":"This author is not in the graph: the graph shows authors with "+S.min+" or more papers in the chosen years.")+'</span>')+'</div>'+
+      (cos.length>40?'<p class="note">The 40 with most common papers are listed.</p>':'')+
+      hierList(mine.filter(inPeriod))+
+      '<h3>Papers ('+mine.filter(inPeriod).length+')</h3>'+paperList(mine.filter(inPeriod));
+  }else{
+    var isG=s.t==="gr", g=(isG?D.groups:D.communities)[s.id];
+    var members=A.filter(function(a){return a[s.t]===s.id;});
+    var ps=isG?P.filter(function(p){return p.gr===s.id;})
+              :P.filter(function(p){var n=0; p.a.forEach(function(i){if(A[i].c===s.id)n++;}); return 2*n>p.a.length;});
+    var shown=members.filter(function(a){return vis[a.i];}).length;
+    h='<p class="back"><button type="button" class="btn" data-home="1">&larr; All groups</button></p>'+
+      '<h2><span class="dot" style="background:'+colourOfKey(s.id)+'"></span> '+esc(g.name)+'</h2>'+
+      '<p class="sub">'+(isG?"Research group: "+plural(ps.length,"paper")+", "+(ps.length?d3.min(ps,function(p){return p.y;})+" to "+d3.max(ps,function(p){return p.y;}):"")
+                          :"Community of the network: "+plural(members.length,"author"))+'</p>'+
+      '<h3>Authors ('+members.length+(isG?"; an author is listed in the group that holds most of the author's papers":"")+'; '+shown+' in the graph)</h3><div class="chips">'+
+      members.slice(0,60).map(function(a){return authorChip(a,a.n);}).join("")+'</div>'+
+      (members.length>60?'<p class="note">The 60 with most papers are listed. The number is the papers of the author.</p>':'<p class="note">The number is the papers of the author.</p>')+
+      hierList(ps.filter(inPeriod))+
+      '<h3>Papers ('+ps.filter(inPeriod).length+(isG?"":"; papers with more than half of the authors in the community")+')</h3>'+paperList(ps.filter(inPeriod));
+  }
+  panel.innerHTML=h; panel.scrollTop=0;
+}
+panel.addEventListener("click",function(ev){
+  var b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.home)select(null);
+  else if(b.dataset.a!=null)pick(A[+b.dataset.a]);
+  else if(b.dataset.g!=null)select({t:"gr",id:+b.dataset.g});
+  else if(b.dataset.c!=null)select({t:"c",id:+b.dataset.c});
+});
+/* choose an author; when the author is not in the graph, lower the smallest number of papers */
+function pick(a){
+  if(!vis[a.i]){
+    if(a.np<1){S.per=0; document.getElementById("period").value="0";}
+    rebuild(true);
+    if(!vis[a.i]&&a.np>=CFG.lowest){S.min=Math.max(CFG.lowest,Math.min(S.min,a.np)); setMin(); rebuild(true);}
+  }
+  select({t:"a",id:a.i});
+  if(vis[a.i])centreOn(a);
+}
+function setMin(){document.getElementById("min").value=S.min; document.getElementById("minOut").textContent=S.min;}
+
+/* ---- controls ---- */
+document.getElementById("controls").addEventListener("submit",function(ev){ev.preventDefault(); find();});
+function find(){
+  var v=document.getElementById("q").value.trim().toLowerCase(); if(!v)return;
+  var a=A.find(function(a){return nameOf(a).toLowerCase()===v;})||A.find(function(a){return nameOf(a).toLowerCase().indexOf(v)===0;})||
+        A.find(function(a){return nameOf(a).toLowerCase().indexOf(v)>=0;});
+  if(a)pick(a);
+  else{panel.innerHTML='<p class="back"><button type="button" class="btn" data-home="1">&larr; All groups</button></p><p class="sub">No author with the name \u201c'+esc(v)+'\u201d.</p>';}
+}
+document.getElementById("q").addEventListener("change",find);
+document.getElementById("min").addEventListener("input",function(){S.min=+this.value; setMin(); rebuild(true); render(); fit(true);});
+document.getElementById("period").addEventListener("change",function(){S.per=+this.value; rebuild(true); render(); fit(true);});
+document.getElementById("colour").addEventListener("change",function(){S.colour=this.value; if(S.sel&&S.sel.t!=="a")S.sel=null; render(); draw();});
+document.getElementById("fit").addEventListener("click",function(){fit(true);});
+document.getElementById("zin").addEventListener("click",function(){d3.select(cv).transition().duration(200).call(zoom.scaleBy,1.5);});
+document.getElementById("zout").addEventListener("click",function(){d3.select(cv).transition().duration(200).call(zoom.scaleBy,1/1.5);});
+window.addEventListener("resize",resize);
+if(window.matchMedia)window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){readCss(); render(); draw();});
+
+fetch("ald_network_data.json").then(function(r){if(!r.ok)throw new Error("ald_network_data.json: "+r.status); return r.json();}).then(function(d){
+  D=d; A=d.authors; P=d.papers; readCss();
+  document.getElementById("period").innerHTML=PERIODS.map(function(p,i){return '<option value="'+i+'">'+p[0]+'</option>';}).join("");
+  document.getElementById("names").innerHTML=A.map(function(a){return '<option value="'+esc(nameOf(a))+'">';}).join("");
+  document.getElementById("scope").textContent="The "+d.stats.authors.toLocaleString("en")+" authors of the "+d.stats.papers+
+    " papers on "+CFG.what+" in the ALD/MLD database ("+d.stats.years[0]+" to "+d.stats.years[1]+
+    "). A circle is an author, and its size shows the number of papers. A line joins two authors who wrote a paper together. "+
+    "The colour shows the research group. Choose an author or a group to see its members and papers.";
+  var r=cv.getBoundingClientRect(); DPR=window.devicePixelRatio||1; W=r.width; H=r.height; cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  rebuild(false); render(); fit(false);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+}).catch(function(e){
+  panel.innerHTML='<p class="sub">The network data could not be loaded ('+esc(e.message)+').</p>'; statusEl.textContent="";
+});
+})();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>

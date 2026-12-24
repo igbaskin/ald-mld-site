@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD XRD Data</title>
+<meta name="description" content="X-ray diffraction (XRD) data of ALD and MLD films read from the literature: whether a film is amorphous or crystalline, and its peaks, each with its quotation. One sheet per paper, with the processes of the paper, their bulk analogues and links to the other data pages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the XRD sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the Raman, FTIR, XPS, reaction-scheme and recipe sheets: cool neutrals,
+   one teal accent, Plex Sans and Mono. The peaks of a sample are drawn as lines on an angle axis that
+   runs from 0 to 90 degrees 2theta. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+td .bar{height:8px;max-width:none;margin-top:6px}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* a stick pattern on an angle axis, and the peak state */
+svg.spec{display:block;width:100%;height:auto;max-width:760px;margin:6px 0 2px}
+svg.spec .ax{stroke:var(--line);stroke-width:1}
+svg.spec .zero{stroke:var(--line2);stroke-width:1}
+svg.spec text{font:10px var(--mono);fill:var(--mute)}
+svg.spec .b{stroke-width:2}
+svg.spec .b.axis{stroke-dasharray:3 2}
+svg.spec .rg{opacity:.22;stroke:none}
+.s-present{stroke:var(--accent);fill:var(--accent)} .s-gained{stroke:var(--ok);fill:var(--ok)} .s-lost{stroke:var(--bad);fill:var(--bad)}
+.s-absent{stroke:var(--mute);fill:var(--mute)} .s-shifted{stroke:var(--warn);fill:var(--warn)}
+svg.spec .b.s-absent{stroke-dasharray:1 3}
+.ch{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap;border:1px solid var(--line);color:var(--ink2)}
+.ch.gained{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.ch.lost{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.ch.shifted{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.ch.absent{border-style:dashed;color:var(--mute)}
+.k-present{background:var(--accent)} .k-gained{background:var(--ok)} .k-lost{background:var(--bad)} .k-absent{background:var(--mute)} .k-shifted{background:var(--warn)}
+/* the crystallinity that a paper states */
+.cry{display:inline-block;border-radius:4px;padding:0 7px;font-size:12px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.cry.cr{background:var(--okbg);color:var(--ok)}
+.cry.pc{background:var(--warnbg);color:var(--warn)}
+.cry.am{background:var(--soft);color:var(--accent)}
+.cry.ns{border:1px dashed var(--line);color:var(--mute);font-weight:400}
+.y-cr{background:var(--ok)} .y-pc{background:var(--warn)} .y-am{background:var(--accent)} .y-ns{background:var(--e-x)}
+blockquote.cq{margin:8px 0 2px;max-width:90ch;font-size:13px}
+td blockquote{font-size:12.5px;min-width:200px}
+.chips .count{margin-right:8px}
+/* the analysis of all papers */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+.an td .bar{max-width:220px;margin-top:3px}
+.an td .bar i{background:var(--accent)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart text.lb{font:12px var(--sans);fill:var(--ink)}
+svg.chart .ax{stroke:var(--line);stroke-width:1}
+svg.chart .ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+svg.chart .q0{fill:var(--accent);stroke:var(--accent)} svg.chart .q1{fill:var(--warn);stroke:var(--warn)} svg.chart .q2{fill:var(--mute);stroke:var(--mute)}
+svg.chart circle{stroke:none}
+svg.chart .xm line{stroke-width:1.5}
+.lgs{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lg i.q0{background:var(--accent)} .lg i.q1{background:var(--warn)} .lg i.q2{background:var(--mute)}
+.lg .xk{font-weight:400;font-size:14px;line-height:1}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD XRD Data</h1>
+    <p class="scope" id="scope">X-ray diffraction data read from ALD and MLD papers: the crystallinity that each paper states and the peaks, each with its quotation.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, reactant, film or phase</label>
+        <input id="q" type="search" placeholder="for example zincone, anatase, wurtzite" autocomplete="off">
+        <div class="row">
+          <select id="fstate" aria-label="Papers with a sample in this state"><option value="">Any state</option></select>
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">With data</option>
+            <option value="">All papers read</option>
+            <option value="am">States a sample as amorphous</option>
+            <option value="cr">States a sample as crystalline</option>
+            <option value="pc">States a sample as partly crystalline</option>
+            <option value="ov">Has derived values</option>
+            <option value="insitu">Has an in situ measurement</option>
+            <option value="ref">Has a pattern of a substrate or reference</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the XRD data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-24 from database/xrd_reading in the ald-mld project. The angle axes run from 0 to 90 degrees 2&theta;.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, REG=null, AX=90, TH="2\u03b8", DEG="\u00b0", ANG="\u00c5";
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var XPS="xps.html", FTIR="ftir.html", RAMAN="raman.html";
+/* the page "ALD and MLD Substrate Data": substrates and their preparation, one sheet per paper */
+var SUBSTRATES="substrates.html"; var APPLICATIONS="applications.html";
+var SRC={"text":["text","c-text","stands in a sentence"],"table":["table","c-table","stands in a table"],
+  "figure label":["figure label","c-label","printed inside a figure"],"read from axis":["read from axis","c-axis","read from the axis of a figure, approximate"]};
+var CH=["present","gained","lost","absent","shifted"];
+var CHT={present:"The peak is in the pattern",gained:"The paper states that the peak appears or grows in this state",
+  lost:"The paper states that the peak disappears or becomes weaker in this state",
+  absent:"The paper states that the peak or phase is not there",shifted:"The paper states that the peak moved"};
+var CR=["crystalline","partly crystalline","amorphous","not stated"];
+var CRC={"crystalline":"cr","partly crystalline":"pc","amorphous":"am","not stated":"ns"};
+var CRT={"crystalline":"The paper states that the sample is crystalline","partly crystalline":"The paper speaks of weak crystallinity, or of crystalline and amorphous parts together",
+  "amorphous":"The paper states that the sample is amorphous","not stated":"The paper shows peaks or values without a statement on the crystallinity"};
+/* regions of the diffraction angle, in degrees 2theta */
+var REGIONS=[["below 10",0,10],["10 to 20",10,20],["20 to 30",20,30],["30 to 40",30,40],["40 to 60",40,60],["above 60",60,400]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function fmt(x,d){if(x==null||x==="")return "";var v=+x;if(isNaN(v))return String(x);return (d==null?String(+v.toFixed(3)):v.toFixed(d));}
+function srcTag(s){var x=SRC[s];return '<span class="src'+(s==="read from axis"?' axis':'')+'" title="'+esc(x?x[2]:"")+'">'+esc(x?x[0]:(s||""))+'</span>';}
+function chTag(c){return '<span class="ch '+esc(c||"")+'" title="'+esc(CHT[c]||"")+'">'+esc(c||"")+'</span>';}
+function crTag(c){return '<span class="cry '+(CRC[c]||"ns")+'" title="'+esc(CRT[c]||"")+'">'+esc(c||"not stated")+'</span>';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+function ang(b){return b.tt==null?'':(b.lo!=null?fmt(b.lo)+'&ndash;'+fmt(b.hi):fmt(b.tt));}
+function qv(b){return b.q==null?'':fmt(b.q)+' '+(b.qu==="nm-1"?'nm<sup>-1</sup>':'&Aring;<sup>-1</sup>');}
+function nopos(b){return b.tt==null&&b.d==null&&b.q==null;}
+function peakName(b){return b.tt!=null?fmt(b.tt)+DEG:b.d!=null?"d "+fmt(b.d)+" "+ANG:b.q!=null?"q "+fmt(b.q):(b.hkl||b.ph||"peak");}
+function film(p,m){var c=m&&m.pc&&m.pc[0], x=c?p.pr.filter(function(y){return y.c===c;})[0]:null;return x?(x.fi||""):"";}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no,p.ins.model,p.ins.rad];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.ms.forEach(function(m){t.push(m.s,m.st,m.tr,m.subs,m.te,m.cr);m.pk.forEach(function(x){t.push(x.ph,x.hkl);});m.ov.forEach(function(x){t.push(x.n);});});
+  return t.join(" ").toLowerCase();
+}
+function counts(p){var n={pk:0,ov:0,am:0,cr:0,pc:0,insitu:0,ref:0};p.ms.forEach(function(m){n.pk+=m.pk.length;n.ov+=m.ov.length;
+  if(m.st==="reference material"||m.st==="bare substrate")n.ref++;if(m.is)n.insitu++;
+  if(m.cr==="amorphous")n.am++;if(m.cr==="crystalline")n.cr++;if(m.cr==="partly crystalline")n.pc++;});return n;}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   A measurement belongs to the classes of its own processes; a measurement without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function measOK(p,m){
+  var own=p.pr.filter(function(x){return m.pc.indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+/* in the open paper, grey the processes that are not of the chosen class */
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+/* take the choice from the URL parameter "class" */
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+/* write behind each choice the number of papers that it holds under the search and the other filters */
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+/* the tables of the right panel follow the selector too: their own search field draws them again */
+function classChanged(){
+  renderList();markProcs();
+  var s=el("lq")||el("sq");
+  if(s)s.dispatchEvent(new Event("input"));
+}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fs=el("fstate").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ms.length)return false;
+    if(fh&&fh!=="data"&&!p._n[fh])return false;
+    if(fs&&!p.ms.some(function(m){return m.st===fs;}))return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var hash=location.hash.replace(/^#/,"");
+  var h='<a class="rec ov" href="#overview"'+((CUR||hash==="statements"||hash==="analysis")?'':' aria-current="true"')+'><span class="nm">Overview and angle regions</span></a>'+
+    '<a class="rec ov" href="#statements"'+(hash==="statements"?' aria-current="true"':'')+'><span class="nm">Crystallinity of all samples</span></a>';
+  if(D.analysis)h+='<a class="rec ov" href="#analysis"'+(hash==="analysis"?' aria-current="true"':'')+'><span class="nm">Analysis of all papers</span></a>';
+  h+=rows.map(function(p){
+    var n=p._n, kinds=[];
+    if(n.am)kinds.push("amorphous");if(n.pc)kinds.push("partly crystalline");if(n.cr)kinds.push("crystalline");
+    var sub=p.ms.length?(p.ms.length+' measurement'+(p.ms.length>1?'s':'')+' &middot; '+n.pk+' peaks'+(n.ov?' &middot; '+n.ov+' derived values':''))
+      :(p.rev?'review, no measurement of its own':'no diffraction result of its own');
+    return '<a class="rec'+(p.ms.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+sub+'</div>'+(kinds.length?'<div class="sub">'+kinds.join(", ")+'</div>':'')+'</a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+/* a stick pattern: one line for each peak that has an angle, on an axis from 0 to 90 degrees 2theta */
+function pattern(peaks){
+  var v=peaks.filter(function(b){return b.tt!=null;});
+  if(!v.length)return '';
+  var W=760,H=92,L=10,R=10,zero=46,top=12,bot=70, x=function(w){w=Math.max(0,Math.min(AX,w));return L+w/AX*(W-L-R);};
+  var h='<line class="zero" x1="'+L+'" x2="'+(W-R)+'" y1="'+zero+'" y2="'+zero+'"/><line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="76" y2="76"/>';
+  for(var t=0;t<=AX;t+=10){h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="76" y2="80"/><text x="'+x(t)+'" y="90" text-anchor="'+(t===0?'start':t===AX?'end':'middle')+'">'+t+'</text>';}
+  var label=[];
+  v.forEach(function(b){
+    var down=b.ch==="lost", y2=down?bot:top, cls='s-'+(b.ch||"present");
+    var tip=esc((b.lo!=null?fmt(b.lo)+" to "+fmt(b.hi):fmt(b.tt))+" degrees"+(b.hkl?", "+b.hkl:"")+(b.ph?", "+b.ph:"")+", "+(b.ch||""));
+    if(b.lo!=null){var x0=x(b.lo), x1=x(b.hi);h+='<rect class="rg '+cls+'" x="'+x0.toFixed(1)+'" y="'+Math.min(zero,y2)+'" width="'+Math.max(2,x1-x0).toFixed(1)+'" height="'+Math.abs(y2-zero)+'"><title>'+tip+'</title></rect>';}
+    h+='<line class="b '+cls+(b.src==="read from axis"?' axis':'')+'" x1="'+x(b.tt).toFixed(1)+'" x2="'+x(b.tt).toFixed(1)+'" y1="'+zero+'" y2="'+y2+'"><title>'+tip+'</title></line>';
+    label.push(fmt(b.tt)+" "+(b.ch||""));
+  });
+  return '<svg class="spec" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("Peaks in degrees 2theta: "+label.join("; "))+'">'+h+'</svg>';
+}
+function quoteList(rows,name){
+  var seen={}, h="";
+  rows.forEach(function(r){if(!r.qt)return;var k=r.qt;if(seen[k]){seen[k].push(name(r));return;}seen[k]=[name(r)];seen[k].src=r.src;});
+  Object.keys(seen).forEach(function(k){h+='<li><b>'+esc(seen[k].join(", "))+'</b> '+srcTag(seen[k].src)+'<blockquote>'+esc(k)+'</blockquote></li>';});
+  return h?'<details><summary>Quotations</summary><ul class="q">'+h+'</ul></details>':'';
+}
+function also(r){return r.af&&r.af.length?' <span class="src" title="The paper prints this value once for several samples">also '+esc(r.af.join(", "))+'</span>':'';}
+function peakTable(m){
+  var has=function(k){return m.pk.some(function(b){return b[k]!=null;});}, hd=has("d"), hq=has("q"), hf=has("fw"), ha=has("tt");
+  var key=function(b){return b.tt!=null?b.tt:1e6;};
+  var rows=m.pk.slice().sort(function(a,c){return key(a)-key(c);}).map(function(b){
+    return '<tr>'+(ha?'<td class="n">'+(nopos(b)?'<span class="src" title="The paper names this peak without printing its position">no number</span>':ang(b))+'</td>':'')+
+      (hd?'<td class="n">'+(b.d!=null?fmt(b.d):'')+'</td>':'')+(hq?'<td class="n">'+qv(b)+'</td>':'')+
+      '<td class="mono">'+esc(b.hkl||"")+'</td><td class="as">'+esc(b.ph||"")+also(b)+'</td>'+(hf?'<td class="n">'+(b.fw!=null?fmt(b.fw):'')+'</td>':'')+
+      '<td>'+chTag(b.ch)+'</td><td>'+srcTag(b.src)+'</td></tr>';
+  }).join("");
+  return '<div class="tw"><table><thead><tr>'+(ha?'<th class="n">Angle 2&theta;, degrees</th>':'')+(hd?'<th class="n">Plane distance, &Aring;</th>':'')+(hq?'<th class="n">Scattering vector</th>':'')+
+    '<th>Miller indices</th><th>Phase as the paper names it</th>'+(hf?'<th class="n">Width, degrees</th>':'')+'<th>Peak is</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function others(m){
+  if(!m.ov.length)return '';
+  var r=m.ov.map(function(x){return '<tr><td class="as">'+esc(x.n||"")+also(x)+'</td><td class="n">'+esc(typeof x.v==="number"?fmt(x.v):(x.v||""))+'</td><td>'+esc(x.u||"")+'</td><td>'+srcTag(x.src)+'</td></tr>';}).join("");
+  return '<h4>Values derived from the pattern <span>('+m.ov.length+')</span></h4><div class="tw"><table><thead><tr><th>Quantity</th><th class="n">Value</th><th>Unit</th><th>Source</th></tr></thead><tbody>'+r+'</tbody></table></div>'+quoteList(m.ov,function(x){return x.n;});
+}
+function measurement(m,p){
+  var cond=[];
+  if(m.T!=null)cond.push(fmt(m.T)+' &deg;C');
+  if(m.cy!=null)cond.push(fmt(m.cy)+' cycles');
+  if(m.th!=null)cond.push(fmt(m.th)+' nm');
+  var h='<article class="meas" id="'+esc(p.k+"-"+m.id)+'"><div class="hd"><span class="id">'+esc(m.id)+'</span>'+crTag(m.cr)+
+    '<span class="chip state">'+esc(m.st||"state not given")+'</span>'+
+    '<span class="chip" title="Measurement technique">'+esc(m.te||"XRD")+(m.ia!=null?', incidence '+fmt(m.ia)+'&deg;':'')+'</span>'+
+    (m.wl!=null?'<span class="chip" title="X-ray wavelength">'+fmt(m.wl,4).replace(/0+$/,"")+' &Aring;</span>':'')+
+    (m.is?'<span class="chip state" title="Measured during a treatment, without taking the sample out">in situ</span>':'')+
+    cond.map(function(c){return '<span class="chip k">'+c+'</span>';}).join("")+m.pc.map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("")+'</div>'+
+    '<div class="desc">'+esc(m.s||"")+'</div>';
+  var sub=[];
+  if(m.tr)sub.push(esc(m.tr));
+  if(m.subs)sub.push('on '+esc(m.subs));
+  if(m.loc)sub.push(esc(m.loc));
+  if(sub.length)h+='<div class="sub">'+sub.join(' &middot; ')+'</div>';
+  if(m.cq)h+='<blockquote class="cq">'+esc(m.cq)+'</blockquote>';
+  if(m.pk.length){
+    var nd=m.pk.filter(function(b){return b.tt==null&&!nopos(b);}).length;
+    h+='<h4>Peaks <span>('+m.pk.length+')</span></h4>'+pattern(m.pk)+
+      (nd?'<p class="note" style="margin:0 0 6px">'+nd+' peak'+(nd>1?'s have':' has')+' a plane distance or a scattering vector but no angle, so the drawing does not show '+(nd>1?'them':'it')+'.</p>':'')+
+      peakTable(m)+quoteList(m.pk,peakName);
+  }
+  h+=others(m);
+  if(!m.pk.length&&!m.ov.length&&!m.cq)h+='<p class="note">The peaks of this sample are stored with another measurement of the paper (see &ldquo;also&rdquo; there).</p>';
+  return h+'</article>';
+}
+function instrument(p){
+  var i=p.ins, kv='';
+  [["model","Diffractometer"],["rad","Radiation"],["wl","Wavelength, &Aring;"],["geo","Geometry"]].forEach(function(x){if(i[x[0]])kv+='<dt>'+x[1]+'</dt><dd>'+esc(i[x[0]])+'</dd>';});
+  if(!kv)return '<section><h3>Instrument</h3><p class="note" style="margin:0">The paper does not describe the diffractometer.</p></section>';
+  if(!i.wl&&!p.ms.some(function(m){return m.wl!=null;}))kv+='<dt>Wavelength</dt><dd><span class="chip warn">not printed</span></dd>';
+  return '<section><h3>Instrument</h3><dl class="kv" style="margin:0">'+kv+'</dl>'+(i.q?'<details><summary>Quotation</summary><blockquote style="margin-top:6px">'+esc(i.q)+'</blockquote></details>':'')+'</section>';
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes
+   of a paper. A process holds its elements in el; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of processes; the HIER_MAX with most processes are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var n=p._n, link=function(on,url,name){return on?'<a class="chip" href="'+url+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">'+name+' sheet of this paper</a>':'';};
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips">'+(p.rev?'<span class="chip">review</span>':'')+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    link(p.ftir,FTIR,"FTIR")+link(p.raman,RAMAN,"Raman")+link(p.xps,XPS,"XPS")+link(p.sub,SUBSTRATES,"Substrate")+link(p.app,APPLICATIONS,"Application")+link(p.ell,"ellipsometry.html","Ellipsometry")+link(p.xrr,"xrr.html","XRR")+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ms.length?p.ms.length+' measurement'+(p.ms.length>1?'s':'')+': '+n.pk+' peaks'+(n.ov?', '+n.ov+' derived values':'')+'.':'No diffraction result of its own is stored for this paper.')+'</p></header>'+
+    (p.ms.length?instrument(p):'')+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>What the paper offers, and what was left out</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    (p.ms.length?'<section><h3>Measurements</h3><div class="legend" style="margin:0 0 10px">'+CH.map(function(c){return '<span><i class="k-'+c+'"></i>'+c+'</span>';}).join("")+
+      '<span>lines that point down: lost</span><span>dashed line: read from a figure axis</span></div>'+p.ms.map(function(m){return measurement(m,p);}).join("")+'</section>':'')+'</div>';
+}
+
+/* all peaks of one region of the angle, over all papers */
+function buildRegions(){
+  var all=[];
+  D.papers.forEach(function(p){p.ms.forEach(function(m){m.pk.forEach(function(b){if(b.tt!=null)all.push({tt:b.tt,lo:b.lo,hi:b.hi,hkl:b.hkl,ph:b.ph,ch:b.ch,src:b.src,p:p,m:m});});});});
+  all.sort(function(a,c){return a.tt-c.tt;});
+  REG=REGIONS.map(function(r,i){
+    var rows=all.filter(function(x){return x.tt>=r[1]&&x.tt<r[2];}), papers={}, ph={};
+    rows.forEach(function(x){papers[x.p.k]=1;var k=(x.ph||"").trim().toLowerCase();if(!k)return;if(!ph[k])ph[k]={name:x.ph.trim(),papers:{}};ph[k].papers[x.p.k]=1;});
+    var top=Object.keys(ph).map(function(k){return {name:ph[k].name,n:Object.keys(ph[k].papers).length};}).sort(function(a,c){return c.n-a.n||a.name.localeCompare(c.name);}).slice(0,4);
+    return {name:r[0],lo:r[1],hi:Math.min(AX,r[2]),slug:"r"+i,rows:rows,papers:Object.keys(papers).length,top:top};
+  });
+  REG.all=all;
+}
+function hist(lo,hi,rows,bw,label){
+  var W=900,H=190,Lp=34,Rp=10,base=160, nb=Math.round((hi-lo)/bw), bins=[];
+  for(var i=0;i<nb;i++)bins.push(0);
+  rows.forEach(function(r){var k=Math.floor((r.tt-lo)/bw);if(k>=nb)k=nb-1;if(k<0)k=0;bins[k]++;});
+  var mx=Math.max.apply(null,bins)||1, x=function(e){return Lp+(e-lo)/(hi-lo)*(W-Lp-Rp);}, h="";
+  bins.forEach(function(c,k){if(!c)return;var w=(W-Lp-Rp)/nb, x0=Lp+k*w, hh=c/mx*(base-14);
+    h+='<rect x="'+(x0+.5).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+Math.max(1,w-1).toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+esc(fmt(lo+k*bw)+" to "+fmt(lo+(k+1)*bw)+" degrees: "+c+" peak"+(c>1?"s":""))+'</title></rect>';});
+  h+='<line class="ax" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+base+'" y2="'+base+'"/>';
+  var span=hi-lo, st=span<=10?1:span<=20?2:span<=40?5:10;
+  for(var t=Math.ceil(lo/st)*st;t<=hi;t+=st)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+4)+'"/><text x="'+x(t)+'" y="'+(base+17)+'" text-anchor="middle">'+t+'</text>';
+  h+='<text x="'+(Lp-6)+'" y="18" text-anchor="end">'+mx+'</text><text x="'+(Lp-6)+'" y="'+base+'" text-anchor="end">0</text>';
+  h+='<text x="'+(W-Rp)+'" y="'+(H-2)+'" text-anchor="end">Angle '+TH+', degrees (bin '+bw+' degree)</text>';
+  return '<div class="tw"><svg class="hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+h+'</svg></div>';
+}
+function mini(L){
+  var span=L.hi-L.lo, h="";
+  L.rows.forEach(function(r){var x=2+(Math.max(L.lo,Math.min(L.hi,r.tt))-L.lo)/span*216;h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="2" y2="14"/>';});
+  return '<svg class="mini" viewBox="0 0 220 16" role="img" aria-label="'+esc("Positions between "+L.lo+" and "+L.hi+" degrees")+'">'+h+'</svg>';
+}
+function renderRegionBody(L){
+  var q=el("lq").value.trim().toLowerCase(), exact=el("lexact").checked, fc=el("lch").value;
+  var rows=L.rows.filter(function(r){
+    if(!measOK(r.p,r.m))return false;
+    if(exact&&r.src==="read from axis")return false;
+    if(fc&&r.ch!==fc)return false;
+    return !q||((r.ph||"")+" "+(r.hkl||"")+" "+r.p.sn+" "+(r.m.st||"")+" "+(r.m.tr||"")+" "+(r.m.cr||"")+" "+film(r.p,r.m)).toLowerCase().indexOf(q)>=0;
+  });
+  var shown=rows.slice(0,600);
+  var tr=shown.map(function(r){
+    return '<tr><td class="n">'+ang(r)+'</td><td class="mono">'+esc(r.hkl||"")+'</td><td class="as">'+esc(r.ph||"")+'</td><td>'+chTag(r.ch)+'</td><td><a href="#p-'+esc(r.p.k)+'">'+esc(r.p.sn)+'</a> <span class="src">'+esc(r.m.id)+'</span></td><td>'+
+      esc(r.m.st||"")+'</td><td class="n">'+(r.m.wl!=null?fmt(r.m.wl,4).replace(/0+$/,""):'')+'</td><td>'+srcTag(r.src)+'</td></tr>';
+  }).join("");
+  var span=L.hi-L.lo;
+  el("lbody").innerHTML='<p class="count" aria-live="polite">'+rows.length+' of '+L.rows.length+' peaks'+(rows.length>shown.length?'; the table shows the first '+shown.length+', narrow the filter to see the others':'')+'</p>'+
+    (rows.length?hist(L.lo,L.hi,rows,span<=10?0.25:0.5,"Number of peaks by angle"):'')+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th class="n">Angle 2&theta;, degrees</th><th>Miller indices</th><th>Phase as the paper names it</th><th>Peak is</th><th>Paper</th><th>State of the sample</th><th class="n">Wavelength, &Aring;</th><th>Source</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderRegion(L){
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><div class="chips"><a class="chip" href="#overview">all regions</a></div>'+
+    '<h2>Peaks '+esc(L.name)+' degrees 2&theta; of all papers</h2><p class="lede">'+L.rows.length+' peaks with an angle, from '+L.papers+' papers. The indices and the phase in the table are the wording of each paper. '+
+    'The angle of a peak depends on the X-ray wavelength. Most papers use Cu K-alpha radiation, but compare angles only between measurements with the same wavelength; the column is empty where the paper does not print it.</p></header>'+
+    '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="lq" class="count">Filter by phase, indices, paper, film, state or treatment</label>'+
+    '<input id="lq" type="search" placeholder="for example anatase, (002), annealed, zincone" autocomplete="off">'+
+    '<div class="row"><select id="lch" aria-label="Peaks with this state"><option value="">Any peak state</option>'+CH.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select></div>'+
+    '<label style="font-size:13px"><input id="lexact" type="checkbox"> Printed values only (leave out values read from a figure axis)</label></div>'+
+    '<div id="lbody" style="margin-top:12px"></div></section></div>';
+  ["lq","lch","lexact"].forEach(function(id){el(id).addEventListener("input",function(){renderRegionBody(L);});});
+  renderRegionBody(L);
+}
+
+/* the crystallinity that the papers state, one row per measurement */
+function buildStatements(){
+  var all=[];
+  D.papers.forEach(function(p){p.ms.forEach(function(m){all.push({p:p,m:m,fi:film(p,m),t:(p.sn+" "+film(p,m)+" "+(m.s||"")+" "+(m.tr||"")+" "+(m.subs||"")+" "+m.pc.join(" ")+" "+(m.cq||"")).toLowerCase()});});});
+  return all;
+}
+function renderStatementsBody(all){
+  var q=el("sq").value.trim().toLowerCase(), fc=el("scr").value, fs=el("sst").value, film_only=el("sfilm").checked;
+  var rows=all.filter(function(r){
+    if(!measOK(r.p,r.m))return false;
+    if(fc&&r.m.cr!==fc)return false;
+    if(fs&&r.m.st!==fs)return false;
+    if(film_only&&!r.m.pc.length)return false;
+    return !q||r.t.indexOf(q)>=0;
+  });
+  var np={}, by={};
+  rows.forEach(function(r){np[r.p.k]=1;by[r.m.cr]=(by[r.m.cr]||0)+1;});
+  var shown=rows.slice(0,400);
+  var tr=shown.map(function(r){
+    var m=r.m;
+    return '<tr><td><a href="#p-'+esc(r.p.k)+'">'+esc(r.p.sn)+'</a> <span class="src">'+esc(m.id)+'</span></td><td>'+crTag(m.cr)+'</td><td class="as">'+esc(r.fi||"")+(m.pc.length?' <span class="src">'+esc(m.pc.join(", "))+'</span>':'')+'</td>'+
+      '<td class="as">'+esc(m.s||"")+'</td><td>'+esc(m.st||"")+(m.tr?'<div class="src" style="white-space:normal">'+esc(m.tr)+'</div>':'')+'</td><td class="n">'+(m.T!=null?fmt(m.T):'')+'</td><td class="n">'+m.pk.length+'</td>'+
+      '<td class="as">'+(m.cq?'<blockquote>'+esc(m.cq)+'</blockquote>':'')+'</td></tr>';
+  }).join("");
+  el("sbody").innerHTML='<p class="count" aria-live="polite">'+rows.length+' of '+all.length+' measurements, from '+Object.keys(np).length+' papers'+
+    (rows.length>shown.length?'; the table shows the first '+shown.length+', narrow the filter to see the others':'')+'</p>'+
+    '<div class="chips" style="margin:0 0 10px">'+CR.map(function(c){return by[c]?crTag(c)+'<span class="count">'+by[c]+'</span>':'';}).join("")+'</div>'+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Crystallinity</th><th>Film and process</th><th>Sample</th><th>State and treatment</th><th class="n">Deposition, &deg;C</th><th class="n">Peaks</th><th>Words of the paper</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderStatements(){
+  var all=buildStatements(), states=Object.keys(D.stats.state).sort(function(a,b){return D.stats.state[b]-D.stats.state[a];});
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<h2>Crystallinity of all samples</h2><p class="lede">One row for each measurement: the sample, its state, and what the paper concludes about its crystallinity, with the words of the paper. '+
+    'A statement such as &ldquo;all films are amorphous&rdquo; is one row. The sample is not always the ALD or MLD film: patterns of coated powders, electrodes, bare substrates and reference materials are listed too. '+
+    'Tick the box to keep only films of a stored process.</p></header>'+
+    '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="sq" class="count">Filter by paper, film, process code, sample, treatment or words of the paper</label>'+
+    '<input id="sq" type="search" placeholder="for example alucone, titanicone, 600, humid" autocomplete="off">'+
+    '<div class="row"><select id="scr" aria-label="Crystallinity"><option value="">Any crystallinity</option>'+CR.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select>'+
+    '<select id="sst" aria-label="State of the sample"><option value="">Any state</option>'+states.map(function(c){return '<option>'+esc(c)+'</option>';}).join("")+'</select></div>'+
+    '<label style="font-size:13px"><input id="sfilm" type="checkbox" checked> Films of a stored process only</label></div>'+
+    '<div id="sbody" style="margin-top:12px"></div></section></div>';
+  ["sq","scr","sst","sfilm"].forEach(function(id){el(id).addEventListener("input",function(){renderStatementsBody(all);});});
+  renderStatementsBody(all);
+}
+
+function chipsOf(o,order,unit){return (order||Object.keys(o).sort(function(a,b){return o[b]-o[a];})).map(function(k){return '<span class="chip">'+esc(k)+(unit||"")+': '+(o[k]||0)+'</span>';}).join("");}
+function renderOverview(){
+  var st=D.stats, src=st.source, tot=st.peaks, nm=st.measurements, a=st.asdep;
+  var parts=["text","table","figure label","read from axis"];
+  var stack=parts.map(function(k){var n=src[k]||0;return n?'<i class="'+SRC[k][1]+'" style="width:'+(100*n/tot)+'%" title="'+esc(SRC[k][0]+": "+n)+'"></i>':'';}).join("");
+  var leg=parts.map(function(k){return '<span><i class="'+SRC[k][1]+'"></i>'+esc(SRC[k][0])+' '+(src[k]||0)+' ('+Math.round(100*(src[k]||0)/tot)+' %)</span>';}).join("");
+  var cstack=CH.map(function(k){var n=st.change[k]||0;return n?'<i class="k-'+k+'" style="width:'+(100*n/tot)+'%" title="'+esc(k+": "+n)+'"></i>':'';}).join("");
+  var cleg=CH.map(function(k){return '<span><i class="k-'+k+'"></i>'+k+' '+(st.change[k]||0)+'</span>';}).join("");
+  var ystack=CR.map(function(k){var n=st.cryst[k]||0;return n?'<i class="y-'+CRC[k]+'" style="width:'+(100*n/nm)+'%" title="'+esc(k+": "+n)+'"></i>':'';}).join("");
+  var yleg=CR.map(function(k){return '<span><i class="y-'+CRC[k]+'"></i>'+k+' '+(st.cryst[k]||0)+' ('+Math.round(100*(st.cryst[k]||0)/nm)+' %)</span>';}).join("");
+  var arow=[["amorphous",a.amorphous,"am"],["crystalline",a.crystalline,"cr"],["partly crystalline",a.partly,"pc"]].map(function(x){
+    return '<tr><td>'+crTag(x[0])+'</td><td class="n">'+x[1]+'</td><td class="n">'+Math.round(100*x[1]/a.papers)+' %</td><td style="width:60%"><div class="bar"><i class="y-'+x[2]+'" style="width:'+(100*x[1]/a.papers)+'%"></i></div></td></tr>';}).join("");
+  var rg=REG.map(function(L){
+    return '<tr><td class="mono"><a href="#region-'+L.slug+'">'+esc(L.name)+'</a></td><td class="as">'+L.top.map(function(t){return esc(t.name)+' <span class="src">'+t.n+'</span>';}).join(', ')+'</td><td class="n">'+L.rows.length+'</td><td class="n">'+L.papers+'</td><td>'+mini(L)+'</td></tr>';
+  }).join("");
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">X-ray diffraction (XRD) measures the X-rays that the ordered planes of atoms in a sample scatter. A crystalline material gives peaks; a material without long-range order (an amorphous material) gives no sharp peak. '+
+    'Reader agents read what each paper reports from its own diffraction measurements: the instrument, each pattern (one sample in one state), what the paper concludes about the crystallinity of the sample, the peaks with their angle, Miller indices and phase, and values that the paper derives from the patterns. '+
+    'Every value carries the words of the paper that hold it, and a script checked that these words stand in the paper. Choose a paper at the left, or a view below.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers with data</div><div class="v">'+st.with_data+'</div><div class="s">of '+st.papers+' read; '+st.reviews+' are reviews</div></div>'+
+    '<div class="tile"><div class="k">Measurements</div><div class="v">'+nm+'</div><div class="s">one sample in one state</div></div>'+
+    '<div class="tile"><div class="k">Peaks</div><div class="v">'+tot+'</div><div class="s">'+st.angle+' with an angle</div></div>'+
+    '<div class="tile"><div class="k">Derived values</div><div class="v">'+st.other+'</div><div class="s">crystallite sizes, lattice parameters</div></div></div></header>'+
+    '<section><h3>Films as deposited: amorphous or crystalline</h3><p class="note" style="margin:0 0 8px">'+a.papers+' papers state the crystallinity of an as-deposited film of a stored process. The table counts papers. A paper can report more than one kind, for example an amorphous hybrid film and a crystalline oxide film, so the three numbers sum to more than '+a.papers+'.</p>'+
+    '<div class="tw" style="max-width:640px"><table><thead><tr><th>The paper reports a film that is</th><th class="n">Papers</th><th class="n">Share</th><th></th></tr></thead><tbody>'+arow+'</tbody></table></div>'+
+    '<p class="note"><a href="#statements">Crystallinity of all samples</a> lists every statement with the words of the paper.</p></section>'+
+    '<section><h3>Crystallinity of all measurements</h3><div class="stack" role="img" aria-label="Share of measurements by crystallinity">'+ystack+'</div><div class="legend">'+yleg+'</div>'+
+    '<p class="note">This bar counts measurements of all samples, also annealed films, coated powders, substrates and reference materials. Partly crystalline: the paper speaks of weak crystallinity, or of crystalline and amorphous parts together. Not stated: the paper shows peaks or values without a statement. '+st.no_peaks+' measurements have no peak of their own: the paper gives a statement only, or the peaks are stored with another measurement.</p></section>'+
+    '<section><h3>Where the peaks lie</h3>'+hist(0,AX,REG.all,1,"Number of peaks of all papers by angle")+
+    '<p class="note">All '+st.angle+' peaks with an angle, from all papers and all wavelengths. '+st.d+' other peaks are given as a plane distance and '+st.q+' as a scattering vector; '+st.no_pos+' are named by indices or phase without a position. No value was converted from one quantity into another.</p></section>'+
+    '<section><h3>Angle regions</h3><p class="note" style="margin:0 0 8px">The regions are cut by the angle only. The phases beside a region are those that most papers name for a peak there, with the number of papers; each name is the wording of a paper, so one phase can appear under two spellings.</p>'+
+    '<div class="tw"><table><thead><tr><th>Region, degrees 2&theta;</th><th>Phases that most papers name there</th><th class="n">Peaks</th><th class="n">Papers</th><th>Positions</th></tr></thead><tbody>'+rg+'</tbody></table></div></section>'+
+    '<section><h3>What the papers say about a peak</h3><div class="stack" role="img" aria-label="Share of peaks by state">'+cstack+'</div><div class="legend">'+cleg+'</div>'+
+    '<p class="note">Present: the peak is in the pattern. Absent: the paper states that the peak or phase is not there. Gained and lost: the peak appears or disappears in a treatment, for example on heating or in humid air. Shifted: the paper states that the peak moved. '+st.hkl+' peaks have Miller indices and '+st.phase+' have a phase.</p></section>'+
+    '<section><h3>Where the peak positions stand</h3><div class="stack" role="img" aria-label="Share of peaks by source">'+stack+'</div><div class="legend">'+leg+'</div>'+
+    '<p class="note">Text, table and figure label are numbers that the paper prints. A position read from the axis of a figure is rounded to 0.5 degree (0.1 degree in an enlarged view of one peak) and is approximate: about 0.5 degree, and more in a small figure. It is marked in every table and drawn as a dashed line.</p></section>'+
+    '<section><h3>Technique, by number of measurements</h3><div class="chips">'+chipsOf(st.tech)+'<span class="chip">in situ: '+st.in_situ+'</span></div>'+
+    '<p class="note">XRD: no geometry is named, or the theta-2theta geometry. Grazing incidence XRD: the beam meets the surface at a small angle, so that a thin film gives more signal. Area-detector scattering: a two-dimensional detector records the pattern (WAXS, GIWAXS).</p>'+
+    '<h3 style="margin-top:16px">X-ray source, by number of papers</h3><div class="chips">'+chipsOf(st.radiation)+'<span class="chip warn">not stated: '+(st.with_data-st.rad_papers)+'</span></div>'+
+    '<p class="note">'+st.rad_papers+' of the '+st.with_data+' papers with data name the radiation, '+st.model_papers+' name the diffractometer, and '+st.wl_papers+' print the wavelength. The angle of a peak depends on the wavelength.</p>'+
+    '<h3 style="margin-top:16px">State of the samples</h3><div class="chips">'+chipsOf(st.state)+'</div></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Crystallinity</dt><dd>The conclusion of the paper for this sample, with its words under the description. Peaks of the substrate alone do not make a film crystalline.</dd>'+
+    '<dt>Stick pattern</dt><dd>One line for each peak that has an angle, on an axis from 0 to 90 degrees 2&theta;. A line that points down is a peak that is lost in this state. A shaded bar is a range that the paper prints; the line stands in its middle. The lines show positions only, not intensities.</dd>'+
+    '<dt>no number</dt><dd>The paper names the peak by its indices or phase without printing its position.</dd>'+
+    '<dt>also M2, M3</dt><dd>The paper prints the peak once for several samples; it is stored with the first of them.</dd>'+
+    '<dt>Derived values</dt><dd>Numbers that the paper takes from the pattern: a crystallite size from the Scherrer equation, a peak width, a lattice parameter, a crystallisation temperature. Only printed numbers are stored.</dd>'+
+    '<dt>Not stored</dt><dd>X-ray reflectivity (thickness, density, roughness), electron and neutron diffraction, computed patterns, positions from reference cards, values quoted from other papers, and patterns reprinted in reviews.</dd></dl></section></div>';
+}
+/* the analysis of all papers (database/analysis/xrd_analysis.py) */
+function plink(k,sn){return '<a href="#p-'+esc(k)+'">'+esc(sn)+'</a>';}
+function pv(p){return p==null?'':(p<0.0001?'&lt; 0.0001':p<0.01?fmt(p,4).replace(/0+$/,""):fmt(p,2));}
+function gasClass(g){return g.indexOf("air")===0?"q1":g.indexOf("vacuum")===0?"q0":"q2";}
+function cross(x,y,c,t){return '<g class="xm '+c+'"><line x1="'+(x-4)+'" y1="'+(y-4)+'" x2="'+(x+4)+'" y2="'+(y+4)+'"/><line x1="'+(x-4)+'" y1="'+(y+4)+'" x2="'+(x+4)+'" y2="'+(y-4)+'"/><title>'+esc(t)+'</title></g>';}
+function short(s,n){s=String(s||"");return s.length>n?s.slice(0,n-1)+"...":s;}
+function heatChart(rows){
+  var W=720,L=300,R=14,top=8,rh=20,H=top+rows.length*rh+44,lo=100,hi=800,x=function(v){return L+(v-lo)/(hi-lo)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  for(var t=100;t<=800;t+=100)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+t+'</text>';
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2, c=gasClass(r.gas), name=r.sn+": "+r.film;
+    h+='<text class="lb" x="0" y="'+(y+4)+'">'+esc(short(name,46))+'<title>'+esc(name)+'</title></text>';
+    if(r.Ta!=null)h+=cross(x(r.Ta),y,c,r.sn+": amorphous after "+r.Ta+" C, "+r.gas);
+    if(r.Tp!=null)h+='<circle class="'+c+'" cx="'+x(r.Tp).toFixed(1)+'" cy="'+y+'" r="4"><title>'+esc(r.sn+": peaks after "+r.Tp+" C, "+r.gas+(r.ph?"; "+r.ph:""))+'</title></circle>';
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">heating temperature, C</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:720px;min-width:560px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="For each film that is amorphous as deposited: the lowest heating temperature with diffraction peaks and the highest temperature at which the film is amorphous">'+h+'</svg></div>'+
+    '<p class="lgs"><span class="lg"><i class="q1"></i>air or oxygen</span><span class="lg"><i class="q0"></i>vacuum or a gas without oxygen</span><span class="lg"><i class="q2"></i>a reactive vapour, a liquid, or not stated</span><span class="lg"><b class="xk">&times;</b>highest temperature at which the film is amorphous</span></p>';
+}
+function distChart(rows,med){
+  var W=680,L=14,R=14,top=10,H=120,lo=0,hi=16,x=function(v){return L+(v-lo)/(hi-lo)*(W-L-R);},h="",base=H-34,seen={};
+  for(var t=0;t<=16;t+=2)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+t+'</text>';
+  h+='<line class="ref" x1="'+x(med)+'" x2="'+x(med)+'" y1="'+top+'" y2="'+base+'"/>';
+  rows.forEach(function(r){
+    var key=Math.round(r.d*4), k=seen[key]||0; seen[key]=k+1;
+    h+='<circle class="q0" cx="'+x(Math.min(r.d,hi)).toFixed(1)+'" cy="'+(base-8-k*9)+'" r="3.5" opacity=".85"><title>'+esc(r.sn+": "+r.film+", "+fmt(r.d,1)+" A")+'</title></circle>';
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">largest plane distance, A (one point per film; dashed line: median of the papers)</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:680px;min-width:480px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Largest plane distance of each as-deposited hybrid or organic film with diffraction peaks">'+h+'</svg></div>';
+}
+function cryRows(rows,key,names){
+  return rows.map(function(x){var s=x["share with peaks"];
+    return '<tr><td>'+esc((names&&names[x[key]])||x[key])+'</td><td class="n">'+x.papers+'</td><td class="n">'+x.amorphous+'</td><td class="n">'+x["partly crystalline"]+'</td><td class="n">'+x.crystalline+'</td><td class="n">'+x["with peaks"]+' ('+Math.round(100*s)+' %)</td><td style="width:26%"><div class="bar"><i style="width:'+(100*s)+'%"></i></div></td></tr>';}).join("");
+}
+var CRYHEAD='<th class="n">Papers</th><th class="n">Amorphous</th><th class="n">Partly crystalline</th><th class="n">Crystalline</th><th class="n">With peaks</th><th></th></tr></thead><tbody>';
+function renderAnalysis(){
+  var A=D.analysis, r=A.res, a=r.A, n=a["papers with data"], b=r.B, c=r.C, d=r.D, e=r.E, f=r.F;
+  var gi=a["papers with grazing incidence XRD"], gia=a["of these, incidence angle stated"];
+  var rowsA=[["instrument named","the instrument",n],["radiation named","the radiation (for example Cu K-alpha)",n],["wavelength stated as a number","the wavelength as a number",n],
+    ["of these, incidence angle stated","the incidence angle (papers with grazing incidence XRD)",gi]].map(function(x){
+    var v=a[x[0]];return '<tr><td>'+x[1]+'</td><td class="n">'+v+' of '+x[2]+'</td><td class="n">'+Math.round(100*v/x[2])+' %</td><td style="width:36%"><div class="bar"><i style="width:'+(100*v/x[2])+'%"></i></div></td></tr>';}).join("");
+  var ang=a["incidence angle by paper (degrees)"], angs=Object.keys(ang).sort(function(p,q){return ang[q]-ang[p];}).map(function(k){return '<span class="chip">'+esc(k)+' degrees: '+ang[k]+(ang[k]>1?' papers':' paper')+'</span>';}).join("");
+  var src=a["peak positions by source"], nsrc=0; Object.keys(src).forEach(function(k){nsrc+=src[k];});
+  var byShare=function(p,q){return p["share with peaks"]-q["share with peaks"];};
+  var mNames={"another metal":"another metal (Fe, Eu, Cu, Mo, Sn and others)","no metal":"no metal (organic films)"};
+  var oNames={"aromatic, no carboxylic acid":"aromatic, no carboxylic acid (for example hydroquinone)","aromatic carboxylic acid":"aromatic carboxylic acid (for example terephthalic acid)",
+    "not aromatic, no carboxylic acid":"not aromatic, no carboxylic acid (for example ethylene glycol)","other carboxylic acid":"carboxylic acid without an aromatic ring"};
+  var metals=b["hybrid and organic films by metal"].slice().sort(byShare);
+  var orgs=b["hybrid and organic films by organic reactant"].filter(function(x){return x.organic_kind!=="no organic reactant";}).sort(function(p,q){return q.papers-p.papers;});
+  var cells=b["hybrid and organic films by metal and acid"], sAcid=cells.filter(function(x){return x.cell==="metal of group 1 or 2 with a carboxylic acid";})[0], oAcid=cells.filter(function(x){return x.cell==="another metal with a carboxylic acid";})[0];
+  var chi=b["test: the six metal groups together (chi-square)"], lowM=metals.slice(0,2), highM=metals.slice(-2);
+  var dT=b["deposition temperature, C"], th=b["thickness, nm"], am="amorphous films: papers, median, quartiles", pk="films with peaks: papers, median, quartiles";
+  var two=function(o,key,unit,dg){var v=o[key];return fmt(v[1],dg)+' '+unit+' ('+fmt(v[2][0],dg)+' to '+fmt(v[2][1],dg)+'), '+v[0]+' papers';};
+  var nAm=b["papers that state an amorphous hybrid or organic film"];
+  var gas=function(s){return c["by gas"].filter(function(x){return x.gas.indexOf(s)===0;})[0];}, gAir=gas("air"), gVac=gas("vacuum"), gRe=gas("a reactive");
+  var gRow=function(g,label){return '<tr><td>'+label+'</td><td class="n">'+g.papers+'</td><td class="n">'+g["papers with peaks after heating"]+'</td><td>median '+fmt(g["lowest temperature with peaks, median"],0)+' &deg;C, from '+fmt(g.min,0)+' to '+fmt(g.max,0)+' &deg;C</td></tr>';};
+  var heat=A.heating.filter(function(x){return x.Ta!=null||x.Tp!=null;}).sort(function(p,q){return (p.Tp==null?2000:p.Tp)-(q.Tp==null?2000:q.Tp)||(p.sn<q.sn?-1:1);});
+  var ph=c["phases after heating of amorphous films (papers)"], phs=Object.keys(ph).map(function(k){return '<span class="chip">'+esc(k)+': '+ph[k]+(ph[k]>1?' papers':' paper')+'</span>';}).join("");
+  var ct=c["crystallisation temperatures that papers state"], ctv=ct.map(function(x){return x.value;}), ctp={}; ct.forEach(function(x){ctp[x.paper]=1;});
+  var chip=function(s){var cls=s==="crystalline"?"cr":s==="partly crystalline"?"pc":s==="amorphous"?"am":"ns";return '<span class="cry '+cls+'">'+esc(s)+'</span>';};
+  var rowsD=d.rows.map(function(x){return '<tr><td>'+esc(x.paper)+'</td><td>'+esc(x.film)+'</td><td>'+x["as deposited"].split("; ").map(chip).join(" ")+'</td><td>'+chip(x.after)+'</td><td>'+esc(x.treatment)+'</td></tr>';}).join("");
+  var ld=e["largest plane distance, one value per paper (A)"], nf=e["as-deposited hybrid films with peaks and a plane distance: films, papers"];
+  var rowsE=A.low.slice(0,14).map(function(x){return '<tr><td>'+plink(x.k,x.sn)+'</td><td>'+esc(x.film)+'</td><td class="n">'+fmt(x.d,1)+'</td><td>'+esc(x.hkl||"")+'</td><td>'+esc(x.src)+'</td></tr>';}).join("");
+  var nb=e["printed peaks with an angle, a plane distance and a wavelength"], rg=f["range of all values, nm"];
+  el("sheet").innerHTML='<div class="doc an"><header><a class="back" href="#overview">&larr; All papers</a><h2>Analysis of all papers</h2>'+
+    '<p class="lede">Six questions put to the X-ray diffraction data of '+n+' papers with data. In every part one paper counts once. Each sample has the crystallinity that the paper states: amorphous (no diffraction peak of the film), partly crystalline, crystalline, or not stated. &ldquo;With peaks&rdquo; means crystalline or partly crystalline. The metal and the organic reactant of a film come from the stored process. The script is database/analysis/xrd_analysis.py; the full text is the section &ldquo;Analysis 14&rdquo; of database/analysis/README.md.</p></header>'+
+
+    '<section><h3>A. What the papers report about the measurement</h3><p class="find">Two thirds of the papers do not give the wavelength as a number, and nearly half of the papers with grazing incidence XRD do not give the incidence angle.</p>'+
+    '<div class="tw"><table><thead><tr><th>The paper states</th><th class="n">Papers</th><th class="n">Share</th><th></th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
+    '<h4>Incidence angle, where it is stated</h4><div class="chips">'+angs+'</div>'+
+    '<p class="note">In grazing incidence XRD the beam meets the film at a small fixed angle, so that a thin film gives more signal than its substrate. The angle decides how deep the beam enters the film. '+src["read from axis"]+' of the '+nsrc+' peak positions ('+Math.round(100*src["read from axis"]/nsrc)+' %) were read from the axis of a figure, because the paper prints no number.</p></section>'+
+
+    '<section><h3>B. The crystallinity of as-deposited films</h3><p class="find">The metal decides. Films with '+esc(lowM[0].metal_group)+' or with '+esc(lowM[1].metal_group)+' are amorphous in nearly all papers. Films with '+esc(highM[0].metal_group)+' or with '+esc(highM[1].metal_group)+' show diffraction peaks in about 6 of 10 papers.</p>'+
+    '<h4>Hybrid and organic films by the metal of the process ('+b["hybrid and organic films, papers"]+' papers)</h4>'+
+    '<div class="tw"><table><thead><tr><th>Metal</th>'+CRYHEAD+cryRows(metals,"metal_group",mNames)+'</tbody></table></div>'+
+    '<p class="note">A paper counts once in a row, and once in each crystallinity that it reports there, so the numbers of a row can add up to more than its papers. The six groups differ: chi-square test of the papers with and without peaks, chi2 = '+fmt(chi.chi2,1)+' with '+chi["degrees of freedom"]+' degrees of freedom, p = '+pv(chi.p)+'.</p>'+
+    '<h4>By the organic reactant</h4>'+
+    '<div class="tw"><table><thead><tr><th>Organic reactant</th>'+CRYHEAD+cryRows(orgs,"organic_kind",oNames)+'</tbody></table></div>'+
+    '<p class="note">A carboxylic acid alone does not make a film crystalline (Fisher test on papers, p = '+pv(b["test: carboxylic acid"].p)+'), and neither does an aromatic carboxylic acid (p = '+pv(b["test: aromatic carboxylic acid"].p)+'). The metal and the acid together do: '+sAcid["with peaks"]+' of the '+sAcid.papers+' papers that combine a metal of group 1 or 2 with a carboxylic acid report a film with peaks, against '+oAcid["with peaks"]+' of '+oAcid.papers+' papers for a carboxylic acid with another metal. Most of these '+sAcid.papers+' papers come from one research group.</p>'+
+    '<h4>By process class</h4>'+
+    '<div class="tw"><table><thead><tr><th>Process class</th>'+CRYHEAD+cryRows(b["by process class"],"kind",{"ALD (inorganic film)":"ALD (inorganic film in the same papers)"})+'</tbody></table></div>'+
+    '<h4>Amorphous films are thinner</h4>'+
+    '<div class="tw" style="max-width:760px"><table><thead><tr><th></th><th>Amorphous films</th><th>Films with peaks</th><th class="n">Mann-Whitney test p</th></tr></thead><tbody>'+
+    '<tr><td>Deposition temperature, median (middle half)</td><td>'+two(dT,am,"&deg;C",0)+'</td><td>'+two(dT,pk,"&deg;C",0)+'</td><td class="n">'+pv(dT["Mann-Whitney p"])+'</td></tr>'+
+    '<tr><td>Film thickness, median (middle half)</td><td>'+two(th,am,"nm",0)+'</td><td>'+two(th,pk,"nm",0)+'</td><td class="n">'+pv(th["Mann-Whitney p"])+'</td></tr></tbody></table></div>'+
+    '<p class="note">Hybrid and organic films, one value per paper. The thickness matters for how to read &ldquo;amorphous&rdquo;: a thin film gives weak peaks, and a film can have no visible peak because it is thin. Of the '+nAm+' papers that state an amorphous hybrid or organic film, only '+b["of these, with the thickness of such a film"]+' give the thickness of the measured film, and '+b["of these, with grazing incidence XRD for such a film"]+' used grazing incidence XRD for it.</p></section>'+
+
+    '<section><h3>C. Heating</h3><p class="find">A film that is amorphous as deposited gives a metal oxide near '+fmt(gAir["lowest temperature with peaks, median"],0)+' &deg;C in air, another product near '+fmt(gVac["lowest temperature with peaks, median"],0)+' &deg;C without oxygen, and a metal-organic framework at '+fmt(gRe.min,0)+' to '+fmt(gRe.max,0)+' &deg;C in a reactive vapour or a solvent.</p>'+
+    heatChart(heat)+
+    '<div class="tw" style="margin-top:10px;max-width:760px"><table><thead><tr><th>Treatment</th><th class="n">Papers</th><th class="n">Papers with peaks after heating</th><th>Lowest temperature with peaks</th></tr></thead><tbody>'+
+    gRow(gAir,"in air or oxygen")+gRow(gVac,"in vacuum or in a gas without oxygen")+gRow(gRe,"in a reactive vapour or a liquid (acetic acid vapour, a solvent in an autoclave)")+'</tbody></table></div>'+
+    '<h4>Phases after heating, by paper</h4><div class="chips">'+phs+'</div>'+
+    '<p class="note">'+c["papers that heat a hybrid or organic film of a stored process"]+' papers heat a hybrid or organic film of a stored process; in '+c["papers of these films"]+' of them the film is amorphous as deposited. In air the organic part burns and the metal oxide crystallises. Without oxygen a higher temperature is needed and the product is another oxide or graphitic carbon. In acetic acid vapour or in a solvent the film keeps its organic part and changes into a framework.</p>'+
+    '<p class="note">The lowest temperature with peaks is an upper limit: only '+c["films with a temperature below the first one with peaks (a bracket)"]+' films have a lower heating temperature at which the film is still amorphous. '+Object.keys(ctp).length+' papers state a crystallisation temperature from XRD during heating; the values lie between '+fmt(Math.min.apply(null,ctv),0)+' and '+fmt(Math.max.apply(null,ctv),0)+' &deg;C. The gas was read from the description of the treatment; a state counts only if its treatment names one temperature.</p></section>'+
+
+    '<section><h3>D. Exposure to air or water</h3><p class="find">Humid air more often orders a hybrid film than it destroys its order: peaks appear in '+d["amorphous as deposited, with peaks after exposure: papers"]+' of '+d["amorphous as deposited: papers"]+' papers with an amorphous film, and no film with peaks becomes amorphous ('+d["with peaks as deposited: papers"]+' papers).</p>'+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Film</th><th>As deposited</th><th>After the exposure</th><th>Exposure</th></tr></thead><tbody>'+rowsD+'</tbody></table></div>'+
+    '<p class="note">'+d["papers with a film after exposure to air or water"]+' papers show a film after storage in air, in humid air or in water; '+d["papers with the as-deposited film of the same process"]+' of them also show the as-deposited film of the same process, and the table lists these. In '+d["with peaks as deposited, peaks gained, lost or shifted after exposure: papers"]+' papers with peaks as deposited, peaks are gained, lost or shifted, which shows a change of the crystal structure. The papers are few, and a paper is more likely to show the pattern when something changed.</p></section>'+
+
+    '<section><h3>E. Peak positions</h3><p class="find">In '+ld["papers above 8 A"]+' of '+nf[1]+' papers an as-deposited film has a plane distance above 8 &Aring;. Such a distance cannot come from a metal oxide; it shows an ordered arrangement of the organic linkers.</p>'+
+    distChart(A.low,ld.median)+
+    '<h4>The films with the largest plane distances</h4>'+
+    '<div class="tw"><table><thead><tr><th>Paper</th><th>Film</th><th class="n">Plane distance, &Aring;</th><th>Miller indices</th><th>Source of the position</th></tr></thead><tbody>'+rowsE+'</tbody></table></div>'+
+    '<p class="note">For each as-deposited hybrid or organic film with peaks, the largest plane distance was taken: the printed distance, or the distance from the lowest angle and the wavelength. One value per paper, the median is '+fmt(ld.median,1)+' &Aring; (95 % interval '+fmt(ld.ci[0],1)+' to '+fmt(ld.ci[1],1)+'), from '+fmt(ld.min,1)+' to '+fmt(ld.max,1)+' &Aring;. As a check of the reading: '+nb+' printed peaks have an angle, a plane distance and a known wavelength, and for all '+e["of these, plane distance within 2 % of the Bragg value"]+' the distance agrees with the Bragg equation within 2 %.</p></section>'+
+
+    '<section><h3>F. Crystallite sizes</h3><p class="note" style="margin:0">'+f["papers with a crystallite size"]+' papers give a crystallite size from the Scherrer equation ('+f.values+' values, from '+fmt(rg[0],0)+' to '+fmt(rg[1],0)+' nm; the median of the papers is '+fmt(f["median of the papers, nm"],1)+' nm). '+f["papers with a size for an as-deposited film"]+' of them give it for an as-deposited film. The values are too few for a comparison.</p></section>'+
+
+    '<section><h3>Limits</h3><dl class="kv"><dt>Amorphous</dt><dd>This is the statement of the paper. It means that no peak was seen, with the film thickness and the technique of that paper.</dd>'+
+    '<dt>Papers</dt><dd>The papers are not independent: a research group that works on one kind of film gives several papers of one row.</dd>'+
+    '<dt>Metal</dt><dd>Where the metal reactant has no stored structure, the metal was found from the name of the reactant. The film PEDOT is in the row &ldquo;another metal&rdquo; because its oxidant holds rhenium.</dd>'+
+    '<dt>Treatments</dt><dd>The gas and the temperature of a treatment were taken from the reader&rsquo;s description of the treatment. The rows of part C were looked at one by one.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null, lm=/^region-(.+)$/.exec(h), L=null;
+  if(lm)L=REG.filter(function(x){return x.slug===lm[1];})[0]||null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(L){CUR=null;renderRegion(L);layout.classList.add("has-sheet");}
+  else if(h==="statements"){CUR=null;renderStatements();layout.classList.add("has-sheet");p=true;}
+  else if(h==="analysis"&&D.analysis){CUR=null;renderAnalysis();layout.classList.add("has-sheet");p=true;}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p||L)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fstate","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("xrd_data.json").then(function(r){if(!r.ok)throw new Error("xrd_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);p._n=counts(p);});
+  buildRegions();
+  Object.keys(D.stats.state).sort(function(a,b){return D.stats.state[b]-D.stats.state[a];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el("fstate").appendChild(o);});
+  el("scope").textContent=D.stats.measurements+" diffraction measurements and "+D.stats.peaks+" peaks from "+D.stats.with_data+" ALD and MLD papers, each with the crystallinity that the paper states and its quotation.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The XRD data (xrd_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

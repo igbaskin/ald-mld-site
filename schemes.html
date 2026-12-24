@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD Reaction Schemes</title>
+<meta name="description" content="Surface reaction schemes of ALD and MLD processes read from the literature, as balanced reactions with drawn structures. One sheet per paper, with the processes of the paper, their bulk analogues and links to the other data pages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the scheme sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the recipe sheets: cool neutrals, one teal accent, Plex Sans and Mono.
+   Each half-reaction is one row of drawn species, read left to right like a printed scheme. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:5px;background:var(--line2)}
+a.rec .bar i{display:block;height:100%}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line)}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.src-drawn{border-color:var(--accent);color:var(--accent)}
+.src-printed{border-color:var(--ink2);color:var(--ink)}
+.src-text{border-style:dotted}
+.src-inferred{border-style:dashed;border-color:var(--warn);color:var(--warn)}
+.ck-ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.ck-warning{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.ck-error{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+.proc.other{opacity:.45}
+/* filters inside a paper */
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+button.tog{font:inherit;font-size:12.5px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 11px;cursor:pointer}
+button.tog[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+/* schemes */
+.group{margin:0 0 18px}
+.group>h4{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.group>h4 span{font-weight:400;color:var(--mute)}
+.sch{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin:0 0 10px;min-width:0}
+.sch.inferred{border-style:dashed}
+.sch .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sch .id{font:600 13px var(--mono)}
+.sch .desc{margin:6px 0 4px;max-width:85ch}
+.rxn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;overflow-x:auto}
+.rxn .side{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.sp{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.sp .dr{height:96px;display:flex;align-items:center;color:var(--ink)}
+.sp .dr svg{height:100%;width:auto;max-width:300px}
+.sp .dr.none{font:12px var(--mono);color:var(--mute);padding:0 6px}
+.sp .lb{font-size:11.5px;color:var(--ink2);text-align:center;max-width:220px;line-height:1.3}
+.sp .ph{font:10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.sp.gas .ph{color:var(--accent)}
+.sp.film .ph{color:var(--warn)}
+.coef{font:500 15px var(--mono);color:var(--ink);margin-right:2px}
+.op{font:400 20px var(--sans);color:var(--mute);padding:0 2px}
+.op.to{font-size:24px;color:var(--ink2)}
+details{margin:4px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic}
+code{font:12px var(--mono);overflow-wrap:anywhere}
+ul.iss{margin:0;padding-left:18px}
+ul.iss li.e{color:var(--bad)}
+ul.iss li.w{color:var(--warn)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 10px 5px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.c-drawn{background:var(--accent)} .c-printed{background:var(--ink2)} .c-text{background:var(--mute);opacity:.55}
+.c-inferred{background:var(--warn)}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD Reaction Schemes</h1>
+    <p class="scope" id="scope">Surface reactions read from ALD and MLD papers, written as balanced equations and checked.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, reactant or film</label>
+        <input id="q" type="search" placeholder="for example Dameron, glycerol, titanicone" autocomplete="off">
+        <div class="row">
+          <select id="fset" aria-label="Reading run"><option value="">All runs</option></select>
+          <select id="fsrc" aria-label="Papers with this kind of source">
+            <option value="">Any source</option>
+            <option value="drawn scheme">Has drawn schemes</option>
+            <option value="written equation">Has printed equations</option>
+            <option value="ratio">Has measured mass ratios</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the schemes&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-24 from database/scheme_reading in the ald-mld project. Drawings by RDKit; a wavy line marks the bond to the film.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, KIND_ON=null;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+var GUESSED="guessed.html";   /* guessed reactions for doses with no scheme */
+/* The page "ALD/MLD Cycle Schemes", opened at a process. CYC_OWN holds the processes with their own cycle scheme,
+   CYC_GUESS the processes for which that page shows the cycle scheme of another process with the same reactants
+   (a guess). Both come from cycle_scheme_links.json (written by guessed_cycles.py; read when the page opens).
+   Without the file the page has no links to cycle schemes. */
+var CYCLES="cycle_schemes.html", CYC_OWN={}, CYC_GUESS={};
+function cycleOf(c){
+  if(CYC_OWN[c])return '<a href="'+CYCLES+'#'+esc(c)+'" target="_blank" rel="noopener" title="The reaction schemes of this process joined into one closed cycle, with the repeat unit of the film">cycle scheme</a>';
+  if(CYC_GUESS[c])return '<a href="'+CYCLES+'#'+esc(c)+'" target="_blank" rel="noopener" title="This process has no cycle scheme of its own: a step has no scheme, or the schemes do not close into a cycle. The page shows the cycle scheme of another process with the same reactants, as a guess; the source of this process does not report it">guessed cycle scheme</a>';
+  return '';
+}
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+/* the data pages with a sheet per paper: field of a paper, name of the method, address of the page */
+var PAGES=[["ftir","FTIR","ftir.html"],["raman","Raman","raman.html"],
+  ["xps","XPS","xps.html"],["xrd","XRD","xrd.html"],
+  ["sub","Substrate","substrates.html"],
+  ["ell","Ellipsometry","ellipsometry.html"],["xrr","XRR","xrr.html"],
+  ["app","Application","applications.html"]];
+function sheetLinks(p){return PAGES.map(function(g){return p[g[0]]?'<a class="chip" href="'+g[2]+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">'+g[1]+' sheet of this paper</a>':'';}).join("");}
+var KINDS=[["main","Main half-reactions"],["nucleation","First cycle on the substrate"],["side","Side reactions"],
+  ["alternative","Alternatives the paper discusses"],["post-deposition","After deposition (air, annealing)"]];
+var SRC={"drawn scheme":["drawn","drawn scheme"],"written equation":["printed","printed equation"],
+  "text description":["text","text description"],"inferred by reader":["inferred","added by the reader"]};
+var CK={"ok":"checks pass","warning":"warning","error":"error"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function srcOf(s){return SRC[s]||["text",s||"unknown"];}
+function num(x,d){return (x==null||x==="")?"":(+x).toFixed(d==null?2:d);}
+/* The selector "Process class": value of a choice -> class of a process in the database. A paper belongs
+   to a choice when at least one of its processes has that class. "all" holds every paper. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(p,v){return v==="all"||p.pr.some(function(x){return x.cl===CLASSES[v];});}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.sc.forEach(function(s){t.push(s.d);s.L.concat(s.R).forEach(function(x){t.push(x.n);});});
+  return t.join(" ").toLowerCase();
+}
+function srcBar(p){
+  var c={drawn:0,printed:0,text:0,inferred:0};p.sc.forEach(function(s){c[srcOf(s.src)[0]]++;});
+  var n=p.sc.length||1,h="";
+  ["drawn","printed","text","inferred"].forEach(function(k){if(c[k])h+='<i class="c-'+k+'" style="width:'+(100*c[k]/n)+'%"></i>';});
+  return h;
+}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fs=el("fset").value, fr=el("fsrc").value, fc=el("fclass").value;
+  var rows=D.papers.filter(function(p){
+    if(!hasClass(p,fc))return false;
+    if(fs&&p.set!==fs)return false;
+    if(fr==="ratio"&&!p.mr.length)return false;
+    if(fr&&fr!=="ratio"&&!p.sc.some(function(s){return s.src===fr;}))return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var h='<a class="rec ov" href="#overview"'+(CUR?'':' aria-current="true"')+'><span class="nm">Overview of all runs</span></a>';
+  h+=rows.map(function(p){
+    return '<a class="rec" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+p.sc.length+' schemes &middot; '+
+      esc(p.set)+(p.mr.length?' &middot; '+p.mr.length+' mass ratio'+(p.mr.length>1?'s':''):'')+
+      '</div><div class="bar" aria-hidden="true">'+srcBar(p)+'</div></a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+function species(x){
+  var cls=x.ph==="gas"?"gas":x.ph==="film"?"film":"surf";
+  var dr=x.g&&D.svgs[x.g]?'<div class="dr">'+D.svgs[x.g]+'</div>':'<div class="dr none">'+esc(x.s||"no structure")+'</div>';
+  var k=(x.k&&+x.k!==1)?'<span class="coef">'+esc(+(+x.k).toFixed(3))+'&thinsp;&times;</span>':'';
+  return '<div class="sp '+cls+'" title="'+esc(x.s)+'"><div style="display:flex;align-items:center">'+k+dr+'</div>'+
+    '<div class="lb">'+esc(x.n)+'</div><div class="ph">'+esc(x.ph==="surface"?"surface":x.ph||"")+'</div></div>';
+}
+function reaction(s){
+  var side=function(l){return l.map(species).join('<span class="op">+</span>');};
+  return '<div class="rxn" role="img" aria-label="'+esc(s.d)+'"><div class="side">'+side(s.L)+'</div><div class="side"><span class="op to">&rarr;</span>'+side(s.R)+'</div></div>';
+}
+function scheme(s,p){
+  var sr=srcOf(s.src), ck=s.ck||{};
+  var where=(s.st&&typeof s.st==="object")?Object.keys(s.st).map(function(c){return "step "+s.st[c]+" of "+c;}).join("; "):s.st?("step "+s.st+" of "+s.pc.join(", ")):(s.pc.length?s.pc.join(", "):"");
+  var h='<article class="sch'+(sr[0]==="inferred"?' inferred':'')+'" id="'+esc(p.k+"-"+s.id)+'"><div class="hd"><span class="id">'+esc(s.id)+'</span>'+
+    '<span class="chip src-'+sr[0]+'">'+esc(sr[1])+'</span>'+(s.rt?'<span class="chip">'+esc(s.rt)+'</span>':'')+
+    (ck.st?'<span class="chip ck-'+ck.st+'">'+esc(CK[ck.st]||ck.st)+'</span>':'')+
+    (where?'<span class="chip k">'+esc(where)+'</span>':'')+(s.T?'<span class="chip k">'+esc(s.T)+' &deg;C</span>':'')+'</div>'+
+    '<div class="desc">'+esc(s.d)+'</div>'+reaction(s);
+  var kv='';
+  if(s.q)kv+='<dt>Quotation</dt><dd><blockquote>'+esc(s.q)+'</blockquote></dd>';
+  if(s.loc)kv+='<dt>Where</dt><dd>'+esc(s.loc)+'</dd>';
+  if(s.pe)kv+='<dt>As printed</dt><dd><code>'+esc(s.pe)+'</code>'+(s.pb===false?' <span class="chip ck-warning">does not balance as printed</span>':s.pb===true?' <span class="chip">balances as printed</span>':'')+'</dd>';
+  if(s.sup.length)kv+='<dt>Evidence</dt><dd><div class="chips">'+s.sup.map(function(x){return '<span class="chip">'+esc(x)+'</span>';}).join("")+'</div></dd>';
+  if(s.abr.length)kv+='<dt>Added by the reader</dt><dd>'+s.abr.map(esc).join("; ")+'</dd>';
+  if(s.cw.length)kv+='<dt>Competes with</dt><dd>'+s.cw.map(function(c){return '<a href="#'+esc(p.k+"-"+c)+'" data-jump>'+esc(c)+'</a>';}).join(", ")+'</dd>';
+  if(ck.dm!=null)kv+='<dt>Surface mass change</dt><dd class="mono">'+(ck.dm>0?'+':'')+num(ck.dm,1)+' g/mol</dd>';
+  var iss=(ck.e||[]).map(function(x){return '<li class="e">'+esc(x)+'</li>';}).concat((ck.w||[]).map(function(x){return '<li class="w">'+esc(x)+'</li>';}));
+  if(iss.length)kv+='<dt>Checker</dt><dd><ul class="iss">'+iss.join("")+'</ul></dd>';
+  if(s.no)kv+='<dt>Reader&rsquo;s notes</dt><dd>'+esc(s.no)+'</dd>';
+  kv+='<dt>SMILES</dt><dd><code>'+esc(s.L.map(function(x){return (x.k!=1?x.k+" ":"")+x.s;}).join(" + ")+"  >>  "+s.R.map(function(x){return (x.k!=1?x.k+" ":"")+x.s;}).join(" + "))+'</code></dd>';
+  h+='<details><summary>Source, evidence and check</summary><dl class="kv">'+kv+'</dl></details></article>';
+  return h;
+}
+function ratios(p){
+  if(!p.mr.length)return '';
+  var r=p.mr.map(function(m){
+    var v=m.p==null?'<span class="chip ck-warning">not compared</span><ul class="iss" style="margin-top:4px">'+m.pr.map(function(x){return '<li class="w">'+esc(x)+'</li>';}).join("")+'</ul>'
+      :'<span class="mono">'+num(m.p,2)+'</span>';
+    return '<tr><td>'+esc(m.n)+'<div class="count">'+esc([m.pc,m.T!=null?m.T+" \u00b0C":"",m.loc].filter(Boolean).join(" \u00b7 "))+'</div></td><td class="n">'+esc(m.v)+'</td><td>'+v+'</td><td class="mono">'+esc(m.num.join("+"))+' / '+esc(m.den.join("+"))+'</td></tr>';
+  }).join("");
+  return '<section><h3>Mass ratios measured by QCM</h3><p class="note">A quartz crystal microbalance (QCM) measures the mass added in each step. The schemes predict a ratio from the surface mass change of each step. A ratio is compared only when all its schemes belong to one process and form one pathway that returns to its start.</p>'+
+    '<div class="tw" style="margin-top:8px"><table><thead><tr><th>Ratio</th><th class="n">Measured</th><th>Predicted by the schemes</th><th>Schemes</th></tr></thead><tbody>'+r+'</tbody></table></div></section>';
+}
+/* Links to the page of the hierarchies (hierarchies.html), opened at chemical elements.
+   lists: one array of element symbols for each process (or other record). hier: for an element,
+   [precursors with the element as the central atom, reaction schemes with the element in the
+   reaction centre]. The elements are ordered by the number of lists that hold them; the first
+   HIER_MAX are shown, and "what" names the records in the closing sentence. "" when no element
+   is known. hierNote wraps the links in a paragraph that starts with "lead". */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLinks(lists,hier,what){
+  var n={}; hier=hier||{};
+  (lists||[]).forEach(function(l){(l||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most '+what+', of '+els.length+'.':'');
+}
+function hierNote(lead,lists,hier,what){
+  var x=hierLinks(lists,hier,what);
+  return x?'<p class="note">'+lead+': '+x+'</p>':'';
+}
+function renderPaper(p){
+  if(!KIND_ON)KIND_ON={};
+  var fc=el("fclass").value;
+  /* number of different gas reactants that have a main or first-cycle scheme of process c */
+  var dosesWithScheme=function(c){var g={};p.sc.forEach(function(s){
+    if((s.kind!=="main"&&s.kind!=="nucleation")||s.pc.indexOf(c)<0)return;
+    var gas=s.L.filter(function(z){return z.ph==="gas";});if(gas.length===1)g[gas[0].s]=1;});return Object.keys(g).length;};
+  var guessedOf=function(x){
+    if(!/^\d+(-\d+)+$/.test(String(x.rk||"")))return '';
+    var ids={};String(x.rk).split("-").forEach(function(i){ids[i]=1;});
+    if(dosesWithScheme(x.c)>=Object.keys(ids).length)return '';
+    return '<a href="'+GUESSED+'#k-'+esc(x.rk)+'" target="_blank" rel="noopener" title="A dose of this process has no reaction scheme. This page gives a guess for it, taken from published schemes of the same or similar reactants; it is not a reported mechanism">guessed reactions</a>';};
+  var procs=p.pr.map(function(x){
+    var other=fc!=="all"&&x.cl!==CLASSES[fc];  /* a process of another class is shown in grey */
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc'+(other?' other" title="Not of the chosen process class':'')+'"><span class="code">'+esc(x.c)+'</span>'+(x.un?'<span class="chip src-inferred" title="'+esc(x.un===true?'':x.un)+'">not a stored process</span>':'')+'<span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+cycleOf(x.c)+guessedOf(x)+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var present=KINDS.filter(function(k){return p.sc.some(function(s){return s.kind===k[0];});});
+  var tog=present.map(function(k){var on=KIND_ON[k[0]]!==false;return '<button class="tog" type="button" data-kind="'+k[0]+'" aria-pressed="'+on+'">'+esc(k[1])+'</button>';}).join("");
+  var groups=present.filter(function(k){return KIND_ON[k[0]]!==false;}).map(function(k){
+    var l=p.sc.filter(function(s){return s.kind===k[0];});
+    return '<div class="group"><h4>'+esc(k[1])+' <span>('+l.length+')</span></h4>'+l.map(function(s){return scheme(s,p);}).join("")+'</div>';
+  }).join("");
+  var c={drawn:0,printed:0,text:0,inferred:0};p.sc.forEach(function(s){c[srcOf(s.src)[0]]++;});
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips"><span class="chip">'+esc(p.set)+'</span>'+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+sheetLinks(p)+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+p.sc.length+' schemes: '+c.drawn+' drawn, '+c.printed+' printed equations, '+c.text+' text descriptions, '+c.inferred+' added by the reader.</p></header>'+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+
+    hierNote("Hierarchies of the database, for the precursors of these processes",p.pr.map(function(x){return x.el;}),D.hier,"processes")+'</section>'+
+    (p.no?'<section><h3>What the paper offers</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    '<section><h3>Schemes</h3><div class="kinds" role="group" aria-label="Show kinds of scheme">'+tog+'</div>'+(groups||'<p class="note">All kinds are hidden. Press a kind above to show it.</p>')+'</section>'+
+    ratios(p)+'</div>';
+}
+function renderOverview(){
+  var st=D.stats, src=st.source, tot=st.schemes;
+  function pc(n){return Math.round(100*n/tot)+" %";}
+  var parts=[["drawn scheme","drawn"],["written equation","printed"],["text description","text"],["inferred by reader","inferred"]];
+  var stack=parts.map(function(x){var n=src[x[0]]||0;return n?'<i class="c-'+x[1]+'" style="width:'+(100*n/tot)+'%" title="'+esc(srcOf(x[0])[1])+': '+n+'"></i>':'';}).join("");
+  var leg=parts.map(function(x){return '<span><i class="c-'+x[1]+'"></i>'+esc(srcOf(x[0])[1])+' '+(src[x[0]]||0)+' ('+pc(src[x[0]]||0)+')</span>';}).join("");
+  var sets=D.sets.map(function(s){
+    var ps=D.papers.filter(function(p){return p.set===s.label;}), n=0, e=0, w=0, mr=0, mc=0;
+    ps.forEach(function(p){p.sc.forEach(function(x){n++;if(x.ck.st==="error")e++;if(x.ck.st==="warning")w++;});p.mr.forEach(function(m){mr++;if(m.p!=null)mc++;});});
+    return '<tr><td>'+esc(s.label)+'<div class="count">'+esc(s.desc)+'</div></td><td class="n">'+ps.length+'</td><td class="n">'+n+'</td><td class="n">'+e+'</td><td class="n">'+w+'</td><td class="n">'+mc+' of '+mr+'</td></tr>';
+  }).join("");
+  var kinds=KINDS.map(function(k){return '<span class="chip">'+esc(k[1])+': '+(st.kind[k[0]]||0)+'</span>';}).join("");
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">Reader agents wrote the surface reactions that each paper proposes as balanced equations, with every species as a SMILES string. A script then checked each equation for atom balance, its link to the stored process, its quotation and, where the paper prints one, the measured mass ratio. Choose a paper at the left to see its schemes drawn. In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers</div><div class="v">'+st.papers+'</div></div><div class="tile"><div class="k">Schemes</div><div class="v">'+tot+'</div></div>'+
+    '<div class="tile"><div class="k">Errors after checking</div><div class="v">'+(st.status.error||0)+'</div><div class="s">'+(st.status.warning||0)+' with a warning</div></div>'+
+    '<div class="tile"><div class="k">Mass ratios compared</div><div class="v">'+st.ratios_compared+'</div><div class="s">'+st.ratios_refused+' refused by the checker</div></div></div></header>'+
+    '<section><h3>Where the schemes come from</h3><div class="stack" role="img" aria-label="Share of schemes by source">'+stack+'</div><div class="legend">'+leg+'</div>'+
+    '<p class="note">Drawn: the paper draws the reaction at the surface. Printed: the paper prints the equation. Text: one passage names the reactant, the surface group, the group formed and the by-product. Added by the reader: everything else, for example a by-product the paper does not name.</p></section>'+
+    '<section><h3>Runs</h3><div class="tw"><table><thead><tr><th>Run</th><th class="n">Papers</th><th class="n">Schemes</th><th class="n">Errors</th><th class="n">Warnings</th><th class="n">Ratios compared</th></tr></thead><tbody>'+sets+'</tbody></table></div></section>'+
+    '<section><h3>Kinds of scheme</h3><div class="chips">'+kinds+'</div></section>'+
+    '<section><h3>How to read a scheme</h3><dl class="kv"><dt>Wavy line</dt><dd>The bond to the film or the substrate (<code>[*]</code> in the SMILES). In a hybrid film the cut is at the bond between a metal and an O, N or S atom nearest to the reacting group; in an organic film it is at the last linkage formed.</dd>'+
+    '<dt>surface</dt><dd>A group bound to the film.</dd><dt>gas</dt><dd>A precursor or a by-product in the gas.</dd><dt>film</dt><dd>A molecule held in the film without a bond, such as absorbed TMA.</dd>'+
+    '<dt>Checker</dt><dd>&ldquo;Checks pass&rdquo;: elements, surface bonds and charges balance, and the scheme links to its stored step. A warning is usually a step that starts from something other than the stored reactant.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout");
+  var m=/^p-(.+?)(?:-(S[\w.]+))?$/.exec(h), p=null;
+  if(m)p=D.papers.filter(function(x){return x.k===m[1];})[0]||null;
+  if(!p){var m2=/^(.+)-(S[\w.]+)$/.exec(h);if(m2)p=D.papers.filter(function(x){return x.k===m2[1];})[0]||null;}
+  if(p){if(CUR!==p.k)KIND_ON=null;CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();
+}
+el("sheet").addEventListener("click",function(e){
+  var b=e.target.closest("button.tog");
+  if(b){KIND_ON=KIND_ON||{};KIND_ON[b.dataset.kind]=b.getAttribute("aria-pressed")!=="true";renderPaper(D.papers.filter(function(x){return x.k===CUR;})[0]);return;}
+  var a=e.target.closest("a[data-jump]");
+  if(a){e.preventDefault();var t=document.getElementById(a.getAttribute("href").slice(1));if(t){t.scrollIntoView({block:"center"});var d=t.querySelector("details");if(d)d.open=true;}}
+});
+["q","fset","fsrc"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",function(){
+  renderList();
+  var p=CUR&&D.papers.filter(function(x){return x.k===CUR;})[0];
+  if(p)renderPaper(p);
+});
+window.addEventListener("hashchange",route);
+function getJson(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+": "+r.status);return r.json();});}
+getJson("schemes_data.json").then(function(d){
+  return Promise.all((d.svg_parts||[]).map(getJson)).then(function(parts){
+    d.svgs={};parts.forEach(function(p){Object.keys(p).forEach(function(k){d.svgs[k]=p[k];});});
+    return d;
+  });
+}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}
+      return fetch("cycle_scheme_links.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(g){if(g&&g.recipes){
+        (g.own||[]).forEach(function(c){CYC_OWN[c]=1;});
+        Object.keys(g.recipes).forEach(function(k){g.recipes[k][0].forEach(function(c){CYC_OWN[c]=1;});g.recipes[k][1].forEach(function(c){CYC_GUESS[c]=1;});});}
+      return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);});
+  D.sets.forEach(function(s){var o=document.createElement("option");o.value=s.label;o.textContent=s.label;el("fset").appendChild(o);});
+  /* each choice of the process class shows its number of papers; the URL parameter "class" sets the choice */
+  Array.prototype.forEach.call(el("fclass").options,function(o){
+    o.textContent+=" ("+D.papers.filter(function(p){return hasClass(p,o.value);}).length+")";
+  });
+  var wanted=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(wanted==="all"||CLASSES[wanted])el("fclass").value=wanted;
+  el("scope").textContent=D.stats.schemes+" surface reactions from "+D.stats.papers+" ALD and MLD papers, written as balanced equations and checked.";
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The scheme data (schemes_data.json and schemes_svgs_*.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

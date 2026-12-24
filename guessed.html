@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guessed Surface Reactions</title>
+<meta name="description" content="Guessed surface reactions for the ALD, MLD and hybrid ALD/MLD processes whose papers report no reaction scheme. Each guess is a bond change with its gas by-product, taken from published schemes of the same or similar reactants, and is shown with the result of a test of the rule. These are guesses, not reported mechanisms.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the scheme sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the recipe sheets: cool neutrals, one teal accent, Plex Sans and Mono.
+   Each half-reaction is one row of drawn species, read left to right like a printed scheme. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:5px;background:var(--line2)}
+a.rec .bar i{display:block;height:100%}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line)}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.src-drawn{border-color:var(--accent);color:var(--accent)}
+.src-printed{border-color:var(--ink2);color:var(--ink)}
+.src-text{border-style:dotted}
+.src-inferred{border-style:dashed;border-color:var(--warn);color:var(--warn)}
+.ck-ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.ck-warning{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.ck-error{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+.proc.other{opacity:.45}
+/* filters inside a paper */
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+button.tog{font:inherit;font-size:12.5px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 11px;cursor:pointer}
+button.tog[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+/* schemes */
+.group{margin:0 0 18px}
+.group>h4{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.group>h4 span{font-weight:400;color:var(--mute)}
+.sch{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin:0 0 10px;min-width:0}
+.sch.inferred{border-style:dashed}
+.sch .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sch .id{font:600 13px var(--mono)}
+.sch .desc{margin:6px 0 4px;max-width:85ch}
+.rxn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;overflow-x:auto}
+.rxn .side{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.sp{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.sp .dr{height:96px;display:flex;align-items:center;color:var(--ink)}
+.sp .dr svg{height:100%;width:auto;max-width:300px}
+.sp .dr.none{font:12px var(--mono);color:var(--mute);padding:0 6px}
+.sp .lb{font-size:11.5px;color:var(--ink2);text-align:center;max-width:220px;line-height:1.3}
+.sp .ph{font:10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.sp.gas .ph{color:var(--accent)}
+.sp.film .ph{color:var(--warn)}
+.coef{font:500 15px var(--mono);color:var(--ink);margin-right:2px}
+.op{font:400 20px var(--sans);color:var(--mute);padding:0 2px}
+.op.to{font-size:24px;color:var(--ink2)}
+details{margin:4px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic}
+code{font:12px var(--mono);overflow-wrap:anywhere}
+ul.iss{margin:0;padding-left:18px}
+ul.iss li.e{color:var(--bad)}
+ul.iss li.w{color:var(--warn)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 10px 5px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.c-drawn{background:var(--accent)} .c-printed{background:var(--ink2)} .c-text{background:var(--mute);opacity:.55}
+.c-inferred{background:var(--warn)}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* page "Guessed surface reactions" */
+.tools{grid-template-columns:minmax(0,1fr)}
+.tools .row select{width:100%}
+a.rec .lab{font-weight:500;overflow-wrap:anywhere}
+a.rec .n{font:12px var(--mono);color:var(--mute);white-space:nowrap}
+a.rec .top2{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.sigline{font:500 14px var(--mono);overflow-wrap:anywhere}
+.warn{border:1px solid var(--line2);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px;margin:10px 0 0;font-size:13.5px}
+.dose{border:1px solid var(--line2);border-radius:8px;padding:10px 14px;margin:0 0 12px}
+.dose h4{margin:0 0 4px;font-size:15px}
+.dose ol{margin:8px 0 0;padding-left:22px}
+.dose li{margin:0 0 10px}
+.dose .share{font:12px var(--mono);color:var(--ink2);display:block}
+.dose .byp{display:block;font-size:13.5px}
+.dose .exs{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.dose .exs span{display:block;margin-top:2px}
+.rel{font:12px var(--mono);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>Guessed Surface Reactions</h1>
+    <p class="scope" id="scope">Guessed surface reactions for processes whose papers report no reaction scheme. These are guesses, not reported mechanisms.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Sequences of reactants">
+      <div class="tools">
+        <label for="q" class="count">Search by reactant, class of reactant, film, bond, paper or process code</label>
+        <input id="q" type="search" placeholder="for example TDMAT, alkyl, Ti&ndash;N, zincone, INB213" autocomplete="off">
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="ald">Pure ALD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="mld">Pure MLD</option>
+          </select>
+        </div>
+        <div class="row">
+          <select id="flevel" aria-label="Step of the rule that made the guess"><option value="">Any step of the rule</option></select>
+        </div>
+        <div class="row">
+          <select id="fel" aria-label="Element in the bonds of the first guess"><option value="">Any element in the changed bonds</option></select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the guesses&hellip;</div></div></main>
+  </div>
+  <p class="foot">Built 2026-12-23 from the reaction schemes and the processes of the ald-mld project. The guesses are made by a rule from published schemes of other processes. They were not read from the papers and were not checked by a person.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var SCHEMES_PAGE="schemes.html";   /* the sheets of the papers */
+var KINDS_PAGE="reactions.html";     /* surface reactions by kind */
+var DESIGN_PAGE="design.html";    /* process design query */
+var D=null,CUR=null,SHOWN=40,LNAME={},BYKEY={},MISSING=null;
+var CLASSES={ald:1,mld:2,hybrid:4};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function pct(t){return t&&t[0]?Math.round(100*t[1]/t[0])+" %":"";}
+function pct3(t){return t&&t[0]?Math.round(100*t[2]/t[0])+" %":"";}
+function plural(n,w){return n+" "+w+(n===1?"":(/s$/.test(w)?"es":"s"));}
+function chem(c){var x=D.chems[c]||[];return x[1]||x[0]||("reactant "+c);}
+function chemLong(c){var x=D.chems[c]||[];return (x[0]||("reactant "+c))+(x[1]&&x[1]!==x[0]?" ("+x[1]+")":"");}
+function classChips(mask){var h="";[1,4,2].forEach(function(b){if(mask&b)h+='<span class="chip">'+({1:"pure ALD",2:"pure MLD",4:"hybrid ALD/MLD"})[b]+'</span>';});return h;}
+function title(r){return r.c.map(chem).join(" + ");}
+function guessed(r){return r.d.filter(function(d){return d.s==="guess";});}
+function G(d){return D.guesses[d.g];}
+function nOpen(r,mask){return mask?r.p.filter(function(p){return ({"ALD":1,"MLD":2,"ALD/MLD":4})[p[1]]&mask;}).length:r.p.length;}
+
+function pass(r){
+  var c=CLASSES[el("fclass").value];if(c&&!(r.m&c))return false;
+  var v=el("flevel").value;if(v&&r.lv.indexOf(v)<0)return false;
+  v=el("fel").value;if(v&&r.els.indexOf(v)<0)return false;
+  var q=el("q").value.trim().toLowerCase();
+  if(q&&r.t.indexOf(q)<0)return false;
+  return true;
+}
+function buildIndex(){
+  D.levels.forEach(function(l){LNAME[l[0]]=l[1];});
+  D.recipes.forEach(function(r,i){
+    r.i=i;BYKEY[r.k]=i;var t=[],els={};
+    r.c.forEach(function(c){var x=D.chems[c]||[];t.push(x[0],x[1],x[2]);});
+    guessed(r).forEach(function(d){G(d).r.forEach(function(g,j){t.push(g.l,g.b,g.l.replace(/([A-Z][a-z]?)([–=≡→])([A-Z][a-z]?)/g,"$3$2$1"));if(!j)g.el.forEach(function(e){els[e]=1;});});});
+    r.p.forEach(function(p){t.push(p[0],p[2],p[3]);});
+    r.els=Object.keys(els);
+    var s=t.filter(Boolean).join(" ").toLowerCase();
+    r.t=s+" "+s.replace(/[–→=≡]/g,"-");
+  });
+}
+function filtered(){return D.recipes.filter(pass);}
+
+/* ---- the list of reactant sequences ---- */
+function renderList(){
+  var list=filtered(),c=CLASSES[el("fclass").value]||0,np=0;
+  list.forEach(function(r){np+=nOpen(r,c);});
+  el("count").textContent=plural(list.length,"sequence")+" of reactants, "+plural(np,"process");
+  var h='<a class="rec ov" href="#overview"'+(CUR==null?' aria-current="true"':'')+'><span class="nm">Overview and reliability</span></a>';
+  h+=list.slice(0,400).map(function(r){
+    var g=G(guessed(r)[0]),t=D.test[g.u];
+    return '<a class="rec" href="#r-'+r.i+'"'+(CUR===r.i?' aria-current="true"':'')+'><div class="top2"><span class="lab">'+esc(title(r))+'</span><span class="n">'+nOpen(r,c)+'</span></div>'+
+      '<div class="sub">'+esc(g.r[0].l)+'</div><div class="sub">rule right in '+esc(pct(t))+' of its test cases</div></a>';
+  }).join("");
+  if(list.length>400)h+='<div class="count" style="padding:12px">Only the first 400 sequences are listed. Narrow the search or the filters to see the others.</div>';
+  if(!list.length)h+='<div class="count" style="padding:12px">No sequence matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+/* ---- the sheet of one sequence ---- */
+function doseCard(r,d){
+  var others=r.c.filter(function(c){return c!==d.c;}).map(chem).join(" and ");
+  var h='<div class="dose"><h4>Dose of '+esc(chemLong(d.c))+'</h4><p class="note" style="margin:0">On the surface that '+esc(others)+' left. Class of the reactant: '+esc((D.chems[d.c]||[])[2]||"not known")+'.</p>';
+  if(d.s==="has")return h+'<p class="note">Every process of this sequence has a scheme for this dose, so no guess is made. See the page <a href="'+KINDS_PAGE+'" target="_blank" rel="noopener">Surface Reactions by Kind</a>.</p></div>';
+  if(d.s==="none")return h+'<p class="note">No guess: the structure of this reactant is not stored ('+plural(d.p,"process")+' with no scheme for this dose).</p></div>';
+  var g=G(d),t=D.test[g.u],own=g.u==="same pair";
+  h+='<p class="note" style="margin:6px 0 0">'+plural(d.p,"process")+' with no scheme for this dose. Rule used: <b>'+esc(LNAME[g.u].toLowerCase())+'</b> ('+plural(g.n,"published scheme")+'). '+
+    (t&&t[0]?'In the test with each paper held out, the first guess of this rule was the published reaction in <b>'+pct(t)+'</b> of '+t[0]+' cases, and the published reaction was among the first three in '+pct3(t)+'.':'This step of the rule has no test case.')+'</p><ol>';
+  g.r.forEach(function(x){
+    h+='<li><span class="sigline">'+esc(x.l)+'</span><span class="byp">'+(own?'Gas by-product: ':'Gas by-product in the schemes used: ')+esc(x.b)+'</span>'+
+      '<span class="share">'+x.c+' of '+g.n+' schemes ('+plural(x.np,"paper")+')</span><span class="exs">'+
+      x.ex.map(function(j){var e=D.examples[j];return '<span><a href="'+SCHEMES_PAGE+'#p-'+encodeURIComponent(e[0])+'" target="_blank" rel="noopener">'+esc(e[1])+'</a>, scheme '+esc(e[2])+': '+esc(e[3]||"no description")+'</span>';}).join("")+'</span></li>';
+  });
+  return h+'</ol>'+(own?'':'<p class="note" style="margin:0">The schemes used are of other reactants of the same class. The bond change is written with the metal of this process. The gas by-product is the one of those schemes; for this reactant the leaving group may be another molecule.</p>')+'</div>';
+}
+/* Links to the page of the hierarchies (hierarchies.html), opened at chemical elements.
+   lists: one array of element symbols for each process (or other record). hier: for an element,
+   [precursors with the element as the central atom, reaction schemes with the element in the
+   reaction centre]. The elements are ordered by the number of lists that hold them; the first
+   HIER_MAX are shown, and "what" names the records in the closing sentence. "" when no element
+   is known. hierNote wraps the links in a paragraph that starts with "lead". */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLinks(lists,hier,what){
+  var n={}; hier=hier||{};
+  (lists||[]).forEach(function(l){(l||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most '+what+', of '+els.length+'.':'');
+}
+function hierNote(lead,lists,hier,what){
+  var x=hierLinks(lists,hier,what);
+  return x?'<p class="note">'+lead+': '+x+'</p>':'';
+}
+function renderRecipe(i){
+  var r=D.recipes[i],shown=r.p.slice(0,SHOWN);
+  var two=r.c.length===2?'<a class="chip" href="'+DESIGN_PAGE+'#a'+r.c[0]+'-b'+r.c[1]+'" target="_blank" rel="noopener">open this pair in the design query</a>':'';
+  var h='<div class="doc"><header><a class="back" href="#overview">&larr; Overview</a>'+
+    '<div class="chips"><span class="chip">'+plural(r.p.length,"process")+' with a dose that has no scheme</span><span class="chip">'+plural(r.all,"process")+' with this sequence</span>'+classChips(r.m)+two+'</div>'+
+    '<h2>'+esc(title(r))+'</h2>'+
+    '<p class="warn"><b>These are guesses.</b> No paper of these processes gives a scheme for the doses below. Each guess is the bond change that published schemes of the same or similar reactants show most often: the bonds that break and form for one molecule of the dosed reactant, and the gas that leaves. It is not a full mechanism.</p>'+
+    hierNote("Hierarchies of the database, for the reactants of this recipe",r.c.map(function(c){return (D.cel||{})[c];}),D.hier,"reactants")+'</header>'+
+    '<section><h3>Guessed reaction of each dose</h3>'+r.d.map(function(d){return doseCard(r,d);}).join("")+'</section>'+
+    '<section><h3>Processes ('+r.p.length+')</h3><div class="tw"><table><thead><tr><th>Process code</th><th>Class</th><th>Film material</th><th>Paper</th><th class="n">Year</th><th>Origin of the data</th><th>Doses with no scheme</th></tr></thead><tbody>'+
+    shown.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td><td>'+esc(p[3])+'</td><td class="n">'+esc(p[4])+'</td><td>'+esc(p[5])+'</td><td>'+esc(p[6].map(chem).join(", "))+'</td></tr>';}).join("")+
+    '</tbody></table></div>'+(r.p.length>SHOWN?'<div class="more" style="margin-top:8px"><button class="btn" type="button" id="more" style="font:inherit;font-size:13px;color:var(--accent);background:var(--bg);border:1px solid var(--accent);border-radius:6px;padding:4px 14px;cursor:pointer">Show '+Math.min(40,r.p.length-SHOWN)+' more ('+(r.p.length-SHOWN)+' not shown)</button></div>':'')+'</section></div>';
+  el("sheet").innerHTML=h;
+}
+function renderOverview(){
+  var list=filtered(),c=CLASSES[el("fclass").value]||0,np=0,nd=0;
+  list.forEach(function(r){np+=nOpen(r,c);nd+=guessed(r).length;});
+  var tot=[0,0,0],totd=0;
+  var rows=D.levels.map(function(l){
+    var t=D.test[l[0]]||[0,0,0],n=D.doses[l[0]]||0;tot=tot.map(function(x,j){return x+t[j];});totd+=n;
+    return '<tr><td>'+esc(l[1])+'</td><td class="n">'+n+'</td><td class="n">'+t[0]+'</td><td class="n">'+pct(t)+'</td><td class="n">'+pct3(t)+'</td></tr>';}).join("");
+  var miss=MISSING?'<p class="warn"><b>No guess is stored for the sequence '+esc(MISSING.map(function(c){return D.chems[c]?chem(c):"reactant "+c;}).join(" + "))+'.</b> Every dose of its processes has a scheme, or a reactant has no stored structure, or the sequence is not stored.</p>':'';
+  var h='<div class="doc"><header><h2>Overview and reliability</h2>'+miss+'<p class="lede">Many papers name the reactants of a process and give no surface reaction. For each such dose this page gives a guess, taken from the '+D.train+' published schemes of '+D.papers+' papers. Pick a sequence of reactants at the left to see the guessed reaction of each dose and the processes it applies to.</p>'+
+    '<p class="warn"><b>These are guesses, not reported mechanisms.</b> They are kept apart from the schemes of the papers and are not stored in the database. Use the reliability table below before you rely on a guess.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Sequences of reactants</div><div class="v">'+list.length+'</div><div class="s">under the filters at the left</div></div>'+
+    '<div class="tile"><div class="k">Processes with a guessed dose</div><div class="v">'+np+'</div></div>'+
+    '<div class="tile"><div class="k">Guessed doses of these sequences</div><div class="v">'+nd+'</div></div></div></header>'+
+    '<section><h3>Reliability of each step of the rule (all processes)</h3><div class="tw"><table><thead><tr><th>Step of the rule: which published schemes are used</th><th class="n">Doses guessed (process and reactant)</th><th class="n">Test cases</th><th class="n">First guess is the published reaction</th><th class="n">Published reaction among the first three</th></tr></thead><tbody>'+rows+
+    '<tr><td><b>All</b></td><td class="n">'+totd+'</td><td class="n">'+tot[0]+'</td><td class="n">'+pct(tot)+'</td><td class="n">'+pct3(tot)+'</td></tr></tbody></table></div>'+
+    '<p class="note">Test: each paper is held out in turn, and the rule guesses its published main and first-cycle schemes from the schemes of the other papers. The percentage of the row &ldquo;All&rdquo; is for the test cases. The guessed doses use the weaker steps of the rule more often than the test cases do, so their average reliability is lower than this percentage. '+(D.doses["no structure"]?D.doses["no structure"]+' doses have no guess because the structure of the reactant is not stored.':'')+'</p></section>'+
+    '<section><h3>How a guess is made</h3><dl class="kv">'+
+    '<dt>Dose</dt><dd>One reactant of a stored process. A dose has a scheme when a main or first-cycle scheme of its paper has this reactant as its one gas reactant. A scheme that a reader agent added counts as a scheme here. Every other dose gets a guess.</dd>'+
+    '<dt>Rule</dt><dd>The rule looks for published schemes of the same reactant with the same partners in another process. If there are none, it takes schemes of a reactant of the same class with partners of the same class, and replaces the metal. If there are none, it widens the search step by step. Only schemes that a paper draws, prints or describes are used.</dd>'+
+    '<dt>Class of a reactant</dt><dd>For a metal precursor: the metal and the kinds of atom bound to it, for example &ldquo;Al: alkyl&rdquo;. For another reactant: its reactive groups, for example &ldquo;organic: carboxylic acid&rdquo;.</dd>'+
+    '<dt>Guess</dt><dd>The bonds that break and form for one molecule of the dosed reactant, by element pair and bond order, hydrogen included, bonds to the film left out. Example: <span class="sigline">Al&ndash;C + H&ndash;O &rarr; Al&ndash;O + C&ndash;H</span> is the exchange of an aluminium alkyl with a surface hydroxyl group. The first three bond changes are listed, with the number of schemes that show each.</dd>'+
+    '<dt>Bond signs</dt><dd>&ndash; single bond, = double bond, &equiv; triple bond, &rarr; dative bond.</dd>'+
+    '<dt>Limits</dt><dd>A guess does not give intermediates, the number of ligands that leave in each dose, or a second reaction of a molecule with two reactive groups. &ldquo;No net change in the bonds of each element pair&rdquo; can mean adsorption or an exchange within one element pair. The test counts agreement with the scheme that a paper proposes; most published schemes are proposals and were not measured. A rare class of reactant has few schemes, and its guesses are the least reliable. Processes copied from review tables and from the Atomic Limits database are often the same chemistry reported many times.</dd>'+
+    '<dt>Table</dt><dd>The file <code>guessed_schemes.csv</code> of the project holds the same guesses, one row per process and dose.</dd></dl></section></div>';
+  el("sheet").innerHTML=h;
+}
+/* "#k-12-5": the sequence with these reactants (numbers of the Chemical table), in any rotation of the cycle */
+function byKey(ids){
+  for(var s=0;s<ids.length;s++){var k=ids.slice(s).concat(ids.slice(0,s)).join("-");if(BYKEY[k]!=null)return BYKEY[k];}
+  return null;
+}
+function route(){
+  var h=location.hash.replace(/^#/,""),m=/^r-(\d+)$/.exec(h),km=/^k-(\d+(?:-\d+)*)$/.exec(h),layout=el("layout");
+  MISSING=null;
+  if(km){var f=byKey(km[1].split("-"));if(f!=null)m=[h,String(f)];else MISSING=km[1].split("-");}
+  if(m&&D.recipes[+m[1]]){var i=+m[1];if(CUR!==i)SHOWN=40;CUR=i;renderRecipe(i);layout.classList.add("has-sheet");}
+  else{CUR=null;renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();
+}
+function refresh(){route();}
+el("sheet").addEventListener("click",function(e){if(e.target.id==="more"){SHOWN+=40;renderRecipe(CUR);}});
+["q","fclass","flevel","fel"].forEach(function(id){el(id).addEventListener("input",refresh);});
+window.addEventListener("hashchange",route);
+function fill(id,items){var s=el(id);items.forEach(function(o){var e=document.createElement("option");e.value=o[0];e.textContent=o[1];s.appendChild(e);});}
+fetch("guessed_data.json").then(function(r){if(!r.ok)throw new Error("guessed_data.json: "+r.status);return r.json();}).then(function(d){
+  D=d;buildIndex();
+  fill("flevel",D.levels.filter(function(l){return D.doses[l[0]];}).map(function(l){return [l[0],l[1]+" ("+pct(D.test[l[0]])+" right)"];}));
+  var els={};D.recipes.forEach(function(r){r.els.forEach(function(e){els[e]=1;});});
+  fill("fel",Object.keys(els).sort().map(function(e){return [e,e];}));
+  var c=(new URLSearchParams(location.search).get("class")||"").toLowerCase();if(CLASSES[c])el("fclass").value=c;
+  var np=0;D.recipes.forEach(function(r){np+=r.p.length;});
+  el("scope").textContent="Guessed surface reactions for "+np+" ALD, MLD and hybrid ALD/MLD processes whose papers report no scheme for at least one dose. These are guesses, not reported mechanisms.";
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The data (guessed_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>

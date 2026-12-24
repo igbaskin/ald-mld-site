@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD XPS Data</title>
+<meta name="description" content="X-ray photoelectron spectroscopy (XPS) data of ALD and MLD films read from the literature: peaks, element amounts and atomic ratios, each with its quotation. One sheet per paper, with the processes of the paper, their bulk analogues and links to the other data pages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the papers at the left, the XPS sheet of the chosen paper at the right; on a phone they
+   take turns. Same family as the reaction-scheme and recipe sheets: cool neutrals, one teal accent,
+   Plex Sans and Mono. Each core level of a sample is drawn as a strip on a binding-energy axis that
+   runs from high to low energy, as XPS spectra are printed. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+/* analysis */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+td .bar{height:8px;max-width:120px;margin-top:3px}
+td .bar i{background:var(--accent)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart text.lb{font:12px var(--sans);fill:var(--ink)}
+svg.chart .ax{stroke:var(--line);stroke-width:1}
+svg.chart .ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+svg.chart .wh{stroke:var(--mute);stroke-width:1}
+svg.chart .box{stroke:var(--accent);stroke-width:7;stroke-linecap:butt}
+svg.chart .med{stroke:var(--ink);stroke-width:2}
+svg.chart .pt{fill:var(--accent)}
+svg.chart .l-air{stroke:var(--warn);fill:var(--warn)}
+svg.chart .l-vac{stroke:var(--accent);fill:var(--accent)}
+svg.chart .l-oth{stroke:var(--mute);fill:var(--mute)}
+svg.chart .ln{stroke-width:1.5;fill:none;opacity:.85}
+.k-air{background:var(--warn)} .k-vac{background:var(--accent)} .k-oth{background:var(--mute)}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD XPS Data</h1>
+    <p class="scope" id="scope">XPS data read from ALD and MLD papers: peaks, element amounts and atomic ratios, each with its quotation.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, reactant, film or assignment</label>
+        <input id="q" type="search" placeholder="for example alucone, Zn 2p, carbonate" autocomplete="off">
+        <div class="row">
+          <select id="fstate" aria-label="Papers with a sample in this state"><option value="">Any state</option></select>
+          <select id="fhas" aria-label="Papers with this kind of data">
+            <option value="data">With data</option>
+            <option value="">All papers read</option>
+            <option value="peaks">Has peaks</option>
+            <option value="comp">Has element amounts</option>
+            <option value="insitu">Measured without air contact</option>
+            <option value="depth">Has a depth profile</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the XPS data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2026-12-24 from database/xps_reading in the ald-mld project. XPS is X-ray photoelectron spectroscopy. Binding-energy axes run from high to low energy, as spectra are printed.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, LEVELS=null;
+var RECIPES="recipes.html";
+/* the page "Process Design Query": #a and the number of one reactant, -b and the number of the other;
+   a recipe key of two numbers holds these two numbers */
+var DESIGN="design.html";
+/* The page "Film growth in 3D" and the process codes that have a simulated film there
+   (growth_films_3d.json, written by growth_sim3d_page.py). Without this file the page shows no such links. */
+var FILMS_PAGE="films3d/index.html",FILMS_3D={};
+/* The bulk analogue of each process, by process code (bulk_analogues.json, written by bulk_analogue.py from
+   the database): the bulk material that the film is expected to correspond to, and how close the film is to
+   it. Derived from the reactants and the film name, not measured. Without this file the page shows none. */
+var BULK={},BULK_REL=[];
+/* The reactor of each process in fixed terms, by process code (reactors.json, written by reactor_columns.py
+   from the database): maker and model, type and wall, plasma source, working pressure, carrier gas. */
+var REACTOR={},REACTOR_NOTE="";
+function reactorOf(c){var t=REACTOR[c];if(!t)return '';
+  return '<span class="reactor" style="flex-basis:100%;color:var(--mute)" title="'+esc(REACTOR_NOTE)+'">Reactor: '+esc(t)+'</span>';
+}
+function bulkOf(c){var b=BULK[c];if(!b)return '';
+  return '<span class="bulk" style="flex-basis:100%;color:var(--mute)" title="Derived from the reactants and the film name, not measured. Relation to the film: '+esc(BULK_REL[b[1]]||"")+'">Bulk analogue: '+esc(b[0])+'</span>';}
+var XRD="xrd.html", FTIR="ftir.html", RAMAN="raman.html";
+/* the page "ALD and MLD Substrate Data": substrates and their preparation, one sheet per paper */
+var SUBSTRATES="substrates.html"; var APPLICATIONS="applications.html";
+var SRC={"text":["text","c-text","stands in a sentence"],"table":["table","c-table","stands in a table"],
+  "figure label":["figure label","c-label","printed inside a figure"],"read from axis":["read from axis","c-axis","read from the axis of a figure, approximate"]};
+var ECOL={C:"--e-c",O:"--e-o",N:"--e-n",F:"--e-f",S:"--e-s",Si:"--e-si",Li:"--e-li"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function fmt(x,d){if(x==null||x==="")return "";var v=+x;if(isNaN(v))return String(x);return (d==null?String(+v.toFixed(2)):v.toFixed(d));}
+function slug(s){return String(s).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function srcTag(s){var x=SRC[s];return '<span class="src'+(s==="read from axis"?' axis':'')+'" title="'+esc(x?x[2]:"")+'">'+esc(x?x[0]:(s||""))+'</span>';}
+function paperOf(k){return D.papers.filter(function(x){return x.k===k;})[0]||null;}
+
+function paperText(p){
+  var t=[p.sn,p.ti,p.doi,p.k,p.no,p.ins.model,p.ins.src];
+  p.pr.forEach(function(x){t.push(x.c,x.fi);x.st.forEach(function(s){t.push(s.r);});});
+  p.ms.forEach(function(m){t.push(m.s,m.st,m.tr,m.sub);m.pk.forEach(function(x){t.push(x.cl,x.as);});m.co.forEach(function(c){t.push(c.e);});m.ra.forEach(function(r){t.push(r.r);});});
+  return t.join(" ").toLowerCase();
+}
+function counts(p){var n={pk:0,co:0,ra:0};p.ms.forEach(function(m){n.pk+=m.pk.length;n.co+=m.co.length;n.ra+=m.ra.length;});return n;}
+/* The selector "Process class". A paper belongs to a class when at least one of its processes has it.
+   A measurement belongs to the classes of its own processes; a measurement without a stored process
+   follows its paper. The choice "All processes" keeps everything, also a paper without a process. */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function hasClass(pr,c){return !c||pr.some(function(x){return x.cl===c;});}
+function classOK(p){return hasClass(p.pr,CLASSES[el("fclass").value]);}
+function measOK(p,m){
+  var own=p.pr.filter(function(x){return m.pc.indexOf(x.c)>=0;});
+  return hasClass(own.length?own:p.pr,CLASSES[el("fclass").value]);
+}
+/* in the open paper, grey the processes that are not of the chosen class */
+function markProcs(){
+  var c=CLASSES[el("fclass").value];
+  [].forEach.call(document.querySelectorAll(".proc[data-cl]"),function(e){e.classList.toggle("off",!!c&&e.getAttribute("data-cl")!==c);});
+}
+/* take the choice from the URL parameter "class" */
+function initClass(){
+  var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();
+  if(v==="all"||CLASSES[v])el("fclass").value=v;
+}
+/* write behind each choice the number of papers that it holds under the search and the other filters */
+function classCounts(rows){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;
+    o.textContent=o._t+" ("+rows.filter(function(p){return hasClass(p.pr,CLASSES[o.value]);}).length+")";
+  });
+}
+/* the tables of the right panel follow the selector too: their own search field draws them again */
+function classChanged(){
+  renderList();markProcs();
+  var s=el("lq")||el("sq");
+  if(s)s.dispatchEvent(new Event("input"));
+}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), fs=el("fstate").value, fh=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(fh==="data"&&!p.ms.length)return false;
+    if(fh==="peaks"&&!p._n.pk)return false;
+    if(fh==="comp"&&!p._n.co)return false;
+    if(fh==="insitu"&&!p.ms.some(function(m){return m.air==="in situ"||m.air==="vacuum transfer";}))return false;
+    if(fh==="depth"&&!p.ms.some(function(m){return m.me==="depth profile";}))return false;
+    if(fs&&!p.ms.some(function(m){return m.st===fs;}))return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  classCounts(rows);rows=rows.filter(classOK);
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  var hash=location.hash.replace(/^#/,"");
+  var h='<a class="rec ov" href="#overview"'+((CUR||hash==="analysis")?'':' aria-current="true"')+'><span class="nm">Overview and core levels</span></a>';
+  if(D.analysis)h+='<a class="rec ov" href="#analysis"'+(hash==="analysis"?' aria-current="true"':'')+'><span class="nm">Analysis of all papers</span><div class="sub" style="font-weight:400">energy reference, C 1s components, ideal film, annealing</div></a>';
+  h+=rows.map(function(p){
+    var n=p._n, sub=p.ms.length?(p.ms.length+' measurement'+(p.ms.length>1?'s':'')+' &middot; '+n.pk+' peaks &middot; '+n.co+' element amounts')
+      :(p.rev?'review, no measurement of its own':'no XPS value of its own');
+    return '<a class="rec'+(p.ms.length?'':' nodata')+'" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'><div class="nm">'+esc(p.sn)+
+      '</div><div class="sub">'+esc((p.pr[0]&&p.pr[0].fi)||p.ti||"")+'</div><div class="sub">'+sub+'</div></a>';
+  }).join("");
+  if(!rows.length)h+='<div class="count" style="padding:12px">No paper matches. Clear the search or the filters.</div>';
+  el("items").innerHTML=h;
+}
+
+/* a strip on a binding-energy axis, high energy at the left */
+function tickStep(span){return span<=8?1:span<=20?2:span<=50?5:span<=120?10:span<=300?20:50;}
+function strip(peaks){
+  var v=peaks.filter(function(p){return p.be!=null;});
+  if(!v.length)return '';
+  var lo=Math.min.apply(null,v.map(function(p){return p.be;})), hi=Math.max.apply(null,v.map(function(p){return p.be;}));
+  var pad=Math.max(1.5,(6-(hi-lo))/2); lo=Math.floor(lo-pad); hi=Math.ceil(hi+pad);
+  var W=300,H=54,L=8,R=8,base=36, x=function(e){return L+(hi-e)/(hi-lo)*(W-L-R);};
+  var st=tickStep(hi-lo), h='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'"/>';
+  for(var t=Math.ceil(lo/st)*st;t<=hi;t+=st){h+='<line class="tk" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+3)+'"/><text x="'+x(t)+'" y="'+(base+13)+'" text-anchor="middle">'+t+'</text>';}
+  var label=[];
+  v.forEach(function(p){
+    var share=(p.fr!=null&&p.fo&&p.fo!=="all elements")?Math.max(.12,Math.min(1,p.fr/100)):1;
+    h+='<line class="pk'+(p.src==="read from axis"?' axis':'')+(p.out?' out':'')+'" x1="'+x(p.be)+'" x2="'+x(p.be)+'" y1="'+base+'" y2="'+(base-30*share)+'"><title>'+esc(p.cl+" "+fmt(p.be)+" eV"+(p.as?", "+p.as:"")+(p.fr!=null?", "+fmt(p.fr)+" %":""))+'</title></line>';
+    label.push(fmt(p.be)+" eV"+(p.as?" "+p.as:""));
+  });
+  return '<svg class="strip" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("Peaks at "+label.join("; "))+'">'+h+'</svg>';
+}
+function quoteList(rows,name){
+  var seen={}, h="";
+  rows.forEach(function(r){if(!r.q||seen[r.q])return;seen[r.q]=1;h+='<li><b>'+esc(name(r))+'</b> '+srcTag(r.src)+'<blockquote>'+esc(r.q)+'</blockquote></li>';});
+  return h?'<details><summary>Quotations</summary><ul class="q">'+h+'</ul></details>':'';
+}
+function also(r){return r.af&&r.af.length?' <span class="src" title="The paper prints this value once for several samples">also '+esc(r.af.join(", "))+'</span>':'';}
+function levels(m){
+  var order=[], by={};
+  m.pk.forEach(function(p){if(!by[p.b]){by[p.b]=[];order.push(p.b);}by[p.b].push(p);});
+  return order.map(function(b){
+    var rows=by[b].slice().sort(function(a,c){return (c.be==null?-1:c.be)-(a.be==null?-1:a.be);}).map(function(p){
+      return '<tr'+(p.out?' class="out"':'')+'><td class="mono">'+esc(p.cl)+'</td><td class="n">'+(p.be==null?'<span class="src" title="The paper names this component without printing its position">no number</span>':fmt(p.be))+
+        (p.out?' <span class="src axis" title="Outside the usual range of this core level; stored as printed">?</span>':'')+'</td><td class="as">'+esc(p.as||"")+also(p)+'</td><td class="n">'+
+        (p.fr!=null?fmt(p.fr)+' %':'')+'</td><td class="n">'+(p.fw!=null?fmt(p.fw):'')+'</td><td>'+srcTag(p.src)+'</td></tr>';
+    }).join("");
+    return '<div class="level"><div><div class="lv"><a href="#level-'+slug(b)+'" title="All '+esc(b)+' peaks of all papers">'+esc(b)+'</a></div>'+strip(by[b])+'</div>'+
+      '<div class="tw"><table><thead><tr><th>Level</th><th class="n">Energy, eV</th><th>Assignment</th><th class="n">Share</th><th class="n">Width, eV</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  }).join("");
+}
+function ecolor(e,i){return "var("+(ECOL[e]||["--e-m1","--e-m2","--e-x"][Math.min(i,2)])+")";}
+function composition(m){
+  if(!m.co.length)return '';
+  var tot=0, k=0; m.co.forEach(function(c){tot+=c.v||0;});
+  var cols=m.co.map(function(c){var col=ecolor(c.e,ECOL[c.e]?0:k);if(!ECOL[c.e])k++;return col;});
+  var bar=tot>50?'<div class="bar" role="img" aria-label="Composition in atomic percent">'+m.co.map(function(c,i){return c.v?'<i style="width:'+(100*c.v/Math.max(tot,100))+'%;background:'+cols[i]+'" title="'+esc(c.e+" "+fmt(c.v)+" at.%")+'"></i>':'';}).join("")+'</div>':'';
+  var leg=m.co.map(function(c,i){
+    return '<span><i style="background:'+cols[i]+'"></i><b class="mono" style="font-weight:500">'+esc(c.e)+'</b> '+(c.bd?'<span class="src" title="No signal, or below the detection limit">not detected</span>':'<span class="mono">'+fmt(c.v)+'</span>')+' '+srcTag(c.src)+also(c)+'</span>';
+  }).join("");
+  return '<h4>Element amounts, atomic % <span>('+m.co.length+')</span></h4>'+bar+'<div class="legend">'+leg+'</div>'+
+    (tot>0&&tot<97&&m.co.length>1?'<p class="note">The amounts add up to '+fmt(tot,1)+' %: the paper does not give every element.</p>':'')+
+    quoteList(m.co,function(c){return c.e;});
+}
+function ratios(m){
+  if(!m.ra.length)return '';
+  var r=m.ra.map(function(x){return '<tr><td class="as">'+esc(x.r||"")+also(x)+'</td><td class="n">'+fmt(x.v)+'</td><td class="n">'+(x.x!=null?fmt(x.x):'')+'</td><td>'+srcTag(x.src)+'</td></tr>';}).join("");
+  return '<h4>Atomic ratios <span>('+m.ra.length+')</span></h4><div class="tw"><table><thead><tr><th>Ratio</th><th class="n">Measured</th><th class="n">Expected by the paper</th><th>Source</th></tr></thead><tbody>'+r+'</tbody></table></div>'+quoteList(m.ra,function(x){return x.r;});
+}
+function others(m){
+  if(!m.ov.length)return '';
+  var r=m.ov.map(function(x){return '<tr><td class="as">'+esc(x.n||"")+'</td><td class="n">'+esc(typeof x.v==="number"?fmt(x.v):(x.v||""))+'</td><td>'+esc(x.u||"")+'</td><td>'+srcTag(x.src)+'</td></tr>';}).join("");
+  return '<h4>Other values <span>('+m.ov.length+')</span></h4><div class="tw"><table><thead><tr><th>Quantity</th><th class="n">Value</th><th>Unit</th><th>Source</th></tr></thead><tbody>'+r+'</tbody></table></div>'+quoteList(m.ov,function(x){return x.n;});
+}
+function measurement(m,p){
+  var cond=[];
+  if(m.T!=null)cond.push(fmt(m.T)+' &deg;C');
+  if(m.cy!=null)cond.push(fmt(m.cy)+' cycles');
+  if(m.th!=null)cond.push(fmt(m.th)+' nm');
+  var air=m.air&&m.air!=="not stated"?'<span class="chip'+(m.air==="ex situ"?'':' state')+'" title="Contact with air before the measurement">'+esc(m.air)+'</span>':'';
+  var h='<article class="meas" id="'+esc(p.k+"-"+m.id)+'"><div class="hd"><span class="id">'+esc(m.id)+'</span>'+
+    '<span class="chip state">'+esc(m.st||"state not given")+'</span>'+(m.me&&m.me!=="XPS"?'<span class="chip">'+esc(m.me)+'</span>':'')+air+
+    cond.map(function(c){return '<span class="chip k">'+c+'</span>';}).join("")+m.pc.map(function(c){return '<span class="chip k">'+esc(c)+'</span>';}).join("")+'</div>'+
+    '<div class="desc">'+esc(m.s||"")+'</div>';
+  var sub=[];
+  if(m.tr)sub.push(esc(m.tr));
+  if(m.sub)sub.push('on '+esc(m.sub));
+  if(m.sp&&m.sp!=="not stated")sub.push('sputter cleaning: '+esc(m.sp));
+  if(m.loc)sub.push(esc(m.loc));
+  if(sub.length)h+='<div class="sub">'+sub.join(' &middot; ')+'</div>';
+  if(m.pk.length)h+='<h4>Peaks <span>('+m.pk.length+')</span></h4>'+levels(m)+quoteList(m.pk,function(x){return x.cl+(x.be!=null?" "+fmt(x.be):"");});
+  h+=composition(m)+ratios(m)+others(m);
+  if(!m.pk.length&&!m.co.length&&!m.ra.length&&!m.ov.length)h+='<p class="note">The values of this sample are stored with another measurement of the paper (see &ldquo;also&rdquo; there).</p>';
+  return h+'</article>';
+}
+function instrument(p){
+  var i=p.ins, kv='';
+  [["model","Spectrometer"],["src","X-ray source"],["hv","Photon energy, eV"],["pass","Pass energy, eV"],["spot","Analysed spot"],["neut","Charge neutralisation"],
+   ["ref","Energy reference"],["fit","Fit program"],["bg","Background"]].forEach(function(x){if(i[x[0]])kv+='<dt>'+x[1]+'</dt><dd>'+esc(i[x[0]])+'</dd>';});
+  if(!kv)return '<section><h3>Instrument</h3><p class="note" style="margin:0">The paper does not describe the XPS instrument.</p></section>';
+  if(!i.ref)kv+='<dt>Energy reference</dt><dd><span class="chip warn">not stated</span></dd>';
+  return '<section><h3>Instrument</h3><dl class="kv" style="margin:0">'+kv+'</dl>'+(i.q?'<details><summary>Quotation</summary><blockquote style="margin-top:6px">'+esc(i.q)+'</blockquote></details>':'')+'</section>';
+}
+/* the page of the hierarchies, opened at the central elements of the precursors of the listed processes
+   of a paper. A process holds its elements in el; D.hier gives [precursors, reaction schemes] of an element.
+   The elements are ordered by their number of processes; the HIER_MAX with most processes are listed. */
+var HIER="hierarchies.html", HIER_MAX=8;
+function hierLine(p){
+  var n={}, hier=D.hier||{};
+  p.pr.forEach(function(x){(x.el||[]).forEach(function(e){if(hier[e])n[e]=(n[e]||0)+1;});});
+  var els=Object.keys(n).sort(function(x,y){return n[y]-n[x]||x.localeCompare(y);});
+  if(!els.length)return '';
+  function a(tab,e,count,one,tail,title){
+    return '<a href="'+HIER+'#'+tab+'-'+e+'" target="_blank" rel="noopener" title="'+title+'">'+count.toLocaleString("en")+' '+one+(count===1?'':'s')+tail+'</a>';
+  }
+  return '<p class="note">Hierarchies of the database, for the precursors of these processes: '+els.slice(0,HIER_MAX).map(function(e){
+      var k=hier[e], links=[];
+      if(k[0])links.push(a("precursor",e,k[0],"precursor"," with "+e+" as the central atom","Opens the hierarchy of the precursors at this element"));
+      if(k[1])links.push(a("reaction",e,k[1],"reaction scheme"," with "+e+" in the reaction centre","Opens the tree of the surface reactions with only the schemes of this element"));
+      return links.join(", ");}).join("; ")+'.'+
+    (els.length>HIER_MAX?' These are the '+HIER_MAX+' central elements with most processes, of '+els.length+'.':'')+'</p>';
+}
+function renderPaper(p){
+  var procs=p.pr.map(function(x){
+    var steps=x.st.map(function(s){return '<span class="step"><b>'+s.o+'</b>'+esc(s.r)+'</span>';}).join('<span class="arr">&rarr;</span>');
+    return '<div class="proc" data-cl="'+esc(x.cl||"")+'"><span class="code">'+esc(x.c)+'</span><span>'+esc(x.fi||"")+(x.cl?' ('+esc(x.cl)+')':'')+'</span><span class="steps">'+steps+'</span>'+
+      (x.rk?'<a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+
+      (/^\d+-\d+$/.test(String(x.rk||""))?'<a href="'+DESIGN+'#a'+String(x.rk).replace("-","-b")+'" target="_blank" rel="noopener" title="Design query for the two reactants of this process: the nearest recipes, the probable surface reactions and the expected growth per cycle">design query</a>':'')+
+      (FILMS_3D[x.c]?'<a href="'+FILMS_PAGE+'#'+esc(x.c)+'" target="_blank" rel="noopener" title="Simulated growth of this film, with atom coordinates">film in 3D</a>':'')+bulkOf(x.c)+reactorOf(x.c)+'</div>';
+  }).join("");
+  var n=p._n;
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a>'+
+    '<div class="chips">'+(p.rev?'<span class="chip">review</span>':'')+(p.doi?'<a class="chip k" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    (p.ftir?'<a class="chip" href="'+FTIR+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">FTIR sheet of this paper</a>':'')+
+    (p.raman?'<a class="chip" href="'+RAMAN+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Raman sheet of this paper</a>':'')+
+    (p.xrd?'<a class="chip" href="'+XRD+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">XRD sheet of this paper</a>':'')+
+    (p.app?'<a class="chip" href="'+APPLICATIONS+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Application sheet of this paper</a>':'')+
+    (p.ell?'<a class="chip" href="ellipsometry.html#p-'+esc(p.k)+'" target="_blank" rel="noopener">Ellipsometry sheet of this paper</a>':'')+
+    (p.xrr?'<a class="chip" href="xrr.html#p-'+esc(p.k)+'" target="_blank" rel="noopener">XRR sheet of this paper</a>':'')+
+    (p.sub?'<a class="chip" href="'+SUBSTRATES+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">Substrate sheet of this paper</a>':'')+'</div>'+
+    '<h2>'+esc(p.sn)+'</h2><p class="lede">'+esc(p.ti||"")+'</p>'+
+    '<p class="note">'+(p.ms.length?p.ms.length+' measurement'+(p.ms.length>1?'s':'')+': '+n.pk+' peaks, '+n.co+' element amounts, '+n.ra+' atomic ratios.':'No XPS value of its own is stored for this paper.')+'</p></header>'+
+    (p.ms.length?instrument(p):'')+
+    '<section><h3>Processes</h3><div class="procs">'+(procs||'<span class="note">No stored process.</span>')+'</div>'+hierLine(p)+'</section>'+
+    (p.no?'<section><h3>What the paper offers, and what was left out</h3><p class="note" style="margin:0">'+esc(p.no)+'</p></section>':'')+
+    (p.ms.length?'<section><h3>Measurements</h3>'+p.ms.map(function(m){return measurement(m,p);}).join("")+'</section>':'')+'</div>';
+}
+
+/* all peaks of one core level, over all papers */
+function buildLevels(){
+  var by={};
+  D.papers.forEach(function(p){p.ms.forEach(function(m){m.pk.forEach(function(x){
+    if(x.be==null||x.out)return;
+    (by[x.b]=by[x.b]||[]).push({be:x.be,cl:x.cl,as:x.as,fr:x.fr,src:x.src,p:p,m:m});
+  });});});
+  LEVELS=Object.keys(by).map(function(b){
+    var r=by[b], papers={}; r.forEach(function(x){papers[x.p.k]=1;});
+    r.sort(function(a,c){return c.be-a.be;});
+    return {b:b,slug:slug(b),rows:r,papers:Object.keys(papers).length,lo:r[r.length-1].be,hi:r[0].be};
+  }).sort(function(a,c){return c.rows.length-a.rows.length;});
+}
+function mini(L){
+  var lo=L.lo,hi=L.hi,span=Math.max(hi-lo,1), h="";
+  L.rows.forEach(function(r){var x=2+(hi-r.be)/span*216;h+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="2" y2="14"/>';});
+  return '<svg class="mini" viewBox="0 0 220 16" role="img" aria-label="'+esc("Positions from "+fmt(hi)+" to "+fmt(lo)+" eV")+'">'+h+'</svg>';
+}
+function hist(L,rows){
+  var lo=Math.floor(L.lo-1), hi=Math.ceil(L.hi+1), W=900,H=190,Lp=34,Rp=10,base=160, nb=Math.min(90,Math.max(20,Math.round((hi-lo)/0.25))), bw=(hi-lo)/nb, bins=[];
+  for(var i=0;i<nb;i++)bins.push(0);
+  rows.forEach(function(r){var k=Math.min(nb-1,Math.floor((hi-r.be)/bw));if(k>=0)bins[k]++;});
+  var mx=Math.max.apply(null,bins)||1, x=function(e){return Lp+(hi-e)/(hi-lo)*(W-Lp-Rp);}, h="";
+  bins.forEach(function(c,k){if(!c)return;var x0=Lp+k*(W-Lp-Rp)/nb, w=(W-Lp-Rp)/nb, hh=c/mx*(base-14);
+    h+='<rect x="'+(x0+.5).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+Math.max(1,w-1).toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+esc(fmt(hi-k*bw,2)+" to "+fmt(hi-(k+1)*bw,2)+" eV: "+c+" peak"+(c>1?"s":""))+'</title></rect>';});
+  h+='<line class="ax" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+base+'" y2="'+base+'"/>';
+  var st=tickStep(hi-lo);
+  for(var t=Math.ceil(lo/st)*st;t<=hi;t+=st)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+4)+'"/><text x="'+x(t)+'" y="'+(base+17)+'" text-anchor="middle">'+t+'</text>';
+  h+='<text x="'+(Lp-6)+'" y="'+(base-(base-14)+4)+'" text-anchor="end">'+mx+'</text><text x="'+(Lp-6)+'" y="'+base+'" text-anchor="end">0</text>';
+  h+='<text x="'+(W-Rp)+'" y="'+(H-2)+'" text-anchor="end">binding energy, eV (bin '+fmt(bw,2)+' eV)</text>';
+  return '<div class="tw"><svg class="hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("Number of "+L.b+" peaks by binding energy")+'">'+h+'</svg></div>';
+}
+function levelRows(L,q,exact){
+  return L.rows.filter(function(r){
+    if(!measOK(r.p,r.m))return false;
+    if(exact&&r.src==="read from axis")return false;
+    return !q||((r.as||"")+" "+r.p.sn+" "+(r.m.st||"")+" "+r.cl).toLowerCase().indexOf(q)>=0;
+  });
+}
+function renderLevelBody(L){
+  var q=(el("lq")?el("lq").value:"").trim().toLowerCase(), exact=el("lexact")&&el("lexact").checked;
+  var rows=levelRows(L,q,exact);
+  var tr=rows.map(function(r){
+    return '<tr><td class="n">'+fmt(r.be,2)+'</td><td class="mono">'+esc(r.cl)+'</td><td class="as">'+esc(r.as||"")+'</td><td class="n">'+(r.fr!=null?fmt(r.fr)+' %':'')+
+      '</td><td><a href="#p-'+esc(r.p.k)+'">'+esc(r.p.sn)+'</a> <span class="src">'+esc(r.m.id)+'</span></td><td>'+esc(r.m.st||"")+'</td><td>'+srcTag(r.src)+'</td></tr>';
+  }).join("");
+  el("lbody").innerHTML='<p class="count" aria-live="polite">'+rows.length+' of '+L.rows.length+' peaks</p>'+(rows.length?hist(L,rows):'')+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th class="n">Energy, eV</th><th>Level</th><th>Assignment as the paper names it</th><th class="n">Share</th><th>Paper</th><th>State of the sample</th><th>Source</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderLevel(L){
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; All papers</a><div class="chips"><a class="chip" href="#overview">all core levels</a></div>'+
+    '<h2>'+esc(L.b)+' peaks of all papers</h2><p class="lede">'+L.rows.length+' peaks with a binding energy, from '+L.papers+' papers, between '+fmt(L.lo)+' and '+fmt(L.hi)+' eV. '+
+    'The energy scale of a paper depends on its energy reference, so positions of different papers can differ by a few tenths of an eV for the same chemical state.</p></header>'+
+    '<section><div class="tools" style="padding:0;border:0;max-width:640px"><label for="lq" class="count">Filter by assignment, paper or state</label>'+
+    '<input id="lq" type="search" placeholder="for example C-O, carbonate, annealed" autocomplete="off">'+
+    '<label style="font-size:13px"><input id="lexact" type="checkbox"> Printed values only (leave out values read from a figure axis)</label></div>'+
+    '<div id="lbody" style="margin-top:12px"></div></section></div>';
+  el("lq").addEventListener("input",function(){renderLevelBody(L);});
+  el("lexact").addEventListener("change",function(){renderLevelBody(L);});
+  renderLevelBody(L);
+}
+function renderOverview(){
+  var st=D.stats, src=st.peak_source, tot=st.peaks;
+  var parts=["text","table","figure label","read from axis"];
+  var stack=parts.map(function(k){var n=src[k]||0;return n?'<i class="'+SRC[k][1]+'" style="width:'+(100*n/tot)+'%" title="'+esc(SRC[k][0]+": "+n)+'"></i>':'';}).join("");
+  var leg=parts.map(function(k){return '<span><i class="'+SRC[k][1]+'"></i>'+esc(SRC[k][0])+' '+(src[k]||0)+' ('+Math.round(100*(src[k]||0)/tot)+' %)</span>';}).join("");
+  var states=Object.keys(st.state).sort(function(a,b){return st.state[b]-st.state[a];}).map(function(k){return '<span class="chip">'+esc(k)+': '+st.state[k]+'</span>';}).join("");
+  var air=["ex situ","vacuum transfer","in situ","not stated"].map(function(k){return '<span class="chip">'+esc(k)+': '+(st.air[k]||0)+'</span>';}).join("");
+  var lv=LEVELS.map(function(L){
+    return '<tr><td class="mono"><a href="#level-'+L.slug+'">'+esc(L.b)+'</a></td><td class="n">'+L.rows.length+'</td><td class="n">'+L.papers+'</td><td class="n">'+fmt(L.lo,1)+' to '+fmt(L.hi,1)+'</td><td>'+mini(L)+'</td></tr>';
+  }).join("");
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">Reader agents read what each paper reports from its own XPS measurements: the instrument settings, each sample in each state, the peaks and fitted components, the amount of each element and atomic ratios. Every value carries the words of the paper that hold it, and a script checked that these words stand in the paper. Choose a paper at the left, or a core level below to see its peaks from all papers.'+(D.analysis?' The <a href="#analysis">analysis of all papers</a> shows what the data say together.':'')+'</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Papers with data</div><div class="v">'+st.with_data+'</div><div class="s">of '+st.papers+' read; '+st.reviews+' are reviews</div></div>'+
+    '<div class="tile"><div class="k">Measurements</div><div class="v">'+st.measurements+'</div><div class="s">one sample in one state</div></div>'+
+    '<div class="tile"><div class="k">Peaks</div><div class="v">'+tot+'</div><div class="s">'+st.no_energy+' named without a position</div></div>'+
+    '<div class="tile"><div class="k">Element amounts</div><div class="v">'+st.composition+'</div><div class="s">and '+st.ratios+' atomic ratios</div></div></div></header>'+
+    '<section><h3>Where the peak values stand</h3><div class="stack" role="img" aria-label="Share of peaks by source">'+stack+'</div><div class="legend">'+leg+'</div>'+
+    '<p class="note">Text, table and figure label are numbers that the paper prints. A value read from the axis of a figure is approximate: about 0.5 eV, in small figures up to 1 eV. It is marked in every table and drawn as a dashed line.</p></section>'+
+    '<section><h3>Core levels</h3><p class="note" style="margin:0 0 8px">Peaks with a binding energy, by core level. The strip shows every position between the lowest and the highest energy, high energy at the left.</p><div class="tw"><table><thead><tr><th>Core level</th><th class="n">Peaks</th><th class="n">Papers</th><th class="n">Range, eV</th><th>Positions</th></tr></thead><tbody>'+lv+'</tbody></table></div></section>'+
+    '<section><h3>State of the samples</h3><div class="chips">'+states+'</div><h3 style="margin-top:16px">Contact with air before the measurement</h3><div class="chips">'+air+'</div>'+
+    '<p class="note">Most papers do not say whether the film saw air. A film that saw air carries adventitious carbon and often a hydroxide or carbonate layer.</p></section>'+
+    '<section><h3>How to read a sheet</h3><dl class="kv"><dt>Strip</dt><dd>One line for each peak of a core level, on a binding-energy axis that runs from high to low energy. The height of a line is the share of the component, where the paper gives it.</dd>'+
+    '<dt>no number</dt><dd>The paper names the component, and often gives its share, without printing its position.</dd>'+
+    '<dt>also M2, M3</dt><dd>The paper prints the value once for several samples; it is stored with the first of them.</dd>'+
+    '<dt>?</dt><dd>The energy lies outside the usual range of the core level. Most such values are misprints in the paper; they are stored as printed.</dd>'+
+    '<dt>Energy reference</dt><dd>The peak that the authors used to set the energy scale, most often the C 1s line of adventitious carbon. Compare positions of two papers only as far as their references agree.</dd></dl></section></div>';
+}
+/* the analysis of all papers (database/analysis/xps_analysis.py) */
+function pct(a){return Math.round(100*a[0]/a[1])+" %";}
+function plink(x){return '<a href="#p-'+esc(x.k)+'">'+esc(x.sn)+'</a>';}
+function rangeChart(rows){
+  var W=660,L=250,R=14,top=8,rh=30,H=top+rows.length*rh+44,hi=293,lo=283.5,x=function(e){return L+(hi-e)/(hi-lo)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  for(var t=284;t<=293;t+=1)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+t+'</text>';
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2;
+    h+='<text class="lb" x="0" y="'+(y+4)+'">'+esc(r.component)+'</text><text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end">'+r.papers+'</text>'+
+      '<line class="wh" x1="'+x(r.p95)+'" x2="'+x(r.p5)+'" y1="'+y+'" y2="'+y+'"/><line class="box" x1="'+x(r.q75)+'" x2="'+x(r.q25)+'" y1="'+y+'" y2="'+y+'"/>'+
+      '<line class="med" x1="'+x(r.median)+'" x2="'+x(r.median)+'" y1="'+(y-8)+'" y2="'+(y+8)+'"><title>'+esc(r.component+": median "+fmt(r.median,2)+" eV, middle half "+fmt(r.q25,1)+" to "+fmt(r.q75,1)+" eV")+'</title></line>';
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">C 1s binding energy, eV; number of papers before each bar</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:660px;min-width:480px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Binding energy of each C 1s component: median, middle half and the range of 90 percent of the papers">'+h+'</svg></div>';
+}
+function dotChart(rows,points){
+  var W=660,L=150,R=14,top=8,rh=30,H=top+rows.length*rh+44,lo=Math.log(0.25),hi=Math.log(6.5),x=function(v){return L+(Math.log(v)-lo)/(hi-lo)*(W-L-R);},h="",base=top+rows.length*rh+4;
+  [0.3,0.5,1,2,5].forEach(function(t){h+='<line class="'+(t===1?'ref':'ax')+'" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+top+'" y2="'+base+'"/><text x="'+x(t)+'" y="'+(base+14)+'" text-anchor="middle">'+t+'</text>';});
+  rows.forEach(function(r,i){
+    var y=top+i*rh+rh/2, pts=points[r.ratio]||[];
+    h+='<text class="lb" x="0" y="'+(y+4)+'">'+esc(r.ratio.replace("/"," to "))+'</text><text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end">'+r.papers+'</text>';
+    pts.forEach(function(p,j){var v=Math.min(6.2,Math.max(0.26,p.v));h+='<circle class="pt" cx="'+x(v).toFixed(1)+'" cy="'+(y+((j%5)-2)*3)+'" r="3.2" opacity=".8"><title>'+esc(p.sn+": "+fmt(p.v,2))+'</title></circle>';});
+    h+='<line class="med" x1="'+x(r.median_measured_over_expected)+'" x2="'+x(r.median_measured_over_expected)+'" y1="'+(y-11)+'" y2="'+(y+11)+'"/>';
+  });
+  h+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end">measured ratio divided by the ratio of the ideal film; one point per paper</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:660px;min-width:480px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Measured atomic ratios divided by the ratios expected for the ideal film">'+h+'</svg></div>';
+}
+function slopeChart(pairs){
+  var W=710,H=250,top=22,base=214,y=function(v){return base-(v/100)*(base-top);},h="";
+  [0,25,50,75,100].forEach(function(t){h+='<line class="ax" x1="40" x2="'+(W-8)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="34" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>';});
+  var panels=[["annealing",80,300,"as deposited","annealed"],["sputter cleaning",420,620,"surface","after sputter cleaning"]];
+  panels.forEach(function(P){
+    pairs.filter(function(p){return p.g.indexOf(P[0])===0;}).forEach(function(p){
+      var c=p.g.indexOf("air or oxygen")>=0?"l-air":p.g.indexOf("vacuum")>=0?"l-vac":"l-oth";
+      h+='<g class="'+c+'"><line class="ln" x1="'+P[1]+'" x2="'+P[2]+'" y1="'+y(p.b)+'" y2="'+y(p.a)+'"><title>'+esc(p.sn+": "+fmt(p.b,1)+" to "+fmt(p.a,1)+" atomic %")+'</title></line><circle cx="'+P[1]+'" cy="'+y(p.b)+'" r="3"/><circle cx="'+P[2]+'" cy="'+y(p.a)+'" r="3"/></g>';
+    });
+    h+='<text class="lb" x="'+P[1]+'" y="'+(base+18)+'" text-anchor="middle">'+P[3]+'</text><text class="lb" x="'+P[2]+'" y="'+(base+18)+'" text-anchor="middle">'+P[4]+'</text>';
+  });
+  h+='<text x="40" y="12">carbon, atomic %</text>';
+  return '<div class="tw"><svg class="chart" style="max-width:710px;min-width:520px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Carbon content of each paper before and after annealing and before and after sputter cleaning">'+h+'</svg></div>';
+}
+function renderAnalysis(){
+  var A=D.analysis, r=A.res, a=r.A, b=r.B, e=r.E, d=r.D["as deposited, one value per paper"];
+  var periods=["all","to 2015","2016-2020","2021-2026"];
+  var rowsA=[["X-ray source","the X-ray source"],["energy reference","the energy reference"],["contact with air","whether the sample saw air"],["sputter cleaning (done or not done)","whether the surface was sputter cleaned"]].map(function(x){
+    var v=a[x[0]];
+    return '<tr><td>'+x[1]+'</td>'+periods.map(function(p,i){return '<td class="n">'+v[p][0]+' of '+v[p][1]+(i===0?'<div class="bar"><i style="width:'+(100*v[p][0]/v[p][1])+'%"></i></div>':'<div class="count">'+pct(v[p])+'</div>')+'</td>';}).join("")+'</tr>';
+  }).join("");
+  var refs=a["C 1s reference values"], mx=0; Object.keys(refs).forEach(function(k){mx=Math.max(mx,refs[k]);});
+  var rowsRef=Object.keys(refs).sort().map(function(k){return '<tr><td class="n">'+fmt(k,1)+'</td><td class="n">'+refs[k]+'</td><td style="width:60%"><div class="bar" style="max-width:260px"><i style="width:'+(100*refs[k]/mx)+'%"></i></div></td></tr>';}).join("");
+  var comp=b.components.map(function(c){return '<tr><td>'+esc(c.component)+'</td><td class="n">'+c.peaks+'</td><td class="n">'+c.papers+'</td><td class="n">'+fmt(c.median,2)+'</td><td class="n">'+fmt(c.q25,1)+' to '+fmt(c.q75,1)+'</td><td class="n">'+fmt(c.sd,2)+'</td></tr>';}).join("");
+  var sc=b["energy scales"].map(function(c){return '<tr><td>'+esc(c.component)+'</td><td class="n">'+c.papers+'</td><td class="n">'+fmt(c.sd_as_printed,2)+'</td><td class="n">'+fmt(c.sd_common_reference,2)+'</td><td class="n">'+fmt(c.sd_relative_to_C_C,2)+'</td><td class="n">'+fmt(c.median_shift,2)+'</td></tr>';}).join("");
+  var co=b["the label C=O"];
+  var met=r.C.filter(function(c){return c.hybrid_papers>=5;}).map(function(c){return '<tr><td class="mono">'+esc(c.line)+'</td><td class="n">'+c.hybrid_papers+'</td><td class="n">'+fmt(c.hybrid_median,2)+'</td><td class="n">'+fmt(c.hybrid_q25,1)+' to '+fmt(c.hybrid_q75,1)+'</td><td class="n">'+c.oxide_papers+'</td><td class="n">'+(c.oxide_median==null?'':fmt(c.oxide_median,2))+'</td><td class="n">'+(c.mann_whitney_p==null?'':fmt(c.mann_whitney_p,2))+'</td></tr>';}).join("");
+  var rat=d.map(function(c){return '<tr><td>'+esc(c.ratio.replace("/"," to "))+'</td><td class="n">'+c.papers+'</td><td class="n">'+fmt(c.median_measured_over_expected,2)+'</td><td class="n">'+fmt(c.ci_low,2)+' to '+fmt(c.ci_high,2)+'</td><td class="n">'+c.papers_below_0_8+'</td><td class="n">'+c.papers_within_20_percent+'</td><td class="n">'+c.papers_above_1_25+'</td></tr>';}).join("");
+  var steps=[["annealing in air or oxygen, all films","Annealing in air or oxygen","k-air"],["annealing in vacuum or a gas without oxygen, all films","Annealing in vacuum or in a gas without oxygen","k-vac"],["sputter cleaning, all films","Sputter cleaning","k-oth"]];
+  var rowsE=steps.filter(function(s){return e[s[0]];}).map(function(s){var v=e[s[0]];
+    return '<tr><td style="min-width:230px"><span class="legend" style="margin:0"><span><i class="'+s[2]+'" style="flex:none"></i>'+s[1]+'</span></span></td><td class="n">'+v.papers+'</td><td class="n">'+v.carbon_falls+' / '+v.carbon_rises+'</td><td class="n">'+fmt(v.median_before,1)+'</td><td class="n">'+fmt(v.median_after,1)+'</td><td class="n">'+fmt(v.median_after_over_before,2)+'</td><td class="n">'+fmt(v.sign_test_p,2)+'</td></tr>';}).join("");
+  var air=e["annealing in air or oxygen, all films"], vac=e["annealing in vacuum or a gas without oxygen, all films"], cm=d.filter(function(c){return c.ratio==="C/metal";})[0];
+  var al=r.C.filter(function(c){return c.line==="Al 2p";})[0];
+  el("sheet").innerHTML='<div class="doc an"><header><a class="back" href="#overview">&larr; All papers</a><h2>Analysis of all papers</h2>'+
+    '<p class="lede">Five questions put to the XPS data of '+r.data.papers+' papers with data ('+r.data.measurements+' measurements). In every part one paper counts once: its values are replaced by their median before a statistic is taken. The script is database/analysis/xps_analysis.py; the full text is the section &ldquo;Analysis 9&rdquo; of database/analysis/README.md.</p></header>'+
+
+    '<section><h3>A. What the papers report about the measurement</h3><p class="find">Fewer than half of the papers name the energy reference ('+a["energy reference"].all[0]+' of '+a["energy reference"].all[1]+'), although every binding energy depends on it.</p>'+
+    '<div class="tw"><table><thead><tr><th>The paper states</th><th class="n">All papers</th><th class="n">to 2015</th><th class="n">2016 to 2020</th><th class="n">2021 to 2026</th></tr></thead><tbody>'+rowsA+'</tbody></table></div>'+
+    '<p class="note">Papers without a publication year in the reference table are only in the first column.</p>'+
+    '<h4>The C 1s energy that the scale is set to</h4><div class="tw" style="max-width:460px"><table><thead><tr><th class="n">Reference, eV</th><th class="n">Papers</th><th></th></tr></thead><tbody>'+rowsRef+'</tbody></table></div>'+
+    '<p class="note">'+a["papers with a C 1s reference value"]+' papers set the scale by the C 1s line of adventitious carbon and give the value; the values spread over '+fmt(a["range of the C 1s reference, eV"][1]-a["range of the C 1s reference, eV"][0],1)+' eV. '+a["papers with another reference"]+' papers use another reference (a metal line, a lattice oxygen line, a line of the substrate).</p></section>'+
+
+    '<section><h3>B. Binding energies of the C 1s components</h3><p class="find">The same component lies 0.6 to 0.9 eV apart from paper to paper, and a common energy reference does not reduce this spread.</p>'+
+    rangeChart(b.components)+
+    '<p class="note">Thick bar: the middle half of the papers. Thin line: 90 % of the papers. Tick: the median. '+b["with one clear component class"]+' of '+b["C 1s peaks with an energy"]+' C 1s peaks have a name that fits one component; peaks with a mixed name or no name are left out.</p>'+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th>Component</th><th class="n">Peaks</th><th class="n">Papers</th><th class="n">Median, eV</th><th class="n">Middle half, eV</th><th class="n">Standard deviation between papers, eV</th></tr></thead><tbody>'+comp+'</tbody></table></div>'+
+    '<h4>Three energy scales</h4><p class="note" style="margin:0 0 6px">The position of each component as printed; shifted so that the stated C 1s reference of the paper becomes 284.8 eV; and as the distance to the C-C / C-H line of the same measurement, which does not depend on the reference.</p>'+
+    '<div class="tw"><table><thead><tr><th>Component</th><th class="n">Papers</th><th class="n">Standard deviation as printed, eV</th><th class="n">With a common reference, eV</th><th class="n">As the distance to C-C / C-H, eV</th><th class="n">Median distance to C-C / C-H, eV</th></tr></thead><tbody>'+sc+'</tbody></table></div>'+
+    '<p class="note">The three scales give the same spread. The differences between papers come from the fit and from the naming: how many components the authors fit, and which name they give to each.</p>'+
+    '<h4>The label &ldquo;C=O&rdquo; names two states</h4><p class="note" style="margin:0">Where a paper fits a C=O component beside an O-C=O component in the same spectrum ('+co.papers_beside_O_C_O+' papers), C=O lies at <b class="mono">'+fmt(co.median_beside,2)+' eV</b> and O-C=O at '+fmt(co.median_O_C_O_in_these,2)+' eV. Where C=O is the only such component ('+co.papers_alone+' papers), it lies at <b class="mono">'+fmt(co.median_alone,2)+' eV</b>; in '+co.alone_at_288_3_or_above+' of these papers it lies at 288.3 eV or above, the position of an ester or a carboxylate. The two groups differ (Mann-Whitney test, p = '+fmt(co.mann_whitney_p,3)+'). A search by the assignment &ldquo;C=O&rdquo; mixes the two states; a search by the energy in the <a href="#level-C-1s">C 1s view</a> does not.</p></section>'+
+
+    '<section><h3>C. The line of the metal: hybrid film against oxide</h3><p class="find">No difference between a hybrid film and the oxide can be shown with these data.</p>'+
+    '<div class="tw"><table><thead><tr><th>Line</th><th class="n">Hybrid films: papers</th><th class="n">Median, eV</th><th class="n">Middle half, eV</th><th class="n">Oxide films: papers</th><th class="n">Median, eV</th><th class="n">Test p</th></tr></thead><tbody>'+met+'</tbody></table></div>'+
+    '<p class="note">Main line of the metal in as-deposited films (hybrid: ALD/MLD; oxide: ALD). The Al 2p line of alucones lies '+fmt(al.hybrid_median-al.oxide_median,2)+' eV above that of alumina in the medians, but the spread between papers is larger than this difference. The data hold few oxide films, because the papers were chosen for hybrid and organic films. The result is &ldquo;not resolved&rdquo;, not &ldquo;no shift&rdquo;.</p></section>'+
+
+    '<section><h3>D. Measured atomic ratios against the ideal film</h3><p class="find">On the median the films have the composition of the ideal film: carbon to metal is '+fmt(cm.median_measured_over_expected,2)+' of the ideal value ('+cm.papers+' papers).</p>'+
+    dotChart(d,A.ratio_points)+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th>Ratio</th><th class="n">Papers</th><th class="n">Measured divided by expected, median</th><th class="n">95 % interval</th><th class="n">Papers below 0.8</th><th class="n">Within 20 %</th><th class="n">Above 1.25</th></tr></thead><tbody>'+rat+'</tbody></table></div>'+
+    '<p class="note">As-deposited films. The expected ratio is the one that the paper itself gives for the ideal film. Only '+r.D.papers+' of '+r.data.papers+' papers print an expected ratio beside the measured one, and a paper is more likely to print the comparison when the two agree. The chart is the agreement in the papers that chose to show it, not the agreement of all films.</p></section>'+
+
+    '<section><h3>E. Carbon after annealing and after sputter cleaning</h3><p class="find">Annealing in air removes the carbon (it falls in '+air.carbon_falls+' of '+air.papers+' papers, to '+fmt(air.median_after_over_before,2)+' of the as-deposited value). Annealing in vacuum or in a gas without oxygen does not ('+fmt(vac.median_after_over_before,2)+', '+vac.papers+' papers).</p>'+
+    slopeChart(A.pairs)+
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th>Step</th><th class="n">Papers</th><th class="n">Carbon falls / rises</th><th class="n">Before, atomic %</th><th class="n">After, atomic %</th><th class="n">After divided by before</th><th class="n">Sign test p</th></tr></thead><tbody>'+rowsE+'</tbody></table></div>'+
+    '<p class="note">One line for each paper: the same film before and after the step. Where a paper anneals at several temperatures, the highest one is taken. Where the carbon content rises in vacuum or inert gas, the film loses oxygen and metal and turns into a carbon-rich film. The result for air rests on few research groups: 4 of the '+air.papers+' papers come from one group. The row for sputter cleaning is an indication only.</p></section>'+
+
+    '<section><h3>Limits</h3><dl class="kv"><dt>Readers</dt><dd>The XPS data are the work of reader agents and were not compared with the papers by a person, except for two papers. For part E the carbon values of six papers were compared with their quotations and agree.</dd>'+
+    '<dt>Axis values</dt><dd>About a fifth of the peaks were read from a figure axis and are exact to about 0.5 eV. Part B gives the same spread with and without them.</dd>'+
+    '<dt>Plots</dt><dd>Values that a paper shows only as a plot are not in the data, so depth profiles and composition charts are mostly missing from parts D and E.</dd></dl></section></div>';
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout"), m=/^p-(.+)$/.exec(h), p=m?paperOf(m[1]):null, lm=/^level-(.+)$/.exec(h), L=null;
+  if(lm)L=LEVELS.filter(function(x){return x.slug===lm[1];})[0]||null;
+  if(p){CUR=p.k;renderPaper(p);layout.classList.add("has-sheet");}
+  else if(L){CUR=null;renderLevel(L);layout.classList.add("has-sheet");}
+  else if(h==="analysis"&&D.analysis){CUR=null;renderAnalysis();layout.classList.add("has-sheet");p=true;}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();markProcs();
+  if(p||L)requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fstate","fhas"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",classChanged);
+window.addEventListener("hashchange",route);
+fetch("xps_data.json").then(function(r){if(!r.ok)throw new Error("xps_data.json: "+r.status);return r.json();}).then(function(d){
+  return fetch("growth_films_3d.json").then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    .then(function(codes){codes.forEach(function(c){FILMS_3D[c]=1;});
+      return fetch("bulk_analogues.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(b){if(b){BULK=b.processes||{};BULK_REL=b.relations||[];}
+      return fetch("reactors.json").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});})
+    .then(function(x){if(x){REACTOR=x.processes||{};REACTOR_NOTE=x.note||"";}return d;});
+}).then(function(d){
+  D=d;D.papers.forEach(function(p){p._t=paperText(p);p._n=counts(p);});
+  buildLevels();
+  Object.keys(D.stats.state).sort(function(a,b){return D.stats.state[b]-D.stats.state[a];}).forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;el("fstate").appendChild(o);});
+  el("scope").textContent=D.stats.peaks+" peaks and "+D.stats.composition+" element amounts from "+D.stats.with_data+" ALD and MLD papers, each with its quotation.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  initClass();
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The XPS data (xps_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2026.12.24 (data of 24 December 2026), built at git commit cffad5e8. It holds 9,532 processes, 12,157 growth measurements, 23,204 film property values, 2,906 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
