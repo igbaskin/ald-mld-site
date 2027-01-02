@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD Reactors</title>
+<meta name="description" content="The reactors that ALD and MLD papers used, in fixed terms: maker and model, reactor type, wall, plasma source, working pressure and carrier gas. One sheet for each reactor with its processes and papers, and a comparison of the growth per cycle of one recipe in different reactors.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+/* Layout: the reactors at the left, the sheet of the chosen reactor at the right; on a phone
+   they take turns. Same family as the other data sheets (XPS, XRD, XRR): cool neutrals, one teal accent,
+   Plex Sans and Mono. */
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4;
+  --ok:#2e7d4f; --okbg:#e3f2e9; --warn:#a35200; --warnbg:#fbeedd; --bad:#b3261e; --badbg:#fbe3e1;
+  --e-c:#59636d; --e-o:#c2473b; --e-n:#3a6fc4; --e-f:#3f8f5b; --e-s:#b98a12; --e-si:#8259b8; --e-li:#c2528f;
+  --e-m1:#0b6a83; --e-m2:#5aa7ba; --e-x:#aab2b9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039;
+    --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+    --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+    --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039;
+  --ok:#6fcf97; --okbg:#173326; --warn:#e3a85c; --warnbg:#3a2a14; --bad:#f28b82; --badbg:#3d1d1b;
+  --e-c:#9aa4ad; --e-o:#ef8479; --e-n:#7fa9ee; --e-f:#78c692; --e-s:#e0b84a; --e-si:#b594e6; --e-li:#ea8dbd;
+  --e-m1:#4cc3de; --e-m2:#2f7f92; --e-x:#59626a;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.scope{color:var(--ink2);margin:0;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .layout:not(.has-sheet) .sheet{display:none}
+}
+/* list */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;min-width:0}
+@media (max-width:900px){.list{position:static;max-height:none}}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.tools .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:100%}
+select{flex:1 1 120px}
+.count{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+@media (max-width:900px){.items{overflow:visible}}
+a.rec{display:block;padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .nm{font-weight:500}
+a.rec[aria-current="true"] .nm{color:var(--accent)}
+a.rec .sub{font-size:12px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+a.rec.nodata .nm{color:var(--mute);font-weight:400}
+a.ov{font-weight:600}
+/* sheet */
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:14px;padding-right:14px}}
+.back{display:none;margin:0 0 10px;font-size:13px}
+@media (max-width:900px){.back{display:inline-block}}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{margin:0 0 6px;color:var(--ink2);max-width:80ch}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.k{font-family:var(--mono);font-size:11.5px}
+.chip.state{border-color:var(--accent);color:var(--accent)}
+.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.src{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.src.axis{color:var(--warn)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* processes */
+.procs{display:grid;gap:8px}
+.proc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px}
+.proc.off{opacity:.45}
+.proc .code{font:500 12.5px var(--mono)}
+.proc .steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.proc .step{border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12.5px;overflow-wrap:anywhere}
+.proc .step b{font:500 11px var(--mono);color:var(--mute);margin-right:4px}
+.proc .arr{color:var(--mute)}
+/* measurements */
+.meas{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.meas .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.meas .id{font:600 13px var(--mono)}
+.meas .desc{margin:6px 0 2px;max-width:90ch}
+.meas .sub{font-size:13px;color:var(--ink2);max-width:90ch}
+.meas h4{font-size:12.5px;font-weight:600;margin:14px 0 4px;color:var(--ink)}
+.meas h4 span{font-weight:400;color:var(--mute)}
+.level{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 18px;align-items:start;padding:8px 0;border-top:1px solid var(--line2)}
+.level:first-of-type{border-top:0}
+@media (max-width:700px){.level{grid-template-columns:minmax(0,1fr)}}
+.level .lv{font:500 13px var(--mono)}
+.level .lv a{text-decoration:none}
+svg.strip{display:block;width:100%;height:auto;max-width:300px;color:var(--ink)}
+svg.strip .ax{stroke:var(--line);stroke-width:1}
+svg.strip .tk{stroke:var(--line);stroke-width:1}
+svg.strip text{font:9px var(--mono);fill:var(--mute)}
+svg.strip .pk{stroke:var(--accent);stroke-width:2}
+svg.strip .pk.axis{stroke-dasharray:3 2}
+svg.strip .pk.out{stroke:var(--warn)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:520px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;overflow-wrap:anywhere}
+ul.q{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px}
+ul.q b{font:500 12px var(--mono);font-style:normal;color:var(--ink)}
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.as{overflow-wrap:anywhere;min-width:90px}
+td.mono{white-space:nowrap}
+tr.out td.n{color:var(--warn)}
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:4px 0 4px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 22px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line2);max-width:640px}
+.stack i{display:block;height:100%}
+.c-text{background:var(--accent)} .c-table{background:var(--ink2)} .c-label{background:var(--e-m2)} .c-axis{background:var(--warn)}
+svg.mini{display:block;width:220px;height:16px;max-width:100%}
+svg.mini line{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.hist{display:block;width:100%;height:auto;max-width:900px}
+svg.hist rect{fill:var(--accent)}
+svg.hist .ax{stroke:var(--line);stroke-width:1}
+svg.hist text{font:11px var(--mono);fill:var(--mute)}
+/* analysis */
+.find{margin:0 0 10px;max-width:80ch;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance}
+.an p.note{margin:8px 0 0}
+.an h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+td .bar{height:8px;max-width:120px;margin-top:3px}
+td .bar i{background:var(--accent)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart text.lb{font:12px var(--sans);fill:var(--ink)}
+svg.chart .ax{stroke:var(--line);stroke-width:1}
+svg.chart .ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+svg.chart .wh{stroke:var(--mute);stroke-width:1}
+svg.chart .box{stroke:var(--accent);stroke-width:7;stroke-linecap:butt}
+svg.chart .med{stroke:var(--ink);stroke-width:2}
+svg.chart .pt{fill:var(--accent)}
+svg.chart .l-air{stroke:var(--warn);fill:var(--warn)}
+svg.chart .l-vac{stroke:var(--accent);fill:var(--accent)}
+svg.chart .l-oth{stroke:var(--mute);fill:var(--mute)}
+svg.chart .ln{stroke-width:1.5;fill:none;opacity:.85}
+.k-air{background:var(--warn)} .k-vac{background:var(--accent)} .k-oth{background:var(--mute)}
+svg.chart .q0{fill:var(--accent);stroke:var(--accent)} svg.chart .q1{fill:var(--warn);stroke:var(--warn)} svg.chart .q2{fill:var(--mute);stroke:var(--mute)}
+svg.chart circle{stroke:none} svg.chart polyline.ln{fill:none}
+svg.chart .xm line{stroke:var(--mute);stroke-width:1.5}
+.lgs{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lg i.q0{background:var(--accent)} .lg i.q1{background:var(--warn)} .lg i.q2{background:var(--mute)}
+.lg .xk{font-weight:400;font-size:14px;line-height:1}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+.loading{padding:24px 20px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* reactor page: tables with a bar, the list of processes of one reactor */
+td.bw{width:34%;min-width:90px}
+td.bw .bar{height:8px;max-width:none;margin-top:6px}
+td.bw .bar i{background:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px 28px}
+.cols>div{min-width:0}
+.cols h4,.grp h4{font-size:13px;font-weight:600;margin:0 0 6px}
+td.pp{min-width:100px} td.rx{min-width:200px;overflow-wrap:anywhere} td.st{min-width:150px;overflow-wrap:anywhere} td.cd{white-space:nowrap}
+td .as-written{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+td .yr{color:var(--mute);font-size:12px}
+.stackrow{display:grid;grid-template-columns:90px minmax(0,1fr) 60px;gap:4px 10px;align-items:center;font-size:13px;max-width:720px}
+.stackrow .stack{max-width:none}
+.o-com{background:var(--accent)} .o-cus{background:var(--warn)} .o-not{background:var(--e-x)}
+tr.first td{border-top:1px solid var(--line)}
+td.rc{min-width:170px;overflow-wrap:anywhere}
+table.wrapth th{white-space:normal;vertical-align:bottom}
+table.wrapth th.n{font-family:var(--sans)}
+</style>
+<div class="wrap">
+  <div class="top">
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Index of the database: <a href="elements.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+    <p class="to-elements" style="margin:0 0 4px;flex-basis:100%;font-size:13px">Also: <a href="hierarchies.html" target="_blank" rel="noopener" style="color:var(--accent)">ALD and MLD Hierarchies of Reactants and Surface Reactions</a> (the reactants and reaction schemes of the database, ordered in levels)</p>
+    <h1>ALD and MLD Reactors</h1>
+    <p class="scope" id="scope">The reactors that ALD and MLD papers used, in fixed terms: maker and model, type, wall, plasma source, pressure and carrier gas.</p>
+  </div>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Reactors">
+      <div class="tools">
+        <label for="q" class="count">Search by reactor, maker, paper, film or reactant</label>
+        <input id="q" type="search" placeholder="for example Picosun, F-120, spatial, alucone" autocomplete="off">
+        <div class="row">
+          <label for="fkind" class="count">List</label>
+          <select id="fkind" aria-label="What the list shows">
+            <option value="m">Reactor models</option>
+            <option value="k">Makers</option>
+            <option value="t">Reactor types</option>
+            <option value="w">Walls</option>
+            <option value="s">Plasma sources</option>
+            <option value="g">Carrier gases</option>
+            <option value="o">Commercial or custom-built</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fclass" class="count">Process class</label>
+          <select id="fclass" aria-label="Process class">
+            <option value="all">All processes</option>
+            <option value="mld">Pure MLD</option>
+            <option value="hybrid">Hybrid ALD/MLD</option>
+            <option value="ald">Pure ALD</option>
+          </select>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main class="sheet" id="sheet"><div class="doc"><div class="loading">Loading the reactor data&hellip;</div></div></main>
+  </div>
+  <p class="foot" id="foot">Built 2027-01-02 by database/reactor_page.py in the ald-mld project. The fixed terms are sorted from the description of the reactor in each paper by the rules of database/reactor_columns.py; no paper was read a second time for them.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, P=[], G={}, CUR=null;
+var RECIPES="recipes.html", ALD_RECIPES="ald_recipes.html";
+var SCHEMES="schemes.html", CYCLES="cycle_schemes.html";
+/* the kinds of groups of processes: letter of the address, name of one group, name of the list, value of a process */
+var KINDS={
+  m:["Reactor model","reactor models",function(p){return p.mk?p.mk+(p.md?" "+p.md:" (model not stated)"):null;}],
+  k:["Maker","makers",function(p){return p.mk||null;}],
+  t:["Reactor type","reactor types",function(p){return p.ty||null;}],
+  w:["Wall","walls",function(p){return p.wa||null;}],
+  s:["Plasma source","plasma sources",function(p){return p.pl?(p.pl==="kind not stated"?"plasma, kind not stated":p.pl+" plasma"):null;}],
+  g:["Carrier gas","carrier gases",function(p){return p.g||null;}],
+  o:["Origin","origins",function(p){return p.o==="not stated"?"origin not stated":p.o;}]};
+var WHAT={
+  "flow-type":"The carrier gas flows over the substrate all the time and carries each reactant with it (also called a travelling-wave or cross-flow reactor).",
+  "showerhead":"The gases enter through a plate with many holes above the substrate.",
+  "fluidised bed":"A gas stream from below lifts a powder, so that every particle meets the reactants.",
+  "rotary drum":"A powder is turned in a rotating drum during the doses.",
+  "spatial":"The reactants flow all the time in separate zones, and the substrate moves from zone to zone.",
+  "batch":"Many substrates are coated at the same time.",
+  "pump-type":"The reactor is pumped out between the doses, without a constant carrier gas flow.",
+  "high-vacuum chamber":"The doses are let into a high-vacuum or ultra-high-vacuum chamber.",
+  "liquid phase":"The substrate is dipped into solutions of the reactants (solution ALD or MLD).",
+  "hot wall":"The walls of the reactor have about the temperature of the substrate.",
+  "warm wall":"The walls are heated, but less than the substrate.",
+  "cold wall":"Only the substrate holder is heated.",
+  "custom-built":"The paper says that the reactor was built in the laboratory (home-built, custom-made), or describes it without a maker.",
+  "commercial":"The paper names a maker or says that the reactor is a commercial product.",
+  "origin not stated":"The text of the paper names no maker and does not say that the reactor was built in the laboratory."};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function num(x){return x.toLocaleString("en");}
+function sig(x){if(x==null)return "";var a=Math.abs(x);return a>=100?String(Math.round(x)):a>=10?String(+x.toFixed(1)):a>=1?String(+x.toFixed(2)):String(+x.toPrecision(2));}
+function plural(n,one,many){return num(n)+" "+(n===1?one:(many||one+"s"));}
+function median(v){var s=v.slice().sort(function(a,b){return a-b;}),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):null;}
+function paperCount(rows){var s={};rows.forEach(function(p){if(p.pa!=null)s[p.pa]=1;});return Object.keys(s).length;}
+/* the selector "Process class" */
+var CLASSES={mld:"MLD",hybrid:"ALD/MLD",ald:"ALD"};
+function classOK(p){var c=CLASSES[el("fclass").value];return !c||p.cl===c;}
+function shown(){return P.filter(classOK);}
+function initClass(){var v=(new URLSearchParams(location.search).get("class")||"").toLowerCase();if(v==="all"||CLASSES[v])el("fclass").value=v;}
+function classCounts(){
+  [].forEach.call(el("fclass").options,function(o){
+    if(!o._t)o._t=o.textContent;var c=CLASSES[o.value];
+    o.textContent=o._t+" ("+num(P.filter(function(p){return !c||p.cl===c;}).length)+")";
+  });
+}
+/* the groups of one kind, from the processes of the chosen class, largest first */
+function groupsOf(kind,rows){
+  var f=KINDS[kind][2],by={};
+  rows.forEach(function(p){var v=f(p);if(v==null)return;(by[v]=by[v]||[]).push(p);});
+  return Object.keys(by).map(function(v){return {kind:kind,name:v,id:kind+"-"+slug(v),rows:by[v],papers:paperCount(by[v])};})
+    .sort(function(a,b){return b.rows.length-a.rows.length||a.name.localeCompare(b.name);});
+}
+function buildGroups(){G={};Object.keys(KINDS).forEach(function(k){groupsOf(k,P).forEach(function(g){G[g.id]=g;});});}
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), kind=el("fkind").value, rows=shown();
+  var all=groupsOf(kind,rows), gs=all.filter(function(g){
+    return !q||g.name.toLowerCase().indexOf(q)>=0||g.rows.some(function(p){return p._t.indexOf(q)>=0;});});
+  el("count").textContent=gs.length+" of "+all.length+" "+KINDS[kind][1]+"; "+num(rows.length)+" processes with a reactor text";
+  var h='<a class="rec ov" href="#overview"'+(CUR?'':' aria-current="true"')+'><span class="nm">Overview</span></a>'+
+    '<a class="rec ov" href="#growth"'+(CUR==="growth"?' aria-current="true"':'')+'><div class="nm">Growth per cycle by reactor</div><div class="sub">the same recipe in different reactors</div></a>';
+  h+=gs.map(function(g){
+    return '<a class="rec" href="#'+esc(g.id)+'"'+(CUR===g.id?' aria-current="true"':'')+'><div class="nm">'+esc(g.name)+'</div><div class="sub">'+
+      plural(g.rows.length,"process","processes")+' &middot; '+plural(g.papers,"paper")+'</div></a>';
+  }).join("");
+  if(!gs.length)h+='<div class="count" style="padding:12px">Nothing matches. Clear the search or choose another list.</div>';
+  el("items").innerHTML=h;
+}
+/* a table of the groups of one kind with a bar for the number of processes */
+function barTable(kind,rows,top,head){
+  var gs=groupsOf(kind,rows), mx=gs.length?gs[0].rows.length:1, more=gs.length-top;
+  if(!gs.length)return '<p class="note" style="margin:0">No process of this class states it.</p>';
+  var tr=gs.slice(0,top).map(function(g){
+    return '<tr><td class="as"><a href="#'+esc(g.id)+'"'+(WHAT[g.name]?' title="'+esc(WHAT[g.name])+'"':'')+'>'+esc(g.name)+'</a></td><td class="n">'+num(g.rows.length)+'</td><td class="n">'+num(g.papers)+
+      '</td><td class="bw"><div class="bar"><i style="width:'+(100*g.rows.length/mx).toFixed(1)+'%"></i></div></td></tr>';
+  }).join("");
+  return '<div class="tw"><table><thead><tr><th>'+esc(head)+'</th><th class="n">Processes</th><th class="n">Papers</th><th></th></tr></thead><tbody>'+tr+'</tbody></table></div>'+
+    (more>0?'<p class="note">'+plural(more,"more value")+': choose &ldquo;'+esc(KINDS[kind][1].charAt(0).toUpperCase()+KINDS[kind][1].slice(1))+'&rdquo; in the list at the left.</p>':'');
+}
+function stated(rows,f){return rows.filter(function(p){return f(p)!=null;}).length;}
+function pct(n,t){return t?Math.round(100*n/t)+" %":"";}
+/* number of processes by working pressure, on a logarithmic axis from 0.01 Pa to 1,000,000 Pa, four bins in a factor of ten */
+function pressureHist(rows){
+  var lo=-2,hi=6,per=4,nb=(hi-lo)*per,bins=[],out=0,W=600,H=190,Lp=34,Rp=34,base=160,h="";
+  for(var i=0;i<nb;i++)bins.push(0);
+  rows.forEach(function(p){if(p.p0==null||p.p0<=0)return;var v=Math.log10(Math.sqrt(p.p0*(p.p1||p.p0)));
+    if(v<lo||v>hi){out++;return;}var k=Math.floor((v-lo)*per);if(k>=nb)k=nb-1;bins[k]++;});
+  var mx=Math.max.apply(null,bins)||1, x=function(e){return Lp+(e-lo)/(hi-lo)*(W-Lp-Rp);}, w=(W-Lp-Rp)/nb;
+  bins.forEach(function(c,k){if(!c)return;var hh=c/mx*(base-34);
+    h+='<rect x="'+(Lp+k*w+.5).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+Math.max(1,w-1).toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+
+      esc(sig(Math.pow(10,lo+k/per))+" to "+sig(Math.pow(10,lo+(k+1)/per))+" Pa: "+plural(c,"process","processes"))+'</title></rect>';});
+  h+='<line class="ax" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+base+'" y2="'+base+'"/>';
+  for(var t=lo;t<=hi;t++)h+='<line class="ax" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+base+'" y2="'+(base+4)+'"/><text x="'+x(t)+'" y="'+(base+17)+'" text-anchor="middle">'+
+    esc(t<0?String(Math.pow(10,t)):num(Math.pow(10,t)))+'</text>';
+  [[133.3,"1 Torr"],[101325,"1 atm"]].forEach(function(r){var X=x(Math.log10(r[0]));
+    h+='<line class="ax" stroke-dasharray="4 3" x1="'+X+'" x2="'+X+'" y1="14" y2="'+base+'"/><text x="'+(X-4)+'" y="24" text-anchor="end">'+r[1]+'</text>';});
+  h+='<text x="'+(Lp-6)+'" y="38" text-anchor="end">'+mx+'</text><text x="'+(Lp-6)+'" y="'+base+'" text-anchor="end">0</text>'+
+    '<text x="'+(W-Rp)+'" y="'+(H-2)+'" text-anchor="end">working pressure, Pa (logarithmic axis)</text>';
+  return '<div class="tw"><svg class="hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Number of processes by working pressure">'+h+'</svg></div>'+
+    (out?'<p class="note">'+plural(out,"process lies","processes lie")+' outside the axis.</p>':'');
+}
+/* the origin of the reactors by year of the paper, in periods of five years */
+function yearRows(rows){
+  var by={},keys=[];
+  rows.forEach(function(p){var y=p._p&&p._p.y;if(!y)return;var a=y<1995?1990:Math.floor(y/5)*5;(by[a]=by[a]||{c:0,u:0,n:0});by[a][p.o==="commercial"?"c":p.o==="custom-built"?"u":"n"]++;});
+  keys=Object.keys(by).map(Number).sort(function(a,b){return a-b;});
+  var mx=Math.max.apply(null,keys.map(function(a){return by[a].c+by[a].u+by[a].n;}))||1;
+  return keys.map(function(a){var b=by[a],t=b.c+b.u+b.n;
+    return '<div class="stackrow"><span>'+(a===1990?'to 1994':a+'&ndash;'+(a+4))+'</span><div class="stack" role="img" aria-label="'+esc(b.c+" commercial, "+b.u+" custom-built, "+b.n+" not stated")+'" style="width:'+(100*t/mx).toFixed(1)+'%">'+
+      '<i class="o-com" style="width:'+(100*b.c/t)+'%" title="commercial: '+b.c+'"></i><i class="o-cus" style="width:'+(100*b.u/t)+'%" title="custom-built: '+b.u+'"></i><i class="o-not" style="width:'+(100*b.n/t)+'%" title="origin not stated: '+b.n+'"></i></div>'+
+      '<span class="mono" title="Share of the processes with a commercial reactor">'+pct(b.c,t)+'</span></div>';
+  }).join("")+'<div class="legend"><span><i class="o-com"></i>commercial</span><span><i class="o-cus"></i>custom-built</span><span><i class="o-not"></i>origin not stated</span></div>';
+}
+function growthSummary(){
+  var c=D.cmp, h=c.named.map(function(n){
+    return '<tr><td><a href="#growth">'+esc(n.name)+'</a></td><td class="n">'+n.recipes+'</td><td class="n">'+n.units+'</td><td class="n">'+(n.share==null?'':Math.round(100*n.share)+' %')+
+      '</td><td class="n">'+(n.chance==null?'':Math.round(100*n.chance)+' %')+'</td><td class="n">'+chance(n.p)+'</td></tr>';}).join("");
+  return '<div class="tw"><table class="wrapth"><thead><tr><th>Property of the reactor</th><th class="n">Recipes</th><th class="n">Units</th><th class="n" title="Share of the spread of ln(GPC) inside the recipes that lies between the values of the property">Share of the spread</th>'+
+    '<th class="n" title="The same share with the values of the property mixed at random among the units of each recipe, mean of the random mixes">With mixed values</th>'+
+    '<th class="n" title="Share of the random mixes with a share at least as large as the measured one">Random mixes as large</th></tr></thead><tbody>'+h+'</tbody></table></div>';
+}
+function chance(p){return p==null?'':(p<0.0005?'below 0.05 %':(+(100*p).toFixed(1))+' %');}
+function renderOverview(){
+  var rows=shown(), n=rows.length, c=CLASSES[el("fclass").value];
+  var models=groupsOf("m",rows).filter(function(g){return g.name.indexOf("(model not stated)")<0;}).length, makers=groupsOf("k",rows).length;
+  var np=stated(rows,function(p){return p.p0;}), ng=stated(rows,function(p){return p.g;}), nt=stated(rows,function(p){return p.ty;});
+  var pm=median(rows.filter(function(p){return p.p0>0;}).map(function(p){return Math.sqrt(p.p0*(p.p1||p.p0));}));
+  CUR=null;
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="lede">The readers of the papers wrote down the reactor of each process in free words, for example &ldquo;ASM Microchemistry F-120 flow-type hot-wall reactor, 2 mbar, N2 carrier 300 sccm&rdquo;. '+
+    'Fixed rules sort these words into thirteen terms: the origin, the maker and the model, the reactor type, the wall, the plasma source and its place, the working pressure, the base pressure, and the carrier gas with its flow. '+
+    'A term is stored only when the words of the paper state it: the type or the wall is not concluded from the model. This page counts the terms, lists the processes of each reactor, and compares the growth per cycle of one recipe in different reactors. '+
+    'Choose a reactor at the left, or a value in a table below.</p>'+
+    '<div class="tiles"><div class="tile"><div class="k">Processes with a reactor text</div><div class="v">'+num(n)+'</div><div class="s">'+(c?'of the class '+esc(c):'of '+num(D.all_processes)+' in the database ('+pct(n,D.all_processes)+')')+'; from '+num(paperCount(rows))+' papers</div></div>'+
+    '<div class="tile"><div class="k">Reactor models named</div><div class="v">'+models+'</div><div class="s">from '+makers+' makers</div></div>'+
+    '<div class="tile"><div class="k">With a reactor type</div><div class="v">'+num(nt)+'</div><div class="s">'+pct(nt,n)+' of these processes</div></div>'+
+    '<div class="tile"><div class="k">With a working pressure</div><div class="v">'+num(np)+'</div><div class="s">'+pct(np,n)+'; median '+(pm==null?'not known':sig(pm)+' Pa')+'</div></div>'+
+    '<div class="tile"><div class="k">With a carrier gas</div><div class="v">'+num(ng)+'</div><div class="s">'+pct(ng,n)+' of these processes</div></div></div>'+
+    (c?'':'<p class="note">The other '+num(D.all_processes-n)+' processes have no reactor text. Most of them come from review tables and from the Atomic Limits database of processes, which do not name the reactor.</p>')+'</header>'+
+    '<section><h3>Commercial or custom-built</h3><div class="cols"><div>'+barTable("o",rows,3,"Origin")+'</div><div><h4>By year of the paper</h4>'+yearRows(rows)+
+    '<p class="note">The length of a bar is the number of processes of the period; the number at the right is the share with a commercial reactor.</p></div></div></section>'+
+    '<section><h3>Makers and models</h3><div class="cols"><div><h4>Makers</h4>'+barTable("k",rows,12,"Maker")+'</div><div><h4>Reactor models</h4>'+barTable("m",rows,12,"Maker and model")+'</div></div>'+
+    '<p class="note">A maker stands in one fixed spelling. Companies that changed their name stand together, for example Cambridge Nanotech, Ultratech and Veeco.</p></section>'+
+    '<section><h3>Type, wall and plasma source</h3><div class="cols"><div><h4>Reactor type: how the gas meets the substrate</h4>'+barTable("t",rows,12,"Reactor type")+'</div>'+
+    '<div><h4>Wall</h4>'+barTable("w",rows,5,"Wall")+'<h4 style="margin-top:16px">Plasma source</h4>'+barTable("s",rows,8,"Plasma source")+'</div></div>'+
+    '<p class="note">Point at a value to read what it means. These terms are stated for a part of the processes only: a paper that names only the model of a commercial reactor has no type and no wall here.</p></section>'+
+    '<section><h3>Working pressure and carrier gas</h3><div class="cols"><div><h4>Working pressure during the deposition</h4>'+pressureHist(rows)+
+    '<p class="note">A printed range is drawn at its middle. Most reactors work near 1 Torr (133 Pa). The values near 100,000 Pa are reactors at the pressure of the air, most of them spatial reactors.</p></div>'+
+    '<div><h4>Carrier or purge gas</h4>'+barTable("g",rows,6,"Gas")+'</div></div></section>'+
+    '<section><h3>Does the growth per cycle depend on the reactor?</h3><p class="find">'+esc(growthFinding())+'</p>'+growthSummary()+
+    '<p class="note">A recipe is one sequence of reactants. A unit is one paper with one recipe and one value of the property. The test uses the processes of all classes; the selector &ldquo;Process class&rdquo; does not change it. <a href="#growth">Open the comparison</a> to see each recipe.</p></section>'+
+    '<section><h3>How to read this page</h3><dl class="kv"><dt>Reactor in fixed terms</dt><dd>One line with the stored terms of a process, for example &ldquo;ASM Microchemistry F-120; flow-type, hot wall; 200 Pa; N2, 300 sccm&rdquo;. '+esc(D.note)+'</dd>'+
+    '<dt>As written</dt><dd>The words of the reader of the paper, from which the terms were sorted. They stand under the line in small letters.</dd>'+
+    '<dt>Working pressure</dt><dd>The pressure in the reactor during the deposition. A base pressure (the pressure without gas flow) is stored apart. In a flow-type reactor with a constant carrier gas flow the paper can call the working pressure a base pressure.</dd>'+
+    '<dt>Model not stated</dt><dd>The paper names the maker but not the model.</dd>'+
+    '<dt>Limits</dt><dd>A term is missing when the paper does not state it, so a count is a lower limit. The rules know the makers and models that appeared up to the last batch of papers; an unknown maker stays in the words of the paper only. Two processes of one paper in one reactor count as two processes.</dd></dl></section></div>';
+}
+function growthFinding(){
+  var c=D.cmp, clear=c.named.filter(function(n){return n.p!=null&&n.p<0.05;}).map(function(n){return n.name.toLowerCase();});
+  var pr=c.pressure, t="";
+  if(clear.length)t="In the recipes that several papers ran in different reactors, the growth per cycle differs with the "+clear.join(" and with the ")+
+    " by more than random mixing gives. The numbers of recipes are small, and the deposition temperature is not held equal, so read each recipe before you conclude.";
+  else t="In the recipes that several papers ran in different reactors, no property of the reactor separates the growth per cycle by more than random mixing gives.";
+  if(pr.corr!=null)t+=" The working pressure shows "+(pr.p<0.05?"a relation":"no clear relation")+" to the growth per cycle inside the recipes (correlation "+pr.corr.toFixed(2)+" in "+pr.recipes+" recipes).";
+  return t;
+}
+function renderGrowth(){
+  var c=D.cmp, h="";
+  c.named.forEach(function(n){
+    var body=n.rows.map(function(r){
+      return r.lv.map(function(l,i){
+        return '<tr'+(i?'':' class="first"')+'>'+(i?'':'<td class="rc" rowspan="'+r.lv.length+'">'+esc(r.r.split(" | ").join(" + "))+'<div class="yr">largest median is '+r.f+' times the smallest</div></td>')+
+          '<td class="as">'+esc(l.v)+'</td><td class="n">'+l.n+'</td><td class="n">'+sig(l.m)+'</td><td class="n">'+sig(l.lo)+'&ndash;'+sig(l.hi)+'</td></tr>';}).join("");
+    }).join("");
+    h+='<section class="grp"><h3>'+esc(n.name)+'</h3>'+(n.recipes?
+      '<p class="find">'+(n.share==null?'':Math.round(100*n.share)+' % of the spread of the growth per cycle inside the recipes lies between the values of this property ('+plural(n.recipes,"recipe")+', '+plural(n.units,"unit")+'). '+
+        'With the values mixed at random the share is '+Math.round(100*n.chance)+' % on average. A share at least as large as the measured one appeared in '+chance(n.p)+' of '+num(c.permutations)+' random mixes.')+'</p>'+
+      '<div class="tw"><table class="wrapth"><thead><tr><th>Recipe</th><th>'+esc(n.name)+'</th><th class="n">Papers</th><th class="n">Median growth per cycle, &Aring;</th><th class="n" title="First to third quartile of the units; for fewer than four units the lowest and the highest value">Middle half, &Aring;</th></tr></thead><tbody>'+body+'</tbody></table></div>'
+      :'<p class="note" style="margin:0">No recipe has two values of this property with at least '+c.min_papers+' papers each.</p>')+'</section>';
+  });
+  var pr=c.pressure, pb=pr.rows.map(function(r){
+    return '<tr><td class="rc">'+esc(r.r.split(" | ").join(" + "))+'</td><td class="n">'+r.n+'</td><td class="n">'+r.np+'</td><td class="n">'+sig(r.lo)+'&ndash;'+num(+sig(r.hi))+'</td><td class="n">'+(r.c==null?'':r.c.toFixed(2))+'</td></tr>';}).join("");
+  h+='<section class="grp"><h3>Working pressure</h3>'+(pr.recipes?'<p class="find">Inside the recipes, the correlation of the logarithm of the working pressure with the logarithm of the growth per cycle is '+pr.corr.toFixed(2)+
+    ' ('+plural(pr.recipes,"recipe")+', '+plural(pr.units,"unit")+'). A correlation at least as large in size appeared in '+chance(pr.p)+' of '+num(c.permutations)+' random mixes.</p>'+
+    '<div class="tw"><table class="wrapth"><thead><tr><th>Recipe</th><th class="n">Units</th><th class="n">Papers</th><th class="n">Pressure range, Pa</th><th class="n" title="Correlation of ln(pressure) with ln(growth per cycle) in this recipe">Correlation in the recipe</th></tr></thead><tbody>'+pb+'</tbody></table></div>'+
+    '<p class="note">A correlation of +1 means that the growth per cycle rises with the pressure in every unit, &minus;1 that it falls, 0 that there is no linear relation. A recipe with few units can show a large correlation by chance.</p>'
+    :'<p class="note" style="margin:0">No recipe has enough units with a working pressure.</p>')+'</section>';
+  CUR="growth";
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; Overview</a><h2>Growth per cycle of one recipe in different reactors</h2>'+
+    '<p class="lede">The growth per cycle (GPC) of one recipe differs from paper to paper. This view asks whether a property of the reactor explains a part of that spread. '+
+    'A recipe is one sequence of reactants. A unit is one paper with one recipe and one value of the property; its growth per cycle is the median of the usable growth values of the paper for it. '+
+    'A value of a property enters a recipe with at least '+c.min_papers+' papers, and a recipe enters with at least two such values.</p>'+
+    '<p class="find">'+esc(growthFinding())+'</p>'+
+    '<p class="note">How the test works: the spread is the sum of the squared differences of ln(GPC) from the mean of the recipe. The share between the values of a property is the part of the spread that the means of the values explain. '+
+    'The same share is computed '+num(c.permutations)+' times with the values of the property mixed at random among the units of each recipe. A property matters when the measured share is larger than nearly all random shares.</p>'+
+    '<p class="note">Limits: the deposition temperature, the substrate and the way of measuring the thickness are not held equal. A reactor is often used by one laboratory, so a difference between reactors can be a difference between laboratories. '+
+    'Usable growth values are values of papers read in full, from experiments, not left out of the statistics and not printed again in a later paper. The test uses the processes of all classes.</p></header>'+h+'</div>';
+}
+/* counts of the other terms in the processes of one group */
+function tally(rows,f,top){
+  var by={};rows.forEach(function(p){var v=f(p);if(v!=null)by[v]=(by[v]||0)+1;});
+  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a];});
+  return ks.length?ks.slice(0,top||6).map(function(k){return esc(k)+' ('+by[k]+')';}).join(', ')+(ks.length>(top||6)?', and '+(ks.length-(top||6))+' more':''):null;
+}
+function span(v,unit){if(!v.length)return null;var s=v.slice().sort(function(a,b){return a-b;});
+  return 'median '+sig(median(s))+' '+unit+(s[0]<s[s.length-1]?', range '+sig(s[0])+'&ndash;'+num(+sig(s[s.length-1]))+' '+unit:'')+', '+plural(s.length,"process","processes");}
+function paperCell(p){
+  var x=p._p;if(!x)return '<span class="yr">paper not stored</span>';
+  var name=esc(x.sn||"");
+  return x.k&&x.sch?'<a href="'+SCHEMES+'#p-'+esc(x.k)+'" target="_blank" rel="noopener" title="'+esc((x.ti||"")+" - opens the reaction scheme sheet of this paper")+'">'+name+'</a>':'<span title="'+esc(x.ti||"")+'">'+name+'</span>';
+}
+function codeCell(p){
+  var url=p.rp==="a"?ALD_RECIPES:RECIPES;
+  return '<span class="mono">'+(p.rk?'<a href="'+url+'#r-'+esc(p.rk)+'" target="_blank" rel="noopener" title="Opens the recipe sheet of these reactants">'+esc(p.c)+'</a>':esc(p.c))+'</span>'+
+    (p.cl&&p.cl!=="ALD"?' <span class="yr">'+esc(p.cl)+'</span>':'')+(p["do"]?' <span class="yr">'+esc(p["do"])+'</span>':'');
+}
+function renderGroupBody(g){
+  var q=el("lq").value.trim().toLowerCase(), rows=g.rows.filter(classOK).filter(function(p){return !q||p._t.indexOf(q)>=0;}), cut=rows.slice(0,400);
+  var tr=cut.map(function(p){
+    return '<tr><td class="pp">'+paperCell(p)+'</td><td class="cd">'+codeCell(p)+'</td><td class="st">'+esc(p.fi||"")+'<span class="as-written">'+esc((p.st||[]).join(" + "))+'</span></td>'+
+      '<td class="rx">'+esc(p.ln||"")+'<span class="as-written">'+esc(p.tx||"")+'</span></td>'+
+      '<td class="n"'+(p.gn?' title="Median of '+plural(p.gn,"usable growth value")+(p.t0!=null?' at '+(p.t0===p.t1?p.t0:p.t0+' to '+p.t1)+' C':'')+'"':'')+'>'+(p.gp!=null?sig(p.gp):'')+'</td></tr>';
+  }).join("");
+  el("lbody").innerHTML='<p class="count" aria-live="polite">'+num(rows.length)+' of '+num(g.rows.length)+' processes'+(rows.length>cut.length?'; the table shows the first '+cut.length+', narrow the filter to see the others':'')+'</p>'+
+    '<div class="tw"><table class="wrapth"><thead><tr><th>Paper</th><th>Process</th><th>Film, and its reactants</th><th>Reactor in fixed terms, and as written</th><th class="n" title="Median of the usable growth values of the process, in angstrom per cycle">Growth per cycle, &Aring;</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function renderGroup(g){
+  var K=KINDS[g.kind], rows=g.rows.filter(classOK), years=rows.map(function(p){return p._p&&p._p.y;}).filter(Boolean).sort();
+  var kv="";
+  function add(k,v){if(v)kv+='<dt>'+k+'</dt><dd>'+v+'</dd>';}
+  if(g.kind!=="m")add("Reactor models",tally(rows,KINDS.m[2],8));
+  if(g.kind!=="o"&&g.kind!=="m"&&g.kind!=="k")add("Origin",tally(rows,KINDS.o[2]));
+  if(g.kind!=="t")add("Reactor types",tally(rows,KINDS.t[2]));
+  if(g.kind!=="w")add("Walls",tally(rows,KINDS.w[2]));
+  if(g.kind!=="s")add("Plasma sources",tally(rows,function(p){var s=KINDS.s[2](p);return s?(p.pp?p.pp+" ":"")+s:null;}));
+  add("Working pressure",span(rows.filter(function(p){return p.p0>0;}).map(function(p){return Math.sqrt(p.p0*(p.p1||p.p0));}),"Pa"));
+  add("Base pressure",span(rows.filter(function(p){return p.pb>0;}).map(function(p){return p.pb;}),"Pa"));
+  if(g.kind!=="g")add("Carrier gases",tally(rows,KINDS.g[2]));
+  add("Carrier gas flow",span(rows.filter(function(p){return p.f0>0;}).map(function(p){return (p.f0+(p.f1||p.f0))/2;}),"sccm"));
+  add("Film families",tally(rows,function(p){return p.ff||null;},8));
+  add("Most frequent recipes",tally(rows,function(p){return p.st&&p.st.length?p.st.join(" + "):null;},5));
+  el("sheet").innerHTML='<div class="doc"><header><a class="back" href="#overview">&larr; Overview</a><div class="chips"><span class="chip">'+esc(K[0])+'</span></div>'+
+    '<h2>'+esc(g.name.charAt(0).toUpperCase()+g.name.slice(1))+'</h2>'+(WHAT[g.name]?'<p class="lede">'+esc(WHAT[g.name])+'</p>':'')+
+    '<p class="note">'+plural(rows.length,"process","processes")+' from '+plural(paperCount(rows),"paper")+(years.length?', published '+(years[0]===years[years.length-1]?'in '+years[0]:'from '+years[0]+' to '+years[years.length-1]):'')+'.'+
+    (rows.length<g.rows.length?' The selector &ldquo;Process class&rdquo; hides '+plural(g.rows.length-rows.length,"more process","more processes")+'.':'')+'</p></header>'+
+    '<section><h3>What the papers state for these processes</h3>'+(kv?'<dl class="kv" style="margin:0">'+kv+'</dl>':'<p class="note" style="margin:0">No other term is stated.</p>')+
+    '<p class="note">The number in brackets is the number of processes. A term is counted only when the paper states it.</p></section>'+
+    '<section><h3>Processes</h3><div class="tools" style="padding:0;border:0;max-width:640px"><label for="lq" class="count">Filter by paper, film, reactant, process code or a word of the reactor text</label>'+
+    '<input id="lq" type="search" placeholder="for example alucone, ozone, quartz crystal" autocomplete="off"></div><div id="lbody" style="margin-top:12px"></div>'+
+    '<p class="note">A paper name opens the reaction scheme sheet of the paper, a process code opens the recipe sheet of its reactants, where the paper has one. Other data sheets of a paper are linked from its reaction scheme sheet.</p></section></div>';
+  el("lq").addEventListener("input",function(){renderGroupBody(g);});
+  renderGroupBody(g);
+}
+function route(){
+  var h=location.hash.replace(/^#/,""), layout=el("layout"), g=G[h]||null;
+  if(g){CUR=g.id;if(el("fkind").value!==g.kind)el("fkind").value=g.kind;renderGroup(g);layout.classList.add("has-sheet");}
+  else if(h==="growth"){renderGrowth();layout.classList.add("has-sheet");}
+  else{renderOverview();layout.classList.toggle("has-sheet",h==="overview");}
+  renderList();
+  if(g||h==="growth")requestAnimationFrame(function(){window.scrollTo(0,0);});
+}
+["q","fkind"].forEach(function(id){el(id).addEventListener("input",renderList);});
+el("fclass").addEventListener("input",function(){classCounts();route();});
+window.addEventListener("hashchange",route);
+fetch("reactors_data.json").then(function(r){if(!r.ok)throw new Error("reactors_data.json: "+r.status);return r.json();}).then(function(d){
+  D=d;P=d.procs;
+  P.forEach(function(p){p._p=p.pa==null?null:d.papers[p.pa];
+    p._t=[p.c,p.fi,p.ff,p.tx,p.ln,p.mk,p.md,(p.st||[]).join(" "),p._p?p._p.sn+" "+(p._p.ti||""):""].join(" ").toLowerCase();});
+  buildGroups();
+  el("scope").textContent="The reactors of "+num(P.length)+" ALD and MLD processes from "+num(d.papers.length)+" papers, in fixed terms: maker and model, type, wall, plasma source, pressure and carrier gas.";
+  initClass();classCounts();route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><div class="loading">The reactor data (reactors_data.json) could not be loaded ('+esc(err.message)+'). Open the page from the published artifact, where the data file sits beside it.</div></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2027.01.02 (data of 2 January 2027), built at git commit f8091931. It holds 11,236 processes, 17,303 growth measurements, 35,122 film property values, 3,203 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

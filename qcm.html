@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD QCM Mass Data</title>
+<meta name="description" content="Quartz crystal microbalance (QCM) mass values of ALD and MLD read from the literature: mass of each half-cycle, mass per cycle and mass ratios, each with its quotation. One sheet per paper.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f4f5; --panel:#ffffff; --line:#d9dde0; --line2:#eaedef;
+  --ink:#14181c; --ink2:#4a525a; --mute:#6f7881;
+  --accent:#0b6a83; --soft:#e2f0f4; --warn:#a35200; --loss:#c2473b;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+    --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+    --accent:#4cc3de; --soft:#173039; --warn:#e3a85c; --loss:#ef8479;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --panel:#171b1e; --line:#2b3237; --line2:#21272b;
+  --ink:#e8ecef; --ink2:#b3bbc2; --mute:#8a939b;
+  --accent:#4cc3de; --soft:#173039; --warn:#e3a85c; --loss:#ef8479;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+h2{font-size:20px;line-height:1.25;margin:4px 0 6px;font-weight:600;text-wrap:balance}
+h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.scope{color:var(--ink2);margin:0 0 14px;max-width:90ch}
+.to{margin:0 0 4px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:20px;align-items:start}
+.list,.doc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.list{position:sticky;top:8px;max-height:calc(100vh - 16px);display:flex;flex-direction:column}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout.has-sheet .list{display:none}
+  .list{position:static;max-height:none}
+}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+input[type=search],select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:100%;min-width:0}
+input[type=search]{width:100%}
+.count,.mute{font-size:12px;color:var(--mute)}
+.items{overflow:auto;min-height:0}
+a.rec{display:block;padding:8px 12px;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+a.rec:hover{background:var(--bg)}
+a.rec[aria-current="true"]{background:var(--soft)}
+a.rec .sub{font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+.doc>section,.doc>header{padding:16px 20px;border-top:1px solid var(--line);min-width:0}
+.doc>header{border-top:0}
+@media (max-width:900px){.doc>section,.doc>header{padding-left:12px;padding-right:12px}}
+.note{font-size:13px;color:var(--ink2);max-width:85ch;margin:6px 0 0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--ink2);text-decoration:none;overflow-wrap:anywhere}
+a.chip{color:var(--accent)}
+.meas{border:1px solid var(--line2);border-radius:8px;padding:10px 14px;margin:0 0 12px;min-width:0}
+.meas b.film{font-size:14px}
+.steps{display:grid;grid-template-columns:minmax(0,16em) minmax(60px,1fr) auto;gap:3px 10px;align-items:center;margin:6px 0 0;font-size:13px}
+.steps .r{overflow-wrap:anywhere}
+.track{position:relative;height:12px;background:var(--line2);border-radius:3px}
+.track i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:3px}
+.track i.neg{background:var(--loss)}
+.track i.cy{background:var(--mute)}
+.num{font:12.5px var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+details{margin:6px 0 0}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+blockquote{margin:4px 0 0;padding:0 0 0 10px;border-left:3px solid var(--line);color:var(--ink2);font-style:italic;font-size:13px;overflow-wrap:anywhere}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 12px 5px 0;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12px}
+td .steps{margin:0;min-width:260px;grid-template-columns:minmax(0,9em) minmax(60px,1fr) auto}
+.warn{color:var(--warn)}
+svg.chart{display:block;width:100%;height:auto;max-width:640px;color:var(--ink)}
+svg.chart line{stroke:var(--line)}
+svg.chart text{font:11px var(--mono);fill:var(--mute)}
+svg.chart circle{fill:var(--accent);opacity:.7}
+.foot{color:var(--mute);font-size:12px;margin-top:14px;max-width:90ch}
+@media (max-width:600px){.steps{grid-template-columns:minmax(0,8em) minmax(40px,1fr) auto}td .steps{min-width:200px;grid-template-columns:minmax(0,6em) minmax(40px,1fr) auto}}
+</style>
+<div class="wrap">
+  <p class="to">Index of the database: <a href="elements.html" target="_blank" rel="noopener">ALD and MLD Processes by Chemical Element</a></p>
+  <h1>ALD and MLD QCM Mass Data</h1>
+  <p class="scope" id="scope">Masses measured with a quartz crystal microbalance (QCM) and printed in ALD and MLD papers.</p>
+  <div class="layout" id="layout">
+    <aside class="list" aria-label="Papers">
+      <div class="tools">
+        <label for="q" class="count">Search by paper, film or reactant</label>
+        <input id="q" type="search" placeholder="for example Al2O3, TMA, alucone" autocomplete="off">
+        <select id="fhas" aria-label="Papers with this kind of data">
+          <option value="steps">With step masses</option>
+          <option value="data">With any value</option>
+          <option value="">All papers read</option>
+        </select>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </aside>
+    <main id="sheet"><div class="doc"><section>Loading the QCM data&hellip;</section></div></main>
+  </div>
+  <p class="foot">Built 2027-01-02 from database/qcm_reading in the ald-mld project. Only values that a paper prints are stored; no value was read from a curve or from the axis of a figure. A script or a comparison of the page image showed that each number is printed in the paper. This does not show that every number is assigned to the right step, film or temperature. Open the quotation and check it before you rely on a value.</p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D=null, CUR=null, FILM="";
+var SHEETS={xps:["XPS","xps.html"],ftir:["FTIR","ftir.html"],
+  xrd:["XRD","xrd.html"],raman:["Raman","raman.html"],
+  ellipsometry:["Ellipsometry","ellipsometry.html"],xrr:["XRR","xrr.html"],
+  afm:["AFM","afm.html"],
+  substrates:["Substrate","substrates.html"],applications:["Application","applications.html"]};
+var RECIPES="recipes.html";
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function fmt(v){return v==null?"":String(+(+v).toPrecision(4));}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+
+/* bars of the step masses and of the cycle mass of one record, on one scale */
+function bars(r){
+  var all=r.st.map(function(s){return s.ng;}).concat(r.cy?[r.cy.ng]:[]).filter(function(v){return v!=null;});
+  var lo=Math.min.apply(null,[0].concat(all)), hi=Math.max.apply(null,[0].concat(all)), span=(hi-lo)||1;
+  function row(label,x,cls){
+    var bar="";
+    if(x.ng!=null){var a=(Math.min(0,x.ng)-lo)/span*100, w=Math.abs(x.ng)/span*100;
+      bar='<i class="'+(cls||(x.ng<0?"neg":""))+'" style="left:'+a.toFixed(2)+'%;width:'+Math.max(w,.6).toFixed(2)+'%"></i>';}
+    var text=x.ng!=null?fmt(x.ng):fmt(x.v)+" "+esc(x.u);
+    return '<span class="r">'+label+'</span><span class="track">'+bar+'</span><span class="num" title="Printed: '+esc(fmt(x.v)+" "+x.u)+'">'+text+'</span>';
+  }
+  var h=r.st.map(function(s){return row(esc(s.o)+". "+esc(s.r),s);}).join("");
+  if(r.cy)h+=row("cycle, as printed",r.cy,"cy");
+  return h?'<div class="steps">'+h+'</div>':"";
+}
+function cond(r){return (r.T!=null?fmt(r.T)+" &deg;C":"temperature not stated")+(r.ap?", approximate":"");}
+
+function record(r){
+  return '<div class="meas"><b class="film">'+esc(r.fi)+'</b> <span class="mute">'+cond(r)+(r.c?' &middot; '+esc(r.c):'')+'</span>'+
+    (r.su?'<div class="note">'+esc(r.su)+'</div>':'')+bars(r)+
+    r.ra.map(function(x){return '<div class="note">Ratio '+fmt(x.v)+': '+esc(x.d)+'</div>';}).join("")+
+    r.un.map(function(x){return '<div class="note warn">Unit: '+esc(x)+'</div>';}).join("")+
+    '<details><summary>Quotation and check</summary><blockquote>'+esc(r.q)+'</blockquote><div class="note">'+esc(r.loc)+' &middot; '+esc(r.src)+' &middot; check: '+esc(r.ck||"not recorded")+'</div></details></div>';
+}
+
+function renderPaper(p){
+  var chips=(p.doi?'<a class="chip" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">doi '+esc(p.doi)+'</a>':'')+
+    p.also.map(function(k){return '<a class="chip" href="'+SHEETS[k][1]+'#p-'+esc(p.k)+'" target="_blank" rel="noopener">'+SHEETS[k][0]+' sheet of this paper</a>';}).join("");
+  var procs=p.pr.map(function(x){return '<div class="note"><b>'+esc(x.c)+'</b> '+esc(x.fi)+' ('+esc(x.cl)+'): '+x.st.map(esc).join(" &rarr; ")+
+    (x.rk?' &middot; <a href="'+RECIPES+'#r-'+esc(x.rk)+'" target="_blank" rel="noopener">recipe sheet</a>':'')+'</div>';}).join("");
+  var ratios=p.sr.length?'<section><h3>Mass ratios compared with the reaction schemes</h3><div class="tw"><table><tr><th>Ratio</th><th>Measured</th><th>Predicted by the scheme</th><th>Where</th></tr>'+
+    p.sr.map(function(x){return '<tr><td>'+esc(x.n)+(x.T?' ('+esc(x.T)+' &deg;C)':'')+'</td><td class="num">'+fmt(x.m)+'</td><td class="num">'+(x.p==null?'not compared':fmt(x.p))+'</td><td>'+esc(x.loc)+'</td></tr>';}).join("")+'</table></div></section>':'';
+  el("sheet").innerHTML='<div class="doc"><header><p class="to"><a href="#overview">&larr; Overview</a></p><div class="chips">'+chips+'</div><h2>'+esc(p.sn)+'</h2><div class="note">'+esc(p.ti)+'</div></header>'+
+    '<section><h3>Masses, ng/cm&sup2;</h3>'+(p.ms.length?p.ms.map(record).join(""):'<p class="note">The paper prints no QCM mass value.</p>')+
+    (p.fig?'<p class="note">'+plural(p.fig,"figure")+' of the paper show the mass steps as curves. These curves were not digitised.</p>':'')+'</section>'+
+    ratios+'<section><h3>Processes</h3>'+(procs||'<p class="note">No stored process.</p>')+'</section>'+
+    (p.no?'<section><h3>Notes of the reader</h3><p class="note">'+esc(p.no)+'</p></section>':'')+'</div>';
+}
+
+/* cycle mass against temperature for one film */
+function chart(rows){
+  var pts=rows.filter(function(x){return x.r.cy&&x.r.cy.ng!=null&&x.r.T!=null;});
+  if(pts.length<2)return '<p class="note">Fewer than two cycle masses with a temperature for this film.</p>';
+  var xs=pts.map(function(x){return x.r.T;}), ys=pts.map(function(x){return x.r.cy.ng;});
+  var x0=Math.floor(Math.min.apply(null,xs)/50)*50, x1=Math.ceil(Math.max.apply(null,xs)/50)*50; if(x1===x0){x0-=50;x1+=50;}
+  var y1=Math.max.apply(null,ys)*1.1||1, y0=Math.min(0,Math.min.apply(null,ys));
+  var W=640,H=260,L=56,B=34;
+  function X(v){return L+(v-x0)/(x1-x0)*(W-L-12);} function Y(v){return H-B-(v-y0)/(y1-y0)*(H-B-10);}
+  var h="";
+  for(var i=0;i<=4;i++){var tx=x0+(x1-x0)*i/4, ty=y0+(y1-y0)*i/4;
+    h+='<text x="'+X(tx)+'" y="'+(H-B+16)+'" text-anchor="middle">'+fmt(Math.round(tx))+'</text><line x1="'+L+'" x2="'+(W-12)+'" y1="'+Y(ty)+'" y2="'+Y(ty)+'"/><text x="'+(L-6)+'" y="'+(Y(ty)+4)+'" text-anchor="end">'+(+ty.toPrecision(2))+'</text>';}
+  h+='<text x="'+(W-12)+'" y="'+(H-2)+'" text-anchor="end">deposition temperature, C</text>';
+  pts.forEach(function(x){h+='<a href="#p-'+esc(x.p.k)+'"><circle cx="'+X(x.r.T)+'" cy="'+Y(x.r.cy.ng)+'" r="5"><title>'+esc(x.p.sn+": "+fmt(x.r.cy.ng)+" ng/cm2 at "+fmt(x.r.T)+" C")+'</title></circle></a>';});
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mass per cycle in ng/cm2 against deposition temperature">'+h+'</svg><p class="note">Mass per cycle in ng/cm&sup2;. The points come from different papers, reactants and dose times, and some are sub-cycles of a larger cycle. Open a point to see its conditions.</p>';
+}
+
+function allRows(){var rows=[];D.papers.forEach(function(p){p.ms.forEach(function(r){rows.push({p:p,r:r});});});return rows;}
+function renderOverview(){
+  var st=D.stats, rows=allRows(), films={};
+  rows.forEach(function(x){films[x.r.fi]=(films[x.r.fi]||0)+1;});
+  var names=Object.keys(films).sort(function(a,b){return films[b]-films[a]||a.localeCompare(b);});
+  if(!films[FILM])FILM=names[0];
+  var mine=rows.filter(function(x){return x.r.fi===FILM;});
+  var q=el("q").value.trim().toLowerCase();
+  var table=rows.filter(function(x){return x.r.st.length>1&&(!q||(x.r.fi+" "+x.p.sn+" "+x.r.st.map(function(s){return s.r;}).join(" ")).toLowerCase().indexOf(q)>=0);})
+    .sort(function(a,b){return a.r.fi.localeCompare(b.r.fi)||(a.r.T||0)-(b.r.T||0);});
+  el("sheet").innerHTML='<div class="doc"><header><h2>Overview</h2><p class="note">'+st.papers+' papers were read. '+st.with_records+' print at least one value and '+st.step_papers+' print step masses. In total: '+
+    st.records+' records (one process at one condition), '+st.steps+' step masses ('+st.converted+' converted to ng/cm&sup2;) and '+st.ratios+' ratios.</p></header>'+
+    '<section><h3>Mass per cycle against temperature</h3><label class="count" for="film">Film</label> <select id="film">'+names.map(function(n){return '<option'+(n===FILM?' selected':'')+' value="'+esc(n)+'">'+esc(n)+' ('+films[n]+')</option>';}).join("")+'</select>'+chart(mine)+'</section>'+
+    '<section><h3>Records with two or more step masses ('+table.length+')</h3><p class="note">Blue bars are mass gains, red bars are mass losses, a grey bar is the printed mass of the cycle. Each row has its own scale. The search field filters this table.</p>'+
+    '<div class="tw"><table><tr><th>Film and condition</th><th>Mass of each step, ng/cm&sup2;</th></tr>'+
+    table.map(function(x){return '<tr><td><b>'+esc(x.r.fi)+'</b><br><span class="mute">'+cond(x.r)+'</span><br><a href="#p-'+esc(x.p.k)+'">'+esc(x.p.sn)+'</a></td><td>'+bars(x.r)+'</td></tr>';}).join("")+'</table></div></section></div>';
+  el("film").addEventListener("change",function(e){FILM=e.target.value;renderOverview();});
+}
+
+function renderList(){
+  var q=el("q").value.trim().toLowerCase(), has=el("fhas").value;
+  var rows=D.papers.filter(function(p){
+    if(has==="steps"&&!p._steps)return false;
+    if(has==="data"&&!p.ms.length)return false;
+    return !q||p._t.indexOf(q)>=0;
+  });
+  el("count").textContent=rows.length+" of "+D.papers.length+" papers";
+  el("items").innerHTML='<a class="rec" href="#overview"'+(CUR?'':' aria-current="true"')+'><b>Overview</b></a>'+rows.map(function(p){
+    return '<a class="rec" href="#p-'+esc(p.k)+'"'+(CUR===p.k?' aria-current="true"':'')+'>'+esc(p.sn)+'<div class="sub">'+esc(p._films)+(p.ms.length?' &middot; '+plural(p.ms.length,"record"):' &middot; no value')+'</div></a>';}).join("");
+}
+function route(){
+  var h=decodeURIComponent(location.hash.slice(1));
+  var p=h.indexOf("p-")===0?D.papers.filter(function(x){return x.k===h.slice(2);})[0]:null;
+  CUR=p?p.k:null;
+  el("layout").classList.toggle("has-sheet",!!p);
+  if(p)renderPaper(p);else renderOverview();
+  renderList();
+  if(p&&window.matchMedia("(max-width:900px)").matches)window.scrollTo(0,0);
+}
+el("q").addEventListener("input",function(){renderList();if(!CUR)renderOverview();});
+el("fhas").addEventListener("input",renderList);
+window.addEventListener("hashchange",route);
+fetch("qcm_data.json").then(function(r){if(!r.ok)throw new Error("qcm_data.json: "+r.status);return r.json();}).then(function(d){
+  D=d;
+  el("scope").textContent=d.stats.records+" records of quartz crystal microbalance (QCM) masses from "+d.stats.with_records+" ALD and MLD papers: mass of each step, mass per cycle and mass ratios, each with its quotation.";
+  el("scope").textContent+=" In this copy of the page, a quotation of more than 12 words is cut to its first 10 words, and “…” marks the cut. The start is enough to find the sentence in the paper.";
+  d.papers.forEach(function(p){
+    var films=[];p.ms.forEach(function(r){if(films.indexOf(r.fi)<0)films.push(r.fi);});
+    p._films=films.slice(0,3).join(", ");
+    p._steps=p.ms.some(function(r){return r.st.length>0;});
+    p._t=[p.sn,p.ti,p.k].concat(films,p.pr.map(function(x){return x.c+" "+x.fi+" "+x.st.join(" ");}),
+      p.ms.reduce(function(a,r){return a.concat(r.st.map(function(s){return s.r;}));},[])).join(" ").toLowerCase();
+  });
+  route();
+}).catch(function(err){
+  el("sheet").innerHTML='<div class="doc"><section>The QCM data (qcm_data.json) could not be loaded ('+esc(err.message)+').</section></div>';
+});
+})();
+</script>
+
+</html>
+
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2027.01.02 (data of 2 January 2027), built at git commit f8091931. It holds 11,236 processes, 17,303 growth measurements, 35,122 film property values, 3,203 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>

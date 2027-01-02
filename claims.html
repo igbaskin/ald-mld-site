@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD and MLD Claims of the Papers</title>
+<meta name="description" content="Browse the claims that papers on atomic and molecular layer deposition (ALD and MLD) make about their own results: trends, explanations and classifications. Filter by factor, property, direction, process class, support, agreement with stored data, paper and words. A list of questions shows how the papers vote and opens the claims behind each question.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f6f4; --surface:#fcfcfb; --border:#e3e2dd; --grid:#ecebe7;
+  --text:#0b0b0b; --text2:#52514e; --muted:#6f6e68; --accent:#1f66bd;
+  --up:#2a78d6; --down:#c2501f; --other:#137d57; --flat:#6f6e68;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121211; --surface:#1a1a19; --border:#2e2e2c; --grid:#262624;
+    --text:#f0efec; --text2:#c3c2b7; --muted:#99988f; --accent:#6aa8ee;
+    --up:#2f76c4; --down:#b85022; --other:#177a57; --flat:#66655e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121211; --surface:#1a1a19; --border:#2e2e2c; --grid:#262624;
+  --text:#f0efec; --text2:#c3c2b7; --muted:#99988f; --accent:#6aa8ee;
+  --up:#2f76c4; --down:#b85022; --other:#177a57; --flat:#66655e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+a{color:var(--accent)}
+h1{font-size:22px;margin:0 0 4px;font-weight:650}
+.lead{color:var(--text2);margin:0 0 12px;max-width:900px}
+.small{font-size:13px;margin:0 0 4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:12px 0}
+.tabs button{border:0;background:none;color:var(--text2);padding:9px 12px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 8px}
+.filters label{display:grid;gap:3px;font-size:12px;color:var(--text2);min-width:0;max-width:100%}
+select,input[type=search]{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 8px;min-width:0;max-width:100%}
+input[type=search]{width:260px}
+button.plain{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 12px;cursor:pointer}
+.count{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chips button{font:inherit;font-size:13px;color:var(--text);background:var(--grid);border:1px solid var(--border);border-radius:14px;padding:3px 10px;cursor:pointer;text-align:left}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:0 0 8px;overflow-wrap:anywhere}
+.card .top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 4px}
+.card p{margin:0 0 4px}
+.card .sub{font-size:12px;color:var(--text2);margin:2px 0 0}
+.dir{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;color:#fff;white-space:nowrap}
+.linkish{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;text-align:left}
+.q{width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+.q:hover{border-color:var(--accent)}
+.votes{display:flex;height:10px;border-radius:4px;overflow:hidden;background:var(--grid);margin:6px 0 4px;gap:1px}
+.votes span{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="small">Index of the database: <a href="elements.html" target="_blank" rel="noopener">ALD and MLD Processes by Chemical Element</a> (periodic table)</p>
+  <p class="small">Charts of the stored values: <a href="trends.html" target="_blank" rel="noopener">Trends in the ALD/MLD database</a></p>
+  <h1>Claims of the papers</h1>
+  <p class="lead" id="scope">A claim is a trend or an explanation that the authors state about their own results, each with a
+  quote from the paper.</p>
+  <p class="lead">The support score (0 to 1) rates how well a claim is supported: by the reading of the text, by the
+  stored values and by other papers. It is not the probability that the claim is true.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-c" data-view="claims">Claims</button>
+    <button role="tab" id="tab-q" data-view="questions">Questions reported by several papers</button>
+  </div>
+
+  <section id="v-claims">
+    <div class="filters">
+      <label>Kind of factor <select id="f-kind"></select></label>
+      <label>Property <select id="f-property"></select></label>
+      <label>Direction <select id="f-direction"></select></label>
+      <label>Process class <select id="f-cls"></select></label>
+      <label>Kind of claim <select id="f-type"></select></label>
+      <label>Stored values <select id="f-agrees"><option value="">all claims</option><option value="yes">agree with the claim</option><option value="no">disagree with the claim</option><option value="none">not checked</option></select></label>
+      <label>Support at least <select id="f-min"><option value="">any</option><option>0.5</option><option>0.7</option><option>0.8</option></select></label>
+      <label>Search all words <input type="search" id="f-q" placeholder="film, paper, words"></label>
+      <button class="plain" id="clear">Clear filters</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="count" id="n" aria-live="polite"></p>
+    <div id="list"></div>
+    <button class="plain" id="more" hidden>Show more</button>
+  </section>
+
+  <section id="v-questions" hidden>
+    <div class="filters">
+      <label>Kind of factor <select id="g-kind"></select></label>
+      <label>Property <select id="g-property"></select></label>
+      <label>Process class <select id="g-cls"></select></label>
+      <label>At least <select id="g-min"><option value="2">2 papers</option><option value="3" selected>3 papers</option><option value="5">5 papers</option><option value="20">20 papers</option></select></label>
+    </div>
+    <p class="count" id="g-n" aria-live="polite"></p>
+    <div id="qlist"></div>
+  </section>
+  <p class="count" id="built"></p>
+</div>
+<script>
+(function () {
+  var browserFetch = window.fetch, waiting = {};
+  window.__siteData = function (name, content) {
+    var list = waiting[name] || [];
+    delete waiting[name];
+    list.forEach(function (answer) { answer(content); });
+  };
+  window.fetch = function (address) {
+    if (typeof address !== "string" || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) return browserFetch.apply(this, arguments);
+    var name = address.split("#")[0].split("?")[0];
+    return new Promise(function (resolve) {
+      var first = !waiting[name];
+      (waiting[name] = waiting[name] || []).push(function (content) {
+        resolve({ ok: true, status: 200, url: address,
+          json: function () { return Promise.resolve(typeof content === "string" ? JSON.parse(content) : content); },
+          text: function () { return Promise.resolve(typeof content === "string" ? content : JSON.stringify(content)); } });
+      });
+      if (!first) return;
+      var tag = document.createElement("script");
+      tag.src = name + ".js";
+      tag.onload = function () { tag.remove(); };
+      tag.onerror = function () {
+        tag.remove();
+        delete waiting[name];
+        resolve({ ok: false, status: 404, url: address,
+          json: function () { return Promise.reject(new Error(name + " is not in this copy")); },
+          text: function () { return Promise.reject(new Error(name + " is not in this copy")); } });
+      };
+      document.head.appendChild(tag);
+    });
+  };
+})();
+</script>
+<script>
+let D, L, C, P, Q, HASQUOTES;
+const COL = ["support","type","kind","property","direction","cls","film","paper","question","agrees","verified","factor","levels","statement","quote","place","size","papers","same","withtop","datalevels","rho","p","change","codes"];
+const K = Object.fromEntries(COL.map((n, i) => [n, i]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const DIRCOL = {"increases": "var(--up)", "decreases": "var(--down)", "non-monotonic": "var(--other)", "saturates": "var(--other)", "does not saturate": "var(--down)"};
+// question row: [id, kind, property, class, papers, claims, inc, dec, noeff, nonmono, sat, notsat, mixed, top, share, p, support, dataclaims, dshare]
+const VOTES = [["increases", 6], ["decreases", 7], ["no effect", 8], ["non-monotonic", 9], ["saturates", 10], ["does not saturate", 11], ["split", 12]];
+const FILTERS = ["kind", "property", "direction", "cls", "type", "agrees", "min", "q"];
+const PICK = ["kind", "property", "direction", "cls", "type"];
+let state = {}, shown = 100, found = [], text = null;
+
+function options(el, values, first) {
+  el.innerHTML = `<option value="">${first}</option>` + values.filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join("");
+}
+function start() {
+for (const k of PICK) options($("f-" + k), k === "cls" ? ["ALD", "MLD", "ALD/MLD"] : L[k], "all");
+for (const [k, i] of [["kind", 1], ["property", 2]]) options($("g-" + k), [...new Set(D.questions.map(q => q[i]))], "all");
+options($("g-cls"), [...new Set(D.questions.map(q => q[3]))], "all");
+// the copy of export_site.py for a web site has no quotes
+if (!HASQUOTES) $("scope").textContent = "A claim is a trend or an explanation that the authors state about their own results. " +
+  "Each claim gives its paper and the place in the paper. The quotes from the papers are not in this copy of the page.";
+$("built").textContent = `Built ${D.built}.`;
+readAddress();
+show();
+}
+
+// ---------- the filter settings in the page address ----------
+function readAddress() {
+  state = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+}
+function writeAddress() {
+  const s = new URLSearchParams(Object.entries(state).filter(([, v]) => v)).toString();
+  try { history.replaceState(null, "", s ? "#" + s : location.pathname + location.search); } catch (e) { /* not allowed in this view */ }
+}
+
+// ---------- claims ----------
+function searchText() {
+  return text || (text = C.map(c => [c[K.factor], c[K.levels], L.film[c[K.film]], (P[c[K.paper]] || [""])[0], c[K.statement], c[K.quote], c[K.codes]].join(" ").toLowerCase()));
+}
+function matches() {
+  const s = state, want = {};
+  for (const k of PICK) if (s[k]) want[k] = L[k].indexOf(s[k]);
+  const min = +s.min || 0, words = (s.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  const paper = s.paper ? P.findIndex(p => p[0] === s.paper) : null;
+  const question = s.question ? +s.question : null;
+  const hay = words.length ? searchText() : null;
+  const out = [];
+  C.forEach((c, i) => {
+    for (const k in want) if (c[K[k]] !== want[k]) return;
+    if (c[K.support] < min) return;
+    if (s.agrees && (c[K.agrees] || "none") !== s.agrees) return;
+    if (paper !== null && c[K.paper] !== paper) return;
+    if (question !== null && c[K.question] !== question) return;
+    if (words.length && !words.every(w => hay[i].includes(w))) return;
+    out.push(c);
+  });
+  return out;
+}
+function card(c) {
+  const p = P[c[K.paper]] || ["", "", null];
+  const dir = L.direction[c[K.direction]], shownDir = dir === "not applicable" ? L.type[c[K.type]] : dir;
+  const kind = L.kind[c[K.kind]];
+  const doi = p[1] ? ` · <a href="https://doi.org/${encodeURI(p[1])}" target="_blank" rel="noopener">DOI ${esc(p[1])}</a>` : "";
+  const why = [c[K.verified] ? "quote found in the text" : "quote not found word for word"];
+  if (c[K.agrees]) why.push(c[K.agrees] === "yes" ? "stored values agree" : "stored values disagree");
+  if (c[K.papers]) why.push(`${c[K.same]} of ${c[K.papers]} papers on the question report the same direction`);
+  const data = [];
+  if (c[K.datalevels]) {
+    data.push(`stored values at ${c[K.datalevels]} levels`);
+    if (c[K.rho] != null) data.push(`rank correlation ${c[K.rho] > 0 ? "+" : ""}${c[K.rho].toFixed(2)}`);
+    if (c[K.p] != null) data.push(`p = ${c[K.p] < 0.001 ? "< 0.001" : c[K.p].toFixed(3)}`);
+    if (c[K.change] != null) data.push(`change ${c[K.change] > 0 ? "+" : ""}${Math.round(c[K.change])} %`);
+  }
+  const levels = [c[K.factor], c[K.levels]].filter(Boolean).join(": ");
+  const q = Q.get(c[K.question]);
+  return `<article class="card">
+    <div class="top"><span class="dir" style="background:${DIRCOL[dir] || "var(--flat)"}">${esc(shownDir)}</span>
+      <span>${esc(L.property[c[K.property]])}${kind && kind !== "other" ? " · " + esc(kind) : ""}</span><span>support ${c[K.support].toFixed(2)}</span></div>
+    <p>${esc(c[K.statement])}${c[K.size] ? ` <span class="count">(${esc(c[K.size])})</span>` : ""}</p>
+    ${c[K.quote] ? `<p class="sub quote">“${esc(c[K.quote])}”</p>` : ""}
+    <p class="sub"><button class="linkish" data-paper="${esc(p[0])}">${esc(p[0])}</button>${c[K.place] ? ", " + esc(c[K.place]) : ""}${doi}</p>
+    <p class="sub">${esc([L.film[c[K.film]], L.cls[c[K.cls]], c[K.codes]].filter(Boolean).join(" · "))}</p>
+    ${levels ? `<p class="sub">Compared: ${esc(levels)}</p>` : ""}
+    <p class="sub">Support from: ${esc(why.join("; "))}.${data.length ? " " + esc(data.join("; ")) + "." : ""}</p>
+    ${q && q[4] > 1 ? `<p class="sub"><button class="linkish" data-question="${q[0]}">All claims of this question (${q[5]} claims, ${q[4]} papers)</button></p>` : ""}
+  </article>`;
+}
+function renderList() {
+  $("list").innerHTML = found.slice(0, shown).map(card).join("") || "<p>No claim matches these filters.</p>";
+  $("more").hidden = found.length <= shown;
+  $("more").textContent = `Show more (${found.length - shown} left)`;
+}
+function showClaims() {
+  for (const k of FILTERS) $("f-" + k).value = state[k] || "";
+  const chips = [];
+  if (state.paper) chips.push(["paper", "Paper: " + state.paper]);
+  const q = Q.get(+state.question);
+  if (q) chips.push(["question", `Question: ${q[1]} → ${q[2]} (${q[3]})`]);
+  $("chips").innerHTML = chips.map(([k, t]) => `<button data-drop="${k}" aria-label="Remove filter ${esc(t)}">${esc(t)} ✕</button>`).join("");
+  found = matches();
+  shown = 100;
+  $("n").textContent = `${found.length} of ${C.length} claims, highest support first`;
+  renderList();
+}
+
+// ---------- questions ----------
+function showQuestions() {
+  for (const k of ["kind", "property", "cls"]) $("g-" + k).value = state["g" + k] || "";
+  $("g-min").value = state.gmin || "3";
+  const min = +$("g-min").value;
+  const rows = D.questions.filter(q => (!state.gkind || q[1] === state.gkind) && (!state.gproperty || q[2] === state.gproperty) &&
+    (!state.gcls || q[3] === state.gcls) && q[4] >= min);
+  $("g-n").textContent = `${rows.length} questions. Each paper has one vote. Choose a question to read its claims.`;
+  $("qlist").innerHTML = rows.map(q => {
+    const votes = VOTES.filter(([, i]) => q[i]);
+    const top = q[13] === "tie" ? "no single most common direction" : `most common: ${q[13]} (${Math.round(q[14] * 100)} % of the papers)`;
+    const data = q[17] ? `; ${q[17]} claims checked against stored values, ${Math.round(q[18] * 100)} % agree` : "";
+    return `<button class="card q" data-question="${q[0]}"><b>${esc(q[1])} → ${esc(q[2])}</b> <span class="count">${esc(q[3])}</span>
+      <span class="votes">${votes.map(([d, i]) => `<span style="flex:${q[i]} 0 0;background:${DIRCOL[d] || "var(--flat)"}"></span>`).join("")}</span>
+      <span class="sub">${q[4]} papers, ${q[5]} claims; ${esc(top)}. Votes: ${esc(votes.map(([d, i]) => d + " " + q[i]).join(", "))}${data}.</span></button>`;
+  }).join("");
+}
+
+function show() {
+  if (!D) return;
+  const view = state.view === "questions" ? "questions" : "claims";
+  for (const v of ["claims", "questions"]) {
+    $("v-" + v).hidden = v !== view;
+    document.querySelector(`[data-view="${v}"]`).setAttribute("aria-selected", v === view);
+  }
+  (view === "claims" ? showClaims : showQuestions)();
+  writeAddress();
+}
+for (const k of FILTERS) {
+  const el = $("f-" + k);
+  el[k === "q" ? "oninput" : "onchange"] = () => { state[k] = el.value; clearTimeout(el.t); el.t = setTimeout(show, k === "q" ? 250 : 0); };
+}
+for (const k of ["kind", "property", "cls", "min"]) $("g-" + k).onchange = e => { state["g" + k] = e.target.value; show(); };
+$("clear").onclick = () => { for (const k of [...FILTERS, "paper", "question"]) delete state[k]; show(); };
+$("more").onclick = () => { shown += 200; renderList(); };
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.view) state.view = b.dataset.view === "claims" ? "" : b.dataset.view;
+  else if (b.dataset.drop) delete state[b.dataset.drop];
+  else if (b.dataset.question || b.dataset.paper) {
+    // show the claims of this question or paper only: other filters would hide some of them
+    for (const k of [...FILTERS, "paper", "question", "view"]) delete state[k];
+    if (b.dataset.question) state.question = b.dataset.question; else state.paper = b.dataset.paper;
+    window.scrollTo(0, 0);
+  } else return;
+  show();
+});
+window.addEventListener("hashchange", () => { readAddress(); show(); });
+$("n").textContent = "Loading the claims…";
+fetch("claims_data.json").then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(data => {
+  D = data; L = D.lists; C = D.claims; P = D.papers;
+  Q = new Map(D.questions.map(q => [q[0], q]));
+  HASQUOTES = C.some(c => c[K.quote]);
+  start();
+}).catch(() => { $("n").textContent = "The data file claims_data.json could not be loaded. A browser does not load it when the page is opened from the disk."; });
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid #ccc;font:13px/1.5 system-ui,sans-serif;color:#555">ALD/MLD database, version 2027.01.02 (data of 2 January 2027), built at git commit f8091931. It holds 11,236 processes, 17,303 growth measurements, 35,122 film property values, 3,203 chemicals. The list of versions is in the manual (<a href="manual.html#11-versions-and-changes">Versions and changes</a>).</div>
+</body>
+</html>
